@@ -5,7 +5,7 @@ Subject: [PATCH] Protocol Core
 
 
 diff --git a/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java b/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java
-index 08e253662a2c183c0ab53a51cc07485cff33bf2c..cc004fb5f990a0426f307ed09b453d72cb9218e5 100644
+index 8afe7b31af649999d8848912a9edff1e10d4d3b7..cf2dcaee24a2fb4f1f81dc5cde15c6cc5ca9e5a8 100644
 --- a/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java
 +++ b/net/minecraft/network/protocol/common/custom/CustomPacketPayload.java
 @@ -40,6 +40,12 @@ public interface CustomPacketPayload {
@@ -22,10 +22,10 @@ index 08e253662a2c183c0ab53a51cc07485cff33bf2c..cc004fb5f990a0426f307ed09b453d72
              }
  
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 325a4b9931868d5f620c0140b854ab3bc4372c58..6b8fa326147aa4cda21d3b07172312656998888d 100644
+index 52b0f607abf0a09e47689fc1f3d54775b9a6b9fe..e67579416a1559980510604e7db0df601041cc07 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1967,6 +1967,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1975,6 +1975,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
  
          profiler.popPush("server gui refresh");
  
@@ -35,10 +35,10 @@ index 325a4b9931868d5f620c0140b854ab3bc4372c58..6b8fa326147aa4cda21d3b0717231265
              tickable.run();
          }
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index 7df9937cb5f0ab3f0392b40c3158d96ebd1f4bf5..aad3c8ae06b1c4fac2637737e8678257c9926cea 100644
+index 1269bd673b3e8fdc3c27713413e60d7b02d0a986..3ed6438d0dffd2f33ba949db5b39e937abcee1f1 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -800,6 +800,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -847,6 +847,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
              }
          }
          // Purpur end - Ridables
@@ -47,12 +47,12 @@ index 7df9937cb5f0ab3f0392b40c3158d96ebd1f4bf5..aad3c8ae06b1c4fac2637737e8678257
  
      private void updatePlayerAttributes() {
 diff --git a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
-index 37883c3b4aaef97c22978e66a53aff71d4afcd11..2bdb335e0a83ff8f756d66ac3ede58479075262f 100644
+index 68435eec4920aa4931af24e294ca44b93ad43881..598f5344bdc97f28787eaa53f1781e91119dd99f 100644
 --- a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
-@@ -171,6 +171,12 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
- 
-         net.minecraft.network.protocol.PacketUtils.ensureRunningOnSameThread(packet, this, this.server.packetProcessor());
+@@ -189,6 +189,12 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
+             return;
+         }
  
 +        // Leaf start - Protocol core
 +        if (this instanceof ServerGamePacketListenerImpl gamePacketListener) {
@@ -64,11 +64,11 @@ index 37883c3b4aaef97c22978e66a53aff71d4afcd11..2bdb335e0a83ff8f756d66ac3ede5847
          final byte[] data = discardedPayload.data();
          try {
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index cd67b5803b19330fc11870c5859575e88bdc29d8..e27685615e7d554bdf4e7c41149ccee211ed9bce 100644
+index bb1c776e1dcf5708e6f5ece018a34d8c49491df6..d5da301a05d8229c14d50da09bb77602358e6583 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -462,6 +462,7 @@ public abstract class PlayerList {
-     public net.kyori.adventure.text.@Nullable Component remove(final ServerPlayer player, final net.kyori.adventure.text.Component leaveMessage) {
+@@ -461,6 +461,7 @@ public abstract class PlayerList {
+     public net.kyori.adventure.text.@Nullable Component remove(final ServerPlayer player, final net.kyori.adventure.text.@Nullable Component leaveMessage) {
          // Paper end - Fix kick event leave message not being sent
          org.purpurmc.purpur.task.BossBarTask.removeFromAll(player.getBukkitEntity()); // Purpur - Implement TPSBar
 +        org.dreeam.leaf.protocol.Protocols.disconnected(player); // Leaf - Protocol core

@@ -10,10 +10,10 @@ Paper pull request: https://github.com/PaperMC/Paper/pull/13094
 Related MC issue: https://mojira.dev/MC-297196
 
 diff --git a/net/minecraft/server/level/ServerChunkCache.java b/net/minecraft/server/level/ServerChunkCache.java
-index 1a2b83d61346fce3bc37a7a4bfd0cca4fd06c8ae..cc305c6644af627d25d839e00cd7047cb21bb72d 100644
+index 4e743b62e5953f9ad60e9e7265e25d8ff014ba9b..e5fb2e4507985137562a05b4601022bee9c647a0 100644
 --- a/net/minecraft/server/level/ServerChunkCache.java
 +++ b/net/minecraft/server/level/ServerChunkCache.java
-@@ -532,7 +532,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -535,7 +535,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
          if (tickChunks) {
              ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.level).moonrise$getPlayerChunkLoader().tick(); // Paper - rewrite chunk system
              this.tickChunks();
@@ -23,12 +23,12 @@ index 1a2b83d61346fce3bc37a7a4bfd0cca4fd06c8ae..cc305c6644af627d25d839e00cd7047c
  
          profiler.popPush("unload");
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index f8ae4d5d4796f46a79a9393a092812da8ce6089b..7c73f5373d741c5703fff7f5e6eb66d6916b6d8f 100644
+index 0dce4c929704effa026baa32b4f2edd774b5ee72..d9983b3b20e79a837f1afb463bb5ae92e383a7e9 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1158,6 +1158,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
-         profiler.push("entityManagement");
-         // Paper - rewrite chunk system
+@@ -1166,6 +1166,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+         profiler.popPush("entityTracking");
+         this.getChunkSource().chunkMap.sendEntityChanges();
          profiler.pop();
 +        if (org.dreeam.leaf.config.modules.gameplay.Knockback.useLegacyTrackerTicking) this.getChunkSource().chunkMap.tick(); // Leaf - Use legacy tracker ticking
          profiler.push("debugSynchronizers");

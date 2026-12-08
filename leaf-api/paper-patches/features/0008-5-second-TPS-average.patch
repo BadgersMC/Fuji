@@ -37,10 +37,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index c87dc45aab5facb55f8aa8a86ed9767fa62cdb53..0b1c4f1f0f3d8273339850e58f06ae24c1539c25 100644
+index ebfacc991721d522227a846ed6ad873a698a4dcb..a144e4ad735296261983a5301da52ba26a3d0d4f 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -2514,7 +2514,29 @@ public final class Bukkit {
+@@ -2520,7 +2520,29 @@ public final class Bukkit {
          return server.getTPS();
      }
  
@@ -71,10 +71,10 @@ index c87dc45aab5facb55f8aa8a86ed9767fa62cdb53..0b1c4f1f0f3d8273339850e58f06ae24
       * Gets the average server TPS over the last 1 minute
       *
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index 3b1d4f41d7c1eb870755fd7516655e25d38586ad..f28386caea1f7fe5682dd8e0d4b4c3bf5c7f148b 100644
+index 12c870490f6292ff18004332fa6153e51e7838e7..adf5ef270612636cb6ca93539f4a4ba7c8deebb6 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -2255,7 +2255,26 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
+@@ -2261,7 +2261,26 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
       */
      public double @NotNull [] getTPS();
  

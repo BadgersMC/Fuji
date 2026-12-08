@@ -12,19 +12,19 @@ We replaced the `blockEntityTickers` list with a custom list based on fastutil's
 This is WAY FASTER than using `removeAll` with a list of entries to be removed, because we don't need to calculate the identity of each block entity to be removed, and we can jump directly to where the search should begin, giving a performance boost for small removals (because we don't need to loop thru the entire list to find what element should be removed) and a performance boost for big removals (no need to calculate the identity of each block entity).
 
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 7616452bf786dc3e54085c45e23357012dbcbde6..7de7a708b8ccdca2dc94de05e354957372c6480b 100644
+index 7e8ae7776d45f24b1c3fcbe48bd4122d8fba0dea..b3d3b4636a0ed13da6380df01a8e06244576fc0a 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -117,7 +117,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -116,7 +116,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          .add(new ExplosionParticleInfo(ParticleTypes.POOF, 0.5F, 1.0F))
          .add(new ExplosionParticleInfo(ParticleTypes.SMOKE, 1.0F, 1.0F))
          .build();
--    public final List<TickingBlockEntity> blockEntityTickers = Lists.newArrayList();
+-    public final List<TickingBlockEntity> blockEntityTickers = new ArrayList<>();
 +    public final List<TickingBlockEntity> blockEntityTickers = new org.dreeam.leaf.util.list.BlockEntityTickersList(); // SparklyPaper - optimize block entity removals
      protected final CollectingNeighborUpdater neighborUpdater;
-     private final List<TickingBlockEntity> pendingBlockEntityTickers = Lists.newArrayList();
+     private final List<TickingBlockEntity> pendingBlockEntityTickers = new ArrayList<>();
      private boolean tickingBlockEntities;
-@@ -1556,13 +1556,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1558,13 +1558,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
  
          int tickedEntities = 0; // Paper - rewrite chunk system
          // Paper start - Fix MC-117075 use removeAll
@@ -33,13 +33,14 @@ index 7616452bf786dc3e54085c45e23357012dbcbde6..7de7a708b8ccdca2dc94de05e3549573
          for (int tickerIndex = 0; tickerIndex < this.blockEntityTickers.size(); tickerIndex++) {
              final TickingBlockEntity ticker = this.blockEntityTickers.get(tickerIndex);
          // Paper end - Fix MC-117075 use removeAll
-             if (ticker.isRemoved()) {
+-            if (ticker.isRemoved()) {
 -                toRemove.add(ticker); // Paper - Fix MC-117075 use removeAll
++            if (ticker == null || ticker.isRemoved()) {
 +                ((org.dreeam.leaf.util.list.BlockEntityTickersList) this.blockEntityTickers).markAsRemoved(tickerIndex); // Paper - Fix MC-117075; use removeAll // SparklyPaper - optimize block entity removals
              } else if (tickBlockEntities && this.shouldTickBlocksAt(ticker.getPos())) {
                  ticker.tick();
                  // Paper start - rewrite chunk system
-@@ -1573,7 +1571,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1575,7 +1573,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
              }
          }
  

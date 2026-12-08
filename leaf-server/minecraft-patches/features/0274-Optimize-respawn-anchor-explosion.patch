@@ -8,10 +8,10 @@ Subject: [PATCH] Optimize respawn anchor explosion
 (Since we can assume the chunk is loaded when a respawn anchor exploded.)
 
 diff --git a/net/minecraft/world/level/block/RespawnAnchorBlock.java b/net/minecraft/world/level/block/RespawnAnchorBlock.java
-index 4e525c7b8b227e736130c56f90476656755053c9..11c50d14bfe4e2d4e0a22fffb87e5eca9252ad04 100644
+index 3a3eb57c8faf43abbcad3c4cdf44f34deec800bf..8c8029aac258a0fa78834653b7b50cf339bb8d12 100644
 --- a/net/minecraft/world/level/block/RespawnAnchorBlock.java
 +++ b/net/minecraft/world/level/block/RespawnAnchorBlock.java
-@@ -135,7 +135,8 @@ public class RespawnAnchorBlock extends Block {
+@@ -133,7 +133,8 @@ public class RespawnAnchorBlock extends Block {
      }
  
      private static boolean isWaterThatWouldFlow(final BlockPos pos, final Level level) {
@@ -21,7 +21,7 @@ index 4e525c7b8b227e736130c56f90476656755053c9..11c50d14bfe4e2d4e0a22fffb87e5eca
          if (!fluid.is(FluidTags.WATER)) {
              return false;
          }
-@@ -149,21 +150,19 @@ public class RespawnAnchorBlock extends Block {
+@@ -147,21 +148,19 @@ public class RespawnAnchorBlock extends Block {
              return false;
          }
  
@@ -46,7 +46,7 @@ index 4e525c7b8b227e736130c56f90476656755053c9..11c50d14bfe4e2d4e0a22fffb87e5eca
                      ? Optional.of(Blocks.WATER.getExplosionResistance())
                      : super.getBlockExplosionResistance(explosion, levelx, testPos, block, fluid);
              }
-@@ -172,6 +171,21 @@ public class RespawnAnchorBlock extends Block {
+@@ -170,6 +169,21 @@ public class RespawnAnchorBlock extends Block {
          if (level.purpurConfig.respawnAnchorExplode) level.explode(null, level.damageSources().badRespawnPointExplosion(boomPos).causingBlockSnapshot(blockState), damageCalculator, boomPos, (float) level.purpurConfig.respawnAnchorExplosionPower, level.purpurConfig.respawnAnchorExplosionFire, level.purpurConfig.respawnAnchorExplosionEffect); // CraftBukkit - add state // Purpur - Implement respawn anchor explosion options
      }
  

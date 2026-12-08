@@ -9,7 +9,7 @@ and reduce the cost on predicate test
 Preserve the native unbounded search for negative RequiredPlayerRange values.
 
 diff --git a/net/minecraft/world/entity/EntitySelector.java b/net/minecraft/world/entity/EntitySelector.java
-index d449654d21a9d160c1a2825f6c8bee1a166a4a72..53a7312bc021edfe46b589d68e3bc775fdda0ffb 100644
+index 77dbb82185efe5918415677c34cf8a54b009c45f..a61367f315b6de5b10f9b1c77a85a752d86e73d9 100644
 --- a/net/minecraft/world/entity/EntitySelector.java
 +++ b/net/minecraft/world/entity/EntitySelector.java
 @@ -32,7 +32,7 @@ public final class EntitySelector {
@@ -22,10 +22,10 @@ index d449654d21a9d160c1a2825f6c8bee1a166a4a72..53a7312bc021edfe46b589d68e3bc775
      // Paper end - Affects Spawning API
  
 diff --git a/net/minecraft/world/entity/monster/zombie/Zombie.java b/net/minecraft/world/entity/monster/zombie/Zombie.java
-index f9e8e479c0795a2ecffecb8a11535f2b9a6dc819..3359c1bd652624e6db9cc2387b847de0fcb60471 100644
+index 245e82b448903b1220919fa188fe6b717faf585e..e85afbf131880a5c2fafb602a090f07de2267e39 100644
 --- a/net/minecraft/world/entity/monster/zombie/Zombie.java
 +++ b/net/minecraft/world/entity/monster/zombie/Zombie.java
-@@ -400,7 +400,7 @@ public class Zombie extends Monster {
+@@ -431,7 +431,7 @@ public class Zombie extends Monster {
                  if (SpawnPlacements.isSpawnPositionOk(type, level, spawnPos)
                      && SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.REINFORCEMENT, spawnPos, level.getRandom())) {
                      reinforcement.setPos(xt, yt, zt);
@@ -35,7 +35,7 @@ index f9e8e479c0795a2ecffecb8a11535f2b9a6dc819..3359c1bd652624e6db9cc2387b847de0
                          && level.noCollision(reinforcement)
                          && (reinforcement.canSpawnInLiquids() || !level.containsAnyLiquid(reinforcement.getBoundingBox()))) {
 diff --git a/net/minecraft/world/level/BaseSpawner.java b/net/minecraft/world/level/BaseSpawner.java
-index 28b677d61c385d771318cfa1e5421e5cee301903..53dde75a5b8ed35afc67c5e7c74e92fe8d579a19 100644
+index f7d311f2c70b888f7ca4f30506e6a7e93bd0cc27..a839b976a15a6d10a9f9e2a1313912ea1321b526 100644
 --- a/net/minecraft/world/level/BaseSpawner.java
 +++ b/net/minecraft/world/level/BaseSpawner.java
 @@ -73,7 +73,7 @@ public abstract class BaseSpawner {

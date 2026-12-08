@@ -12,12 +12,12 @@ import java.util.concurrent.TimeUnit;
 
 public class AsyncPlayerDataSaving {
 
-    public static ExecutorService IO_POOL = null;
+    public static volatile ExecutorService IO_POOL = null;
 
     private AsyncPlayerDataSaving() {
     }
 
-    public static void init() {
+    public static synchronized void init() {
         if (IO_POOL == null) {
             IO_POOL = new ThreadPoolExecutor(
                 1,
@@ -29,7 +29,7 @@ public class AsyncPlayerDataSaving {
                     .setNameFormat("Leaf IO Thread")
                     .setUncaughtExceptionHandler(Util::onThreadException)
                     .build(),
-                new ThreadPoolExecutor.DiscardPolicy()
+                new ThreadPoolExecutor.AbortPolicy()
             );
         } else {
             // Temp no-op
@@ -38,11 +38,51 @@ public class AsyncPlayerDataSaving {
     }
 
     public static Optional<Future<?>> submit(Runnable runnable) {
-        if (!AsyncPlayerDataSave.enabled) {
+        ExecutorService pool = IO_POOL;
+        if (!AsyncPlayerDataSave.enabled || pool == null) {
             runnable.run();
             return Optional.empty();
-        } else {
-            return Optional.of(IO_POOL.submit(runnable));
+        }
+        return Optional.of(pool.submit(runnable)); // Rejection is explicit; never silently discard a save.
+    }
+
+    public static void await(Future<?> future) {
+        boolean interrupted = false;
+        try {
+            for (;;) {
+                try {
+                    future.get();
+                    return;
+                } catch (InterruptedException ignored) {
+                    interrupted = true;
+                } catch (java.util.concurrent.ExecutionException exception) {
+                    throw new IllegalStateException("Asynchronous data save failed", exception.getCause());
+                }
+            }
+        } finally {
+            if (interrupted) Thread.currentThread().interrupt();
+        }
+    }
+
+    public static void flush() {
+        ExecutorService pool = IO_POOL;
+        if (pool == null) return;
+        try {
+            await(pool.submit(() -> {}));
+        } catch (java.util.concurrent.RejectedExecutionException rejected) {
+            // During shutdown, wait for queued work rather than racing the directory lock.
+            boolean interrupted = false;
+            try {
+                while (!pool.isTerminated()) {
+                    try {
+                        pool.awaitTermination(1L, TimeUnit.SECONDS);
+                    } catch (InterruptedException ignored) {
+                        interrupted = true;
+                    }
+                }
+            } finally {
+                if (interrupted) Thread.currentThread().interrupt();
+            }
         }
     }
 }

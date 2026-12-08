@@ -7,24 +7,24 @@ License: GPL-3.0-only (https://www.gnu.org/licenses/gpl-3.0.html)
 Gale - https://galemc.org
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 92f0523dd3705ecd0e8833ed271ecacbd414bf53..3278b70b3bd093e66a090075fb7e1888de2d56d5 100644
+index a50800f5ee3ca97d800a13c8ec6b3ee6cc5ec46d..eb850bc0ba20d1b4968b93390cec142fbbb600ff 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -1357,8 +1357,15 @@ public abstract class Entity
-                     }
+@@ -1327,8 +1327,15 @@ public abstract class Entity
                  }
- 
--                float blockSpeedFactor = this.getBlockSpeedFactor();
--                this.setDeltaMovement(this.getDeltaMovement().multiply(blockSpeedFactor, 1.0, blockSpeedFactor));
-+                // Gale start - skip negligible planar movement multiplication
-+                Vec3 oldDeltaMovement = this.getDeltaMovement();
-+                if (oldDeltaMovement.x < -1e-6 || oldDeltaMovement.x > 1e-6 || oldDeltaMovement.z < -1e-6 || oldDeltaMovement.z > 1e-6) {
-+                    float blockSpeedFactor = this.getBlockSpeedFactor();
-+                    if (blockSpeedFactor < 1 - 1e-6 || blockSpeedFactor > 1 + 1e-6) {
-+                        this.setDeltaMovement(oldDeltaMovement.multiply(blockSpeedFactor, 1.0, blockSpeedFactor));
-+                    }
-+                }
-+                // Gale end - skip negligible planar movement multiplication
-                 profiler.pop();
              }
+ 
+-            float blockSpeedFactor = this.getBlockSpeedFactor();
+-            this.setDeltaMovement(this.getDeltaMovement().multiply(blockSpeedFactor, 1.0, blockSpeedFactor));
++            // Gale start - skip negligible planar movement multiplication
++            Vec3 oldDeltaMovement = this.getDeltaMovement();
++            if (oldDeltaMovement.x < -1e-6 || oldDeltaMovement.x > 1e-6 || oldDeltaMovement.z < -1e-6 || oldDeltaMovement.z > 1e-6) {
++                float blockSpeedFactor = this.getBlockSpeedFactor();
++                if (blockSpeedFactor < 1 - 1e-6 || blockSpeedFactor > 1 + 1e-6) {
++                    this.setDeltaMovement(oldDeltaMovement.multiply(blockSpeedFactor, 1.0, blockSpeedFactor));
++                }
++            }
++            // Gale end - skip negligible planar movement multiplication
+             profiler.pop();
          }
+         // Paper start - detailed watchdog information

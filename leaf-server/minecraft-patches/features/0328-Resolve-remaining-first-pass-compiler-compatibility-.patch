@@ -1,0 +1,104 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fuji Migration <fuji-migration@localhost>
+Date: Tue, 8 Dec 2026 17:25:34 -0500
+Subject: [PATCH] Resolve remaining first-pass compiler compatibility errors
+
+
+diff --git a/net/minecraft/server/Main.java b/net/minecraft/server/Main.java
+index d9c77a663e5645eaed65b47a2d35c531fb152772..a9a54c407e15c94e2118f777bd4a9b0c9f705864 100644
+--- a/net/minecraft/server/Main.java
++++ b/net/minecraft/server/Main.java
+@@ -115,7 +115,7 @@ public class Main {
+ 
+             io.papermc.paper.configuration.PaperConfigurationsInitializer.load(options); // Paper - load the early global config fields before anything that needs them
+             // Purpur start - Add toggle for enchant level clamping - load config files early
+-            org.bukkit.configuration.file.YamlConfiguration purpurConfiguration = io.papermc.paper.configuration.PaperConfigurations.loadLegacyConfigFile((File) options.valueOf("purpur-settings"));
++            org.bukkit.configuration.file.YamlConfiguration purpurConfiguration = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration((File) options.valueOf("purpur-settings"));
+             org.purpurmc.purpur.PurpurConfig.clampEnchantLevels = purpurConfiguration.getBoolean("settings.enchantment.clamp-levels", true);
+             org.purpurmc.purpur.PurpurConfig.registerMinecraftDebugCommands = purpurConfiguration.getBoolean("settings.register-minecraft-debug-commands"); // Purpur - register minecraft debug commands
+             org.purpurmc.purpur.PurpurConfig.registerMinecraftDisabledCommands = purpurConfiguration.getBoolean("settings.register-minecraft-disabled-commands"); // Purpur - register disabled minecraft commands
+diff --git a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
+index 9d4750ccb221d8d13e831b553d49b88a6c760f73..39e9fd3aec970014034a6e3d736b958418b6f51f 100644
+--- a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
+@@ -140,7 +140,9 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
+     // Paper start
+     public void disconnectAsync(Component reason) {
+         try {
+-            LOGGER.info("Disconnecting {}: {}", this.getUserName(), reason.getString());
++            if (this.shouldLogDisconnect(reason)) {
++                LOGGER.info("Disconnecting {}: {}", this.getUserName(), reason.getString());
++            }
+             this.connection.send(new ClientboundLoginDisconnectPacket(reason), net.minecraft.network.PacketSendListener.thenRun(() -> this.connection.disconnect(reason)));
+             this.connection.handleConnectionDisconnectOnNextTick = true;
+         } catch (Exception var3) {
+@@ -151,14 +153,10 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
+     public void disconnect(final Component component) {
+         try {
+             // Gale start - Pufferfish - do not log disconnections with null id
+-            if (!org.galemc.gale.configuration.GaleGlobalConfiguration.get().logToConsole.nullIdDisconnections && this.authenticatedProfile != null && this.authenticatedProfile.id() == null) {
+-                String reasonString = component.getString();
+-                if ("Disconnected".equals(reasonString) || Component.translatable("multiplayer.disconnect.generic").getString().equals(reasonString)) {
+-                    return;
+-                }
++            if (this.shouldLogDisconnect(component)) {
++                LOGGER.info("Disconnecting {}: {}", this.getUserName(), component.getString());
+             }
+             // Gale end - Pufferfish - do not log disconnections with null id
+-            LOGGER.info("Disconnecting {}: {}", this.getUserName(), component.getString());
+             this.connection.send(new ClientboundLoginDisconnectPacket(component));
+             this.connection.disconnect(component);
+         } catch (Exception e) {
+@@ -166,6 +164,16 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
+         }
+     }
+ 
++    // Gale - suppress only logging, never the actual disconnect.
++    private boolean shouldLogDisconnect(final Component reason) {
++        if (org.galemc.gale.configuration.GaleGlobalConfiguration.get().logToConsole.nullIdDisconnections
++            || this.resolvedUserProfile != null || this.requestedUuid != null) {
++            return true;
++        }
++        final String reasonString = reason.getString();
++        return !"Disconnected".equals(reasonString) && !Component.translatable("multiplayer.disconnect.generic").getString().equals(reasonString);
++    }
++
+     private boolean isPlayerAlreadyInWorld(final GameProfile gameProfile) {
+         return this.server.getPlayerList().getPlayer(gameProfile.id()) != null;
+     }
+diff --git a/net/minecraft/world/level/block/AnvilBlock.java b/net/minecraft/world/level/block/AnvilBlock.java
+index 6b960eabf972204927d97a330b41c59ca97a3cf3..b6cd6014cb291b8de338748ffa541846cc7bcb28 100644
+--- a/net/minecraft/world/level/block/AnvilBlock.java
++++ b/net/minecraft/world/level/block/AnvilBlock.java
+@@ -53,7 +53,7 @@ public class AnvilBlock extends FallingBlock {
+         if (world.purpurConfig.anvilRepairIngotsAmount > 0 && stack.is(net.minecraft.world.item.Items.IRON_INGOT)) {
+             if (stack.getCount() < world.purpurConfig.anvilRepairIngotsAmount) {
+                 // not enough iron ingots, play "error" sound and consume
+-                world.playSound(null, pos, net.minecraft.sounds.SoundEvents.ANVIL_HIT, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
++                net.minecraft.sounds.SoundEvents.ANVIL.hitSound().ifPresent(sound -> world.playSound(null, pos, sound.value(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F));
+                 return net.minecraft.world.InteractionResult.CONSUME;
+             }
+             if (state.is(Blocks.DAMAGED_ANVIL)) {
+@@ -62,19 +62,19 @@ public class AnvilBlock extends FallingBlock {
+                 world.setBlock(pos, Blocks.ANVIL.defaultBlockState().setValue(FACING, state.getValue(FACING)), 3);
+             } else if (state.is(Blocks.ANVIL)) {
+                 // anvil is already fully repaired, play "error" sound and consume
+-                world.playSound(null, pos, net.minecraft.sounds.SoundEvents.ANVIL_HIT, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
++                net.minecraft.sounds.SoundEvents.ANVIL.hitSound().ifPresent(sound -> world.playSound(null, pos, sound.value(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F));
+                 return net.minecraft.world.InteractionResult.CONSUME;
+             }
+             if (!player.getAbilities().instabuild) {
+                 stack.shrink(world.purpurConfig.anvilRepairIngotsAmount);
+             }
+-            world.playSound(null, pos, net.minecraft.sounds.SoundEvents.ANVIL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
++            net.minecraft.sounds.SoundEvents.ANVIL.placeSound().ifPresent(sound -> world.playSound(null, pos, sound.value(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F));
+             return net.minecraft.world.InteractionResult.CONSUME;
+         }
+         if (world.purpurConfig.anvilDamageObsidianAmount > 0 && stack.is(net.minecraft.world.item.Items.OBSIDIAN)) {
+             if (stack.getCount() < world.purpurConfig.anvilDamageObsidianAmount) {
+                 // not enough obsidian, play "error" sound and consume
+-                world.playSound(null, pos, net.minecraft.sounds.SoundEvents.ANVIL_HIT, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F);
++                net.minecraft.sounds.SoundEvents.ANVIL.hitSound().ifPresent(sound -> world.playSound(null, pos, sound.value(), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F));
+                 return net.minecraft.world.InteractionResult.CONSUME;
+             }
+             if (state.is(Blocks.DAMAGED_ANVIL)) {

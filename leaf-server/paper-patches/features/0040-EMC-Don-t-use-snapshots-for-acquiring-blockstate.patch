@@ -7,10 +7,10 @@ Original license: MIT
 Original project: https://github.com/starlis/empirecraft
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java b/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
-index 0ab39922e53ebeb044958f99b7f0f06391d78d31..ef13f200d35b49c1d7b99b0a79e9c424898173f9 100644
+index dd8a127ce7cb97c7f6aab6b9077d8d0bc03431f2..ee90b1ee93567bc796b83d05c0f5c37fa9b33f81 100644
 --- a/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
 +++ b/src/main/java/org/bukkit/craftbukkit/block/CraftBlock.java
-@@ -293,7 +293,7 @@ public class CraftBlock implements Block {
+@@ -295,7 +295,7 @@ public class CraftBlock implements Block {
  
      @Override
      public org.bukkit.block.BlockState getState() {

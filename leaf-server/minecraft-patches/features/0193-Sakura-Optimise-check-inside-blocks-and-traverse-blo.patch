@@ -13,10 +13,10 @@ The JMH benchmark of this patch can be found in SunBox's `BetterBlocksTraverse`
 Co-authored-by: HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
 
 diff --git a/net/minecraft/world/entity/monster/Ghast.java b/net/minecraft/world/entity/monster/Ghast.java
-index bf5e977d395d2dbe0203d8b2488d7cb5ff0c08d3..c5aa0c1a6fa8849525b79200f8fb5a915d6543ca 100644
+index 3e10155a75838b0d0bf2d2fb4557bcb56a6ba270..7c007f52cdad95a474bca64f51ee625d15f666fe 100644
 --- a/net/minecraft/world/entity/monster/Ghast.java
 +++ b/net/minecraft/world/entity/monster/Ghast.java
-@@ -330,7 +330,7 @@ public class Ghast extends Mob implements Enemy {
+@@ -327,7 +327,7 @@ public class Ghast extends Mob implements Enemy {
              AABB aabb = this.mob.getBoundingBox();
              AABB aabbAtDestination = aabb.move(travel);
              if (this.careful) {
@@ -26,7 +26,7 @@ index bf5e977d395d2dbe0203d8b2488d7cb5ff0c08d3..c5aa0c1a6fa8849525b79200f8fb5a91
                          return false;
                      }
 diff --git a/net/minecraft/world/level/BlockGetter.java b/net/minecraft/world/level/BlockGetter.java
-index 2a4c928281c7e455d6f210aeb599881855d328f8..4fb03447398608d48618a1b52e1ad1800c51029e 100644
+index 2339fdafca6287ecf5f1cca77cc1d9a6c60d2bad..8d764b954da335e38d1efe80cc73151121d415d5 100644
 --- a/net/minecraft/world/level/BlockGetter.java
 +++ b/net/minecraft/world/level/BlockGetter.java
 @@ -209,7 +209,7 @@ public interface BlockGetter extends LevelHeightAccessor {

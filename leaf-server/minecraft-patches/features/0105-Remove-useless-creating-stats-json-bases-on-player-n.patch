@@ -5,10 +5,10 @@ Subject: [PATCH] Remove useless creating stats json bases on player name logic
 
 
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index b6d7077264eeddeae2b60257b7c1a43c94fa43d7..b099f74c86cbbfd186a73e32277e1f18a90e2bcc 100644
+index 64d6bc9382231dcaa2785a60a36f9809e403f6da..3bcdf5f3949e5b0565d535078c6e49ae929b23ea 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -1290,6 +1290,8 @@ public abstract class PlayerList {
+@@ -1297,6 +1297,8 @@ public abstract class PlayerList {
              return uuidStatsFile;
          }
  
@@ -17,7 +17,7 @@ index b6d7077264eeddeae2b60257b7c1a43c94fa43d7..b099f74c86cbbfd186a73e32277e1f18
          String playerNameStatsFile = gameProfile.name() + ".json";
          if (FileUtil.isValidPathSegment(playerNameStatsFile)) {
              Path playerNameStatsPath = statFolder.resolve(playerNameStatsFile);
-@@ -1302,6 +1304,8 @@ public abstract class PlayerList {
+@@ -1309,6 +1311,8 @@ public abstract class PlayerList {
                  }
              }
          }

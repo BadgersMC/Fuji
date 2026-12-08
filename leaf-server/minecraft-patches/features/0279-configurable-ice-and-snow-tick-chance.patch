@@ -5,10 +5,10 @@ Subject: [PATCH] configurable ice and snow tick chance
 
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 78f57e319c7f2760b027b9e7ffa2b7d42fa28840..fa2a2fb326349d4edc8d9d79dfdb49bff2d6bd07 100644
+index 28c4ef665bf1b3f1862ba261c9c9a9930d9f6da1..21ce8a5af2fcd1169be1b1d7a432da2d0fd590d4 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1269,9 +1269,10 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1278,9 +1278,10 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          ProfilerFiller profiler = Profiler.get();
          profiler.push("iceandsnow");
  

@@ -221,10 +221,10 @@ public final class TrackerCtx {
         if (tracker == null) {
             return;
         }
-        ItemStack item = itemFrame.getItem();
+        savedData.tickFrame(itemFrame, itemFrame.getItem());
         for (ServerPlayerConnection connection : tracker.seenBy()) {
             ServerPlayer serverPlayer = connection.getPlayer(); // Paper
-            savedData.tickCarriedBy(serverPlayer, item, itemFrame);
+            savedData.addFrameViewer(serverPlayer, itemFrame.getId());
             Packet<?> updatePacket = savedData.getUpdatePacket(mapId, serverPlayer);
             if (updatePacket != null) {
                 send(serverPlayer.connection, updatePacket);

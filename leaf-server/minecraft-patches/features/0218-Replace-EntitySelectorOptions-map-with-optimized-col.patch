@@ -5,19 +5,19 @@ Subject: [PATCH] Replace EntitySelectorOptions map with optimized collection
 
 
 diff --git a/net/minecraft/commands/arguments/selector/options/EntitySelectorOptions.java b/net/minecraft/commands/arguments/selector/options/EntitySelectorOptions.java
-index 0897a2c1538f0cb572848c6ef7d0edfb172e2dea..f4ca9a19d2f223311accd96e9215cba263d3d405 100644
+index fa0ba4ee4d47c908ff230ec572ad76092d060a22..0a9c9a4d25b2694890c681c26d6a98330885751e 100644
 --- a/net/minecraft/commands/arguments/selector/options/EntitySelectorOptions.java
 +++ b/net/minecraft/commands/arguments/selector/options/EntitySelectorOptions.java
-@@ -343,7 +343,7 @@ public class EntitySelectorOptions {
+@@ -342,7 +342,7 @@ public class EntitySelectorOptions {
              }, ALWAYS_AVAILABLE, Component.translatable("argument.entity.options.nbt.description"));
              register("scores", parser -> {
                  StringReader reader = parser.getReader();
--                Map<String, MinMaxBounds.Ints> expected = Maps.newHashMap();
+-                Map<String, MinMaxBounds.Ints> expected = new HashMap<>();
 +                it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap<String, MinMaxBounds.Ints> expected = new it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap<>(); // Leaf - Replace options map with optimized collection
                  reader.expect('{');
                  reader.skipWhitespace();
  
-@@ -366,7 +366,7 @@ public class EntitySelectorOptions {
+@@ -365,7 +365,7 @@ public class EntitySelectorOptions {
                      parser.addPredicate(entity -> {
                          Scoreboard scoreboard = entity.level().getServer().getScoreboard();
  

@@ -831,17 +831,15 @@ public class BufferedLinearRegionFile implements me.earthme.luminol.data.RegionF
         );
     }
 
-    @Override
+    // Leaf's optional repair metadata is specific to buffered linear storage.
     public int moonrise$getRecalculateCount() {
         return 0;
     }
 
-    @Override
     public boolean moonrise$recalculateHeader() {
         return false;
     }
 
-    @Override
     public Boolean moonrise$tryRecalcHeader(final int expectedRecalcCount) {
         return null;
     }
@@ -960,7 +958,8 @@ public class BufferedLinearRegionFile implements me.earthme.luminol.data.RegionF
             this.writeOnClose = value;
         }
 
-        @Override
+        // Retain the concrete Leaf region-file type; the Moonrise chunk-buffer
+        // contract only requires the shared write-on-close lifecycle flags.
         public void moonrise$write(me.earthme.luminol.data.RegionFile regionFile) throws IOException {
             regionFile.write(this.pos, ByteBuffer.wrap(this.buf, 0, this.count));
             regionFile.flush();

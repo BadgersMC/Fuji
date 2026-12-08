@@ -5,10 +5,10 @@ Subject: [PATCH] optimize waypoint
 
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 4cd7d33b31880a64815451513ab75bba8887dbf1..4fbb4a30218043a3e753d7d4bd28242149fea180 100644
+index 46e50863af8b537e04598501e4be4de9eb315a1c..7158603227ed7fe438861a7d1a887a1bd67b85f5 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -5342,7 +5342,8 @@ public abstract class Entity
+@@ -5380,7 +5380,8 @@ public abstract class Entity
              int fx = Mth.floor(x);
              int fy = Mth.floor(y);
              int fz = Mth.floor(z);
@@ -18,7 +18,7 @@ index 4cd7d33b31880a64815451513ab75bba8887dbf1..4fbb4a30218043a3e753d7d4bd282421
                  this.blockPosition = new BlockPos(fx, fy, fz);
                  this.inBlockState = null;
                  if (SectionPos.blockToSectionCoord(fx) != this.chunkPosition.x() || SectionPos.blockToSectionCoord(fz) != this.chunkPosition.z()) {
-@@ -5351,7 +5352,7 @@ public abstract class Entity
+@@ -5389,7 +5390,7 @@ public abstract class Entity
              }
  
              this.levelCallback.onMove();

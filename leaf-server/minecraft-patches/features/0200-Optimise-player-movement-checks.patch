@@ -5,10 +5,10 @@ Subject: [PATCH] Optimise player movement checks
 
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 0448de4afd2db0c56139cc4fced04f9106a61ea2..4cd7d33b31880a64815451513ab75bba8887dbf1 100644
+index 47d9d52ad4aa63e6bab3985083ebb0168be39efa..46e50863af8b537e04598501e4be4de9eb315a1c 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -1279,7 +1279,7 @@ public abstract class Entity
+@@ -1266,7 +1266,7 @@ public abstract class Entity
              }
              this.boundingBoxChanged = false;
              // Gale end - VMP - skip entity move if movement is zero

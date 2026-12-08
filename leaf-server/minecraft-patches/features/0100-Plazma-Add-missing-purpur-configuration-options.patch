@@ -13,7 +13,7 @@ Some new mobs added in newer versions of Minecraft didn't support Purpur's isCon
 I have no interest in adding this kind of new feature in Leaf. If you want, ask Purpur's support.
 
 diff --git a/net/minecraft/world/entity/animal/allay/Allay.java b/net/minecraft/world/entity/animal/allay/Allay.java
-index e4ed7ba795eec06f270849a84bc0733123f7ab23..aefddf91350ff6a43ddbcd8821ed7ea83b4ba74c 100644
+index 43e531da66a2ecea5415af3c495066d19887c24e..718715eb88b5fe1e0459c6b7536a16a0c7a810df 100644
 --- a/net/minecraft/world/entity/animal/allay/Allay.java
 +++ b/net/minecraft/world/entity/animal/allay/Allay.java
 @@ -170,6 +170,18 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
@@ -36,10 +36,10 @@ index e4ed7ba795eec06f270849a84bc0733123f7ab23..aefddf91350ff6a43ddbcd8821ed7ea8
      protected Brain<Allay> makeBrain(final Brain.Packed packedBrain) {
          return BRAIN_PROVIDER.makeBrain(this, packedBrain);
 diff --git a/net/minecraft/world/entity/animal/camel/Camel.java b/net/minecraft/world/entity/animal/camel/Camel.java
-index adab4fda552b66dfd3988e4b120cea41a0db9e77..d6ee82e52487912b131265014d44d78e2625da5b 100644
+index b17b47725682f6d9965155cb7d37f083f9858278..5fbe51a62dd872138bc6bde954b2e0fe31c71f9c 100644
 --- a/net/minecraft/world/entity/animal/camel/Camel.java
 +++ b/net/minecraft/world/entity/animal/camel/Camel.java
-@@ -131,6 +131,18 @@ public class Camel extends AbstractHorse {
+@@ -128,6 +128,18 @@ public class Camel extends AbstractHorse {
      }
      // Purpur end - Breedable mobs can have multiple babies
  
@@ -59,7 +59,7 @@ index adab4fda552b66dfd3988e4b120cea41a0db9e77..d6ee82e52487912b131265014d44d78e
      protected void addAdditionalSaveData(final ValueOutput output) {
          super.addAdditionalSaveData(output);
 diff --git a/net/minecraft/world/entity/animal/frog/Frog.java b/net/minecraft/world/entity/animal/frog/Frog.java
-index 5fb636adc6de280255d6ceac96a89ca7b9ef2a9f..6affcaceb5a452896b0ba119e1c5874530fb875c 100644
+index ce916894fb21aa4c1085112b523572160259d967..3aea00276ce78f9ada279f581439e2b58f751a77 100644
 --- a/net/minecraft/world/entity/animal/frog/Frog.java
 +++ b/net/minecraft/world/entity/animal/frog/Frog.java
 @@ -148,6 +148,23 @@ public class Frog extends Animal {
@@ -115,7 +115,7 @@ index f60d313dbfa8d0ae4718cb3a5c263cc8457c9892..840d5d07f2351fc67fc27c2f535ac7a1
      protected PathNavigation createNavigation(final Level level) {
          return new WaterBoundPathNavigation(this, level);
 diff --git a/net/minecraft/world/entity/animal/sniffer/Sniffer.java b/net/minecraft/world/entity/animal/sniffer/Sniffer.java
-index d5cd5b47920caae0cf08c5e7f207fc9011adbcf2..1780dac959aabadf6ae8ab05063da83faf99a71e 100644
+index 734d91869cbaa2e593a7324c6c087f7582640ebb..178b56b6c159dec0a70f8dc168662a7d3eb71d60 100644
 --- a/net/minecraft/world/entity/animal/sniffer/Sniffer.java
 +++ b/net/minecraft/world/entity/animal/sniffer/Sniffer.java
 @@ -127,6 +127,18 @@ public class Sniffer extends Animal {
@@ -138,7 +138,7 @@ index d5cd5b47920caae0cf08c5e7f207fc9011adbcf2..1780dac959aabadf6ae8ab05063da83f
      protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
          super.defineSynchedData(entityData);
 diff --git a/net/minecraft/world/entity/monster/creaking/Creaking.java b/net/minecraft/world/entity/monster/creaking/Creaking.java
-index 4136e8d45b06b1e0734d2a16102e2234b800f04f..856718785515cd23feb19baccb222a4bb38514b0 100644
+index eb53a4832c1c97c1aa695cad76050d2e4e56c13f..a1cc6f390c38815132026636257d4adb14060eec 100644
 --- a/net/minecraft/world/entity/monster/creaking/Creaking.java
 +++ b/net/minecraft/world/entity/monster/creaking/Creaking.java
 @@ -137,6 +137,18 @@ public class Creaking extends Monster {
@@ -170,10 +170,10 @@ index 4136e8d45b06b1e0734d2a16102e2234b800f04f..856718785515cd23feb19baccb222a4b
          profiler.pop();
          CreakingAi.updateActivity(this);
 diff --git a/net/minecraft/world/entity/monster/warden/Warden.java b/net/minecraft/world/entity/monster/warden/Warden.java
-index e1d678a4da2f511e9fbbd95198f0111c49f73537..2f200bd803bbfccca1c11ff6e634d0aad57004aa 100644
+index 611dbb2313b3c66f0d26aaac6228105ad30bfa2f..0a84a74adba3dd1051a29ff9be7db7f0c8622f31 100644
 --- a/net/minecraft/world/entity/monster/warden/Warden.java
 +++ b/net/minecraft/world/entity/monster/warden/Warden.java
-@@ -159,6 +159,23 @@ public class Warden extends Monster implements VibrationSystem {
+@@ -160,6 +160,23 @@ public class Warden extends Monster implements VibrationSystem {
      }
      // Purpur end - Ridables
  
@@ -198,10 +198,10 @@ index e1d678a4da2f511e9fbbd95198f0111c49f73537..2f200bd803bbfccca1c11ff6e634d0aa
      public Packet<ClientGamePacketListener> getAddEntityPacket(final ServerEntity serverEntity) {
          return new ClientboundAddEntityPacket(this, serverEntity, this.hasPose(Pose.EMERGING) ? 1 : 0);
 diff --git a/net/minecraft/world/entity/vehicle/boat/AbstractChestBoat.java b/net/minecraft/world/entity/vehicle/boat/AbstractChestBoat.java
-index 58b99596b16e1dd8b0c9bcde5d465c6df52cc28b..6d7cd4b318e5edde90269bcf3a7b236651cdf358 100644
+index 6120f8360cf50b559d7013bac962e3eecad86c82..5f2456f3b9ff1788f021a99cdecee5ca5ea22ca5 100644
 --- a/net/minecraft/world/entity/vehicle/boat/AbstractChestBoat.java
 +++ b/net/minecraft/world/entity/vehicle/boat/AbstractChestBoat.java
-@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
+@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  
  public abstract class AbstractChestBoat extends AbstractBoat implements HasCustomInventoryScreen, ContainerEntity {
      private static final int CONTAINER_SIZE = 27;
@@ -210,7 +210,7 @@ index 58b99596b16e1dd8b0c9bcde5d465c6df52cc28b..6d7cd4b318e5edde90269bcf3a7b2366
      private @Nullable ResourceKey<LootTable> lootTable;
      private long lootTableSeed;
  
-@@ -58,6 +58,17 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
+@@ -57,6 +57,17 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
      @Override
      protected void readAdditionalSaveData(final ValueInput input) {
          super.readAdditionalSaveData(input);
@@ -228,7 +228,7 @@ index 58b99596b16e1dd8b0c9bcde5d465c6df52cc28b..6d7cd4b318e5edde90269bcf3a7b2366
          this.readChestVehicleSaveData(input);
      }
  
-@@ -112,7 +123,7 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
+@@ -108,7 +119,7 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
  
      @Override
      public int getContainerSize() {
@@ -237,7 +237,7 @@ index 58b99596b16e1dd8b0c9bcde5d465c6df52cc28b..6d7cd4b318e5edde90269bcf3a7b2366
      }
  
      @Override
-@@ -156,7 +167,16 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
+@@ -152,7 +163,16 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
          }
  
          this.unpackLootTable(inventory.player);
@@ -256,7 +256,7 @@ index 58b99596b16e1dd8b0c9bcde5d465c6df52cc28b..6d7cd4b318e5edde90269bcf3a7b2366
  
      public void unpackLootTable(final @Nullable Player player) {
 diff --git a/org/purpurmc/purpur/PurpurConfig.java b/org/purpurmc/purpur/PurpurConfig.java
-index c1b701e4a8b39fc077516e8d08b06c7f1c6ccac1..3102420f3296ab320a1b484b870cf5bc95d390f8 100644
+index 04986a4ed31b9c05326959804f896e9c83076b98..fea6bfc5bfdb3664de0d42119ca0241052c17c94 100644
 --- a/org/purpurmc/purpur/PurpurConfig.java
 +++ b/org/purpurmc/purpur/PurpurConfig.java
 @@ -327,6 +327,7 @@ public class PurpurConfig {

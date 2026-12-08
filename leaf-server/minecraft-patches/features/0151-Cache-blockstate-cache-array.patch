@@ -9,10 +9,10 @@ Cache values to reduce allocations.
 The JMH benchmark of this patch can be found in SunBox's `CachedEnumValuesForLoop`
 
 diff --git a/net/minecraft/world/level/block/state/BlockBehaviour.java b/net/minecraft/world/level/block/state/BlockBehaviour.java
-index 2865473782fa9a31600b82d612048f0d1f2cec17..a9afca646255d4918da8697f73da738eec85813a 100644
+index 450a25f424d795874516034dcfd51f5300a7185b..544be820e5c23c3c09579aebc55f3b19de3dc203 100644
 --- a/net/minecraft/world/level/block/state/BlockBehaviour.java
 +++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
-@@ -1135,6 +1135,10 @@ public abstract class BlockBehaviour implements FeatureElement {
+@@ -1157,6 +1157,10 @@ public abstract class BlockBehaviour implements FeatureElement {
          private static final class Cache {
              private static final Direction[] DIRECTIONS = Direction.values();
              private static final int SUPPORT_TYPE_COUNT = SupportType.values().length;
@@ -23,7 +23,7 @@ index 2865473782fa9a31600b82d612048f0d1f2cec17..a9afca646255d4918da8697f73da738e
              public final VoxelShape collisionShape;
              public boolean largeCollisionShape;
              private final boolean[] faceSturdy;
-@@ -1154,7 +1158,7 @@ public abstract class BlockBehaviour implements FeatureElement {
+@@ -1176,7 +1180,7 @@ public abstract class BlockBehaviour implements FeatureElement {
                  }
  
                  // Leaf start - Remove stream in BlockBehaviour cache blockstate
@@ -32,7 +32,7 @@ index 2865473782fa9a31600b82d612048f0d1f2cec17..a9afca646255d4918da8697f73da738e
                      if (this.collisionShape.min(axis) < 0.0 || this.collisionShape.max(axis) > 1.0) {
                          this.largeCollisionShape = true;
                          break;
-@@ -1164,7 +1168,7 @@ public abstract class BlockBehaviour implements FeatureElement {
+@@ -1186,7 +1190,7 @@ public abstract class BlockBehaviour implements FeatureElement {
                  this.faceSturdy = new boolean[DIRECTIONS.length * SUPPORT_TYPE_COUNT];
  
                  for (Direction direction : DIRECTIONS) {

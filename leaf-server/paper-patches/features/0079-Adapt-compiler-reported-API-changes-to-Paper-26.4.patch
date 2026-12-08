@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fuji Migration <fuji-migration@localhost>
+Date: Tue, 8 Dec 2026 17:24:45 -0500
+Subject: [PATCH] Adapt compiler-reported API changes to Paper 26.4
+
+
+diff --git a/src/main/java/com/destroystokyo/paper/Metrics.java b/src/main/java/com/destroystokyo/paper/Metrics.java
+index 7cff2482511280e66dd5a2f8b1bcf4f6aaf313ca..01e14deaa9709e15ea437e3890f5caf2e159e26f 100644
+--- a/src/main/java/com/destroystokyo/paper/Metrics.java
++++ b/src/main/java/com/destroystokyo/paper/Metrics.java
+@@ -819,7 +819,7 @@ public class Metrics {
+                 // Gale start - metrics - physical cores
+                 metrics.addCustomChart(new Metrics.SimplePie("physical_core_count", () -> {
+                     try {
+-                        int physicalProcessorCount = new oshi.SystemInfo().getHardware().getProcessor().getPhysicalProcessorCount();
++                        int physicalProcessorCount = oshi.spi.SystemInfoFactory.create().getHardware().getProcessor().getPhysicalProcessorCount();
+                         if (physicalProcessorCount > 0) {
+                             return String.valueOf(physicalProcessorCount);
+                         }
+@@ -831,7 +831,7 @@ public class Metrics {
+                 // Gale start - metrics - processor frequency
+                 metrics.addCustomChart(new Metrics.DrilldownPie("processor_frequency", () -> {
+                     try {
+-                        long processorFrequency = new oshi.SystemInfo().getHardware().getProcessor().getProcessorIdentifier().getVendorFreq();
++                        long processorFrequency = oshi.spi.SystemInfoFactory.create().getHardware().getProcessor().getProcessorIdentifier().getVendorFreq();
+                         if (processorFrequency > 0) {
+ 
+                             Map<String, Map<String, Integer>> map = new HashMap<>(2);
+@@ -872,7 +872,7 @@ public class Metrics {
+                 // Gale start - metrics - physical memory
+                 metrics.addCustomChart(new Metrics.DrilldownPie("physical_memory_total", () -> {
+                     try {
+-                        long physicalMemory = new oshi.SystemInfo().getHardware().getMemory().getTotal();
++                        long physicalMemory = oshi.spi.SystemInfoFactory.create().getHardware().getMemory().getTotal();
+                         if (physicalMemory > 0) {
+ 
+                             Map<String, Map<String, Integer>> map = new HashMap<>(2);
+diff --git a/src/main/java/me/samsuik/sakura/player/item/StackableBucketItem.java b/src/main/java/me/samsuik/sakura/player/item/StackableBucketItem.java
+index 1adde69bad8a165067368214ea1a4e0cd98997d1..1214050977242363af765dbd3f2cb645eb3b9ee1 100644
+--- a/src/main/java/me/samsuik/sakura/player/item/StackableBucketItem.java
++++ b/src/main/java/me/samsuik/sakura/player/item/StackableBucketItem.java
+@@ -33,7 +33,7 @@ public final class StackableBucketItem extends BucketItem {
+ 
+     private int customBucketStackSize() {
+         final int stackSize = DataComponentHelper.bucketMaxStackSize();
+-        if (stackSize != -1 && this.content.isSame(Fluids.EMPTY)) {
++        if (stackSize != -1 && this.content == Fluids.EMPTY) {
+             return Math.max(stackSize, 16);
+         }
+         return stackSize;

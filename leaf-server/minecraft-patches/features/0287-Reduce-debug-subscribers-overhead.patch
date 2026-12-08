@@ -5,10 +5,10 @@ Subject: [PATCH] Reduce debug subscribers overhead
 
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index d97a02db91df57209c203ad2dea2deff45d94c93..1762520cf455b304a3f34aec73d46bdf1dd3ca67 100644
+index 1215816c64370dd18d419d1ec4e2fb50487a978d..87de921801c046a55b667c1555aecaf70f0d0dbc 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1965,7 +1965,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1977,7 +1977,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          profiler.popPush("players");
          this.playerList.tick();
          profiler.popPush("debugSubscribers");
@@ -18,10 +18,10 @@ index d97a02db91df57209c203ad2dea2deff45d94c93..1762520cf455b304a3f34aec73d46bdf
              profiler.popPush("gameTests");
              GameTestTicker.SINGLETON.tick();
 diff --git a/net/minecraft/util/debug/ServerDebugSubscribers.java b/net/minecraft/util/debug/ServerDebugSubscribers.java
-index ffbc6e6b88336e692c94586de8181a8c33b002f3..79019d6e8eb4ae53a394313d763670305bb914f8 100644
+index f646786e84c71cc3a53bb8ef5b9c36ed81b5d85e..aaca50e402ba2a9187f821ed01cb2809a96b8228 100644
 --- a/net/minecraft/util/debug/ServerDebugSubscribers.java
 +++ b/net/minecraft/util/debug/ServerDebugSubscribers.java
-@@ -13,17 +13,24 @@ import net.minecraft.server.players.NameAndId;
+@@ -13,17 +13,24 @@ import net.minecraft.util.DevUtil;
  
  public class ServerDebugSubscribers {
      private final MinecraftServer server;
@@ -70,5 +70,5 @@ index ffbc6e6b88336e692c94586de8181a8c33b002f3..79019d6e8eb4ae53a394313d76367030
      public boolean hasRequiredPermissions(final ServerPlayer player) {
 +        if (org.dreeam.leaf.util.LeafConstants.DISABLE_VANILLA_DEBUG_FEATURE) return false; // Leaf - Reduce debug subscribers overhead
          NameAndId nameAndId = player.nameAndId();
-         return SharedConstants.IS_RUNNING_IN_IDE && this.server.isSingleplayerOwner(nameAndId) || this.server.getPlayerList().isOp(nameAndId);
+         return DevUtil.IS_RUNNING_IN_IDE && this.server.isSingleplayerOwner(nameAndId) || this.server.getPlayerList().isOp(nameAndId);
      }

@@ -6,23 +6,23 @@ Subject: [PATCH] Optimize random calls in chunk ticking
 License: GPL-3.0-only; original Gale / Airplane patch, including Pufferfish modifications. Migrate lightning scheduling into Frontier Paper 26.4 ServerLevel.tickThunder and LevelChunk while maintaining weather checks.
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 8486e2b21a429da633d4152dfa4d0e86f20d5c8f..659374538b3cb3031d9a21509f97d39cde8204f7 100644
+index ac674327d894aa0db68bacd2584591e2720c8c69..f5f32452228c2439d993d77fa9fdd2ffb654faec 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -783,7 +783,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1074,7 +1074,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          int minZ = chunkPos.getMinBlockZ();
          ProfilerFiller profiler = Profiler.get();
          profiler.push("thunder");
--        if (!this.paperConfig().environment.disableThunder && raining && this.isThundering() && this.spigotConfig.thunderChance > 0 && this.random.nextInt(this.spigotConfig.thunderChance) == 0) { // Spigot // Paper - Option to disable thunder
-+        if (!this.paperConfig().environment.disableThunder && raining && this.isThundering() && this.spigotConfig.thunderChance > 0 && chunk.shouldDoLightning(this.random)) { // Spigot // Paper - Option to disable thunder // Gale - optimize random lightning checks
+-        if (!this.paperConfig().environment.disableThunder && raining && this.isThundering() && this.paperConfig().environment.thunderChance > 0 && this.random.nextInt(this.paperConfig().environment.thunderChance) == 0) { // Spigot // Paper - Option to disable thunder
++        if (!this.paperConfig().environment.disableThunder && raining && this.isThundering() && this.paperConfig().environment.thunderChance > 0 && chunk.shouldDoLightning(this.random)) { // Spigot // Paper - Option to disable thunder // Gale - optimize random lightning checks
              BlockPos pos = this.findLightningTargetAround(this.getBlockRandomPos(minX, 0, minZ, 15));
              if (this.isRainingAt(pos)) {
                  DifficultyInstance difficulty = this.getCurrentDifficultyAt(pos);
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index ea189e8735fa8572705f71f9fbd7f760a00c499c..b78c48cd2c35c4e414b18cd4994f02b90668a3d1 100644
+index e78a5ff643ca4b6cec124444798f97babd3c23df..943fc7fdcf347b9153e9efd8c04750ac6da15edf 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -87,6 +87,17 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
+@@ -87,6 +87,17 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
      private final Map<BlockPos, LevelChunk.RebindableTickingBlockEntityWrapper> tickersInLevel = new HashMap<>();
      private boolean loaded;
      private final ServerLevel level; // CraftBukkit - type
@@ -31,7 +31,7 @@ index ea189e8735fa8572705f71f9fbd7f760a00c499c..b78c48cd2c35c4e414b18cd4994f02b9
 +
 +    public final boolean shouldDoLightning(final net.minecraft.util.RandomSource random) {
 +        if (--this.lightningTick <= 0) {
-+            this.lightningTick = random.nextInt(this.level.spigotConfig.thunderChance) << 1;
++            this.lightningTick = random.nextInt(this.level.paperConfig().environment.thunderChance) << 1;
 +            return true;
 +        }
 +        return false;
@@ -40,9 +40,9 @@ index ea189e8735fa8572705f71f9fbd7f760a00c499c..b78c48cd2c35c4e414b18cd4994f02b9
      private @Nullable Supplier<FullChunkStatus> fullStatus;
      private LevelChunk.@Nullable PostLoadProcessor postLoad;
      private final Int2ObjectMap<GameEventListenerRegistry> gameEventListenerRegistrySections;
-@@ -119,6 +130,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
+@@ -156,6 +167,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
      ) {
-         super(pos, upgradeData, level, level.palettedContainerFactory(), inhabitedTime, sections, blendingData);
+         super(pos, upgradeData, level, PalettedContainerFactory.create(net.minecraft.server.MinecraftServer.getServer().registryAccess()), inhabitedTime, sections, blendingData); // Paper - Anti-Xray - The world isn't ready yet, use server singleton for registry
          this.level = (ServerLevel) level; // CraftBukkit - type
 +        this.lightningTick = this.level.simpleRandom.nextInt(100000) << 1; // Gale / Airplane - initial lightning tick
          this.gameEventListenerRegistrySections = new Int2ObjectOpenHashMap<>();

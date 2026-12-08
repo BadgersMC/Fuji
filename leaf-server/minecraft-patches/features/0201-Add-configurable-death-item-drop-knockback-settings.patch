@@ -5,10 +5,10 @@ Subject: [PATCH] Add configurable death item drop knockback settings
 
 
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index ee3682cdea31532dfc5855e8f52ad891e8f7374e..6fd97104b69597b233b315aa73405452cbd7fcce 100644
+index ac4e75e35ed28a366807b73856a3216daff7a7cb..7155ffde1cc5556f0395be08a28d2ba067d82b9b 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -1207,7 +1207,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -1257,7 +1257,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          if (!keepInventory) {
              for (ItemStack item : this.getInventory().getContents()) {
                  if (!item.isEmpty() && !EnchantmentHelper.has(item, net.minecraft.world.item.enchantment.EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
@@ -18,10 +18,10 @@ index ee3682cdea31532dfc5855e8f52ad891e8f7374e..6fd97104b69597b233b315aa73405452
              }
          }
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index c5fec87ae9f81880ff588279c484f09a26ecca56..02ac99cefb6a7526e848cd3015d0d400b0e747f5 100644
+index ab9f2efb9f005162c0ac15815972b7a4d26bb161..3694c83e2437b0a3122739bc1560b4a8aec8a82c 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -4380,9 +4380,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -4386,9 +4386,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
          }
  
          if (randomly) {

@@ -11,7 +11,7 @@ Original license: GPL-3.0-only
 Original project: https://github.com/etil2jz/Mirai
 
 diff --git a/net/minecraft/network/protocol/game/ClientboundLoginPacket.java b/net/minecraft/network/protocol/game/ClientboundLoginPacket.java
-index 389e7a85439d67a4a86fc94f2134075fb3fa6138..91c1f92f358d69752c8e4c8b193375abf293ee9f 100644
+index 924a58eff3b3be72e211b78eb5b756ed19bb28e5..c50c0db209542d1bfa422d68b9b99d957ebd9ef2 100644
 --- a/net/minecraft/network/protocol/game/ClientboundLoginPacket.java
 +++ b/net/minecraft/network/protocol/game/ClientboundLoginPacket.java
 @@ -49,7 +49,7 @@ public record ClientboundLoginPacket(
@@ -37,60 +37,48 @@ index b758f2d913b5539362d228b04d4c9bb87e8c8482..e40c1356779c7293f240c7276e85d2a6
          ServerboundChatPacket::lastSeenMessages,
          ServerboundChatPacket::new
 diff --git a/net/minecraft/network/protocol/status/ServerStatus.java b/net/minecraft/network/protocol/status/ServerStatus.java
-index 5eb7d46bf0d84720662125711fa7b544e9299446..69206f1670321d8908e75fd203760590b3751cfb 100644
+index fffb0a9d8c55c861910883fa0fde2f3c753d639a..7b682a77df3e6654bcb8097bf5ceeab5140d3c77 100644
 --- a/net/minecraft/network/protocol/status/ServerStatus.java
 +++ b/net/minecraft/network/protocol/status/ServerStatus.java
-@@ -20,9 +20,13 @@ public record ServerStatus(
+@@ -20,7 +20,8 @@ public record ServerStatus(
      Optional<ServerStatus.Version> version,
      Optional<ServerStatus.Favicon> favicon,
-     boolean enforcesSecureChat
-+    , boolean preventsChatReports // Leaf - Mirai - Configurable chat message signatures
+     boolean enforcesSecureChat,
+-    Optional<String> contact
++    Optional<String> contact,
++    boolean preventsChatReports // Leaf - Mirai - Configurable chat message signatures
  ) {
      public static final Codec<ServerStatus> CODEC = RecordCodecBuilder.create(
--        i -> i.group(
-+        // Leaf start - Mirai - Configurable chat message signatures
-+        i ->
-+            org.dreeam.leaf.config.modules.network.ChatMessageSignature.enabled
-+            ? i.group(
-                 ComponentSerialization.CODEC.lenientOptionalFieldOf("description", CommonComponents.EMPTY).forGetter(ServerStatus::description),
+         i -> i.group(
+@@ -28,12 +29,21 @@ public record ServerStatus(
                  ServerStatus.Players.CODEC.lenientOptionalFieldOf("players").forGetter(ServerStatus::players),
                  ServerStatus.Version.CODEC.lenientOptionalFieldOf("version").forGetter(ServerStatus::version),
-@@ -30,8 +34,30 @@ public record ServerStatus(
-                 Codec.BOOL.lenientOptionalFieldOf("enforcesSecureChat", false).forGetter(ServerStatus::enforcesSecureChat)
+                 ServerStatus.Favicon.CODEC.lenientOptionalFieldOf("favicon").forGetter(ServerStatus::favicon),
+-                Codec.BOOL.lenientOptionalFieldOf("enforcesSecureChat", false).forGetter(ServerStatus::enforcesSecureChat),
+-                Codec.STRING.lenientOptionalFieldOf("contact").forGetter(ServerStatus::contact)
++                // Leaf - Mirai - Configurable chat message signatures
++                Codec.BOOL.lenientOptionalFieldOf("enforcesSecureChat", false).forGetter(status -> !org.dreeam.leaf.config.modules.network.ChatMessageSignature.enabled || status.enforcesSecureChat()),
++                Codec.STRING.lenientOptionalFieldOf("contact").forGetter(ServerStatus::contact),
++                Codec.BOOL.lenientOptionalFieldOf("preventsChatReports", false).forGetter(status -> !org.dreeam.leaf.config.modules.network.ChatMessageSignature.enabled)
              )
              .apply(i, ServerStatus::new)
-+            : i.group(
-+                ComponentSerialization.CODEC.lenientOptionalFieldOf("description", CommonComponents.EMPTY).forGetter(ServerStatus::description),
-+                ServerStatus.Players.CODEC.lenientOptionalFieldOf("players").forGetter(ServerStatus::players),
-+                ServerStatus.Version.CODEC.lenientOptionalFieldOf("version").forGetter(ServerStatus::version),
-+                ServerStatus.Favicon.CODEC.lenientOptionalFieldOf("favicon").forGetter(ServerStatus::favicon),
-+                Codec.BOOL.lenientOptionalFieldOf("enforcesSecureChat", false).forGetter(x -> true),
-+                Codec.BOOL.lenientOptionalFieldOf("preventsChatReports", false).forGetter(x -> true)
-+                )
-+            .apply(i, ServerStatus::new)
-+            // Leaf end- Mirai - Configurable chat message signatures
      );
  
-+    // Leaf start - Mirai - Configurable chat message signatures
-+    public ServerStatus(
-+        final Component description,
-+        final Optional<ServerStatus.Players> players,
-+        final Optional<ServerStatus.Version> version,
-+        final Optional<ServerStatus.Favicon> favicon,
-+        final boolean enforcesSecureChat
-+    ) {
-+        this(description, players, version, favicon, enforcesSecureChat, false);
++    // Leaf - Mirai - retain the upstream constructor, including the 26.4 contact field.
++    public ServerStatus(final Component description, final Optional<ServerStatus.Players> players,
++                        final Optional<ServerStatus.Version> version, final Optional<ServerStatus.Favicon> favicon,
++                        final boolean enforcesSecureChat, final Optional<String> contact) {
++        this(description, players, version, favicon, enforcesSecureChat, contact, false);
 +    }
-+    // Leaf end- Mirai - Configurable chat message signatures
 +
      public record Favicon(byte[] iconBytes) {
          private static final String PREFIX = "data:image/png;base64,";
          public static final Codec<ServerStatus.Favicon> CODEC = Codec.STRING.comapFlatMap(string -> {
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index 64beedbc9e07642a20635a839446aa078619b88f..1465e07aab8a6b0c7fc0f4e244d524be78ed8274 100644
+index 6752e270b381cf19a4264f176f55a4a85614f026..2fa4eb7ff8ce7ca4790158c8ae767d125a907368 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
-@@ -814,6 +814,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -822,6 +822,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
  
      @Override
      public boolean enforceSecureProfile() {
@@ -99,10 +87,10 @@ index 64beedbc9e07642a20635a839446aa078619b88f..1465e07aab8a6b0c7fc0f4e244d524be
          // Paper start - Add setting for proxy online mode status
          return properties.enforceSecureProfile
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index ab8edce68134645d2ff02eeeb449eb7167ba6738..8df1594dee5aa80d4be5c12517a6f759a6c1ab65 100644
+index e7f3ef486d3d7d5115a25345998a06db779f3fde..dd85830694af27c16253fcdd79cfe9a1ea69f12f 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -2957,10 +2957,22 @@ public class ServerGamePacketListenerImpl
+@@ -2940,10 +2940,22 @@ public class ServerGamePacketListenerImpl
  
      public void sendPlayerChatMessage(final PlayerChatMessage message, final ChatType.Bound chatType) {
          // CraftBukkit start - SPIGOT-7262: if hidden we have to send as disguised message. Query whether we should send at all (but changing this may not be expected).
@@ -128,10 +116,10 @@ index ab8edce68134645d2ff02eeeb449eb7167ba6738..8df1594dee5aa80d4be5c12517a6f759
          // Paper start - Ensure that client receives chat packets in the same order that we add into the message signature cache
          synchronized (this.messageSignatureCache) {
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 8eba33f5e3f5312e29b83b8a4ccf9752d12d0fd6..5927ba28af48ee17b709eb3f0df43c5a0dd34cb3 100644
+index 259671c524ee09615cfea6f13d50a2a8ef00a3ab..05ec7ade06fe197e3268aef301525db59d79faab 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -1240,7 +1240,7 @@ public abstract class PlayerList {
+@@ -1247,7 +1247,7 @@ public abstract class PlayerList {
      public void broadcastChatMessage(final PlayerChatMessage message, final Predicate<ServerPlayer> isFiltered, final @Nullable ServerPlayer senderPlayer, final ChatType.Bound chatType, final @Nullable Function<net.kyori.adventure.audience.Audience, Component> unsignedFunction) {
          // Paper end
          boolean trusted = this.verifyChatTrusted(message);
@@ -140,7 +128,7 @@ index 8eba33f5e3f5312e29b83b8a4ccf9752d12d0fd6..5927ba28af48ee17b709eb3f0df43c5a
          OutgoingChatMessage tracked = OutgoingChatMessage.create(message);
          boolean wasFullyFiltered = false;
  
-@@ -1265,6 +1265,7 @@ public abstract class PlayerList {
+@@ -1272,6 +1272,7 @@ public abstract class PlayerList {
      }
  
      public boolean verifyChatTrusted(final PlayerChatMessage message) {

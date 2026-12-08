@@ -37,10 +37,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 9acea270aa71b3ba3891588537434061d2cad48b..1115c56382454c98095641bf5caa372f42b1da5c 100644
+index d379b6fc1dbe295708a33b69b2e5504960e42390..285e1fe63b8bd021e2de444622a623cb8ba2c783 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -367,6 +367,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -370,6 +370,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      private final java.util.concurrent.atomic.AtomicInteger tickTaskTickCount = new java.util.concurrent.atomic.AtomicInteger();
      private final Object statsLock = new Object();
      private double @Nullable [] tps;
@@ -48,7 +48,7 @@ index 9acea270aa71b3ba3891588537434061d2cad48b..1115c56382454c98095641bf5caa372f
      private ca.spottedleaf.common.time.TickData.@Nullable MSPTData msptData5s;
  
      private void addTickTime(final ca.spottedleaf.common.time.TickTime time) {
-@@ -385,6 +386,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -388,6 +389,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      private void clearTickTimeStatistics() {
          this.msptData5s = null;
          this.tps = null;
@@ -56,7 +56,7 @@ index 9acea270aa71b3ba3891588537434061d2cad48b..1115c56382454c98095641bf5caa372f
      }
  
      private static double getTPS(final ca.spottedleaf.common.time.TickData tickData, final long tickInterval) {
-@@ -400,7 +402,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -403,7 +405,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          synchronized (this.statsLock) {
              double @Nullable [] tps = this.tps;
              if (tps == null) {
@@ -65,7 +65,7 @@ index 9acea270aa71b3ba3891588537434061d2cad48b..1115c56382454c98095641bf5caa372f
                  this.tps = tps;
              }
              return tps.clone();
-@@ -425,6 +427,40 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -428,6 +430,40 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          };
      }
      // Paper end - improve tick loop
@@ -106,7 +106,7 @@ index 9acea270aa71b3ba3891588537434061d2cad48b..1115c56382454c98095641bf5caa372f
      // Paper start - rewrite chunk system
      private volatile Throwable chunkSystemCrash;
  
-@@ -1329,7 +1365,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1336,7 +1372,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                          io.papermc.paper.configuration.GlobalConfiguration.get().misc.catchupTicks.or(5)
                      );
  

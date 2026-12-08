@@ -33,10 +33,10 @@ index 4c91a0cd674e23ae31e21ba7014fdbb15514cc45..d8e12059194985e5356153fc42ff21ed
  
      @Deprecated
 diff --git a/net/minecraft/world/level/block/state/BlockBehaviour.java b/net/minecraft/world/level/block/state/BlockBehaviour.java
-index a9afca646255d4918da8697f73da738eec85813a..69756aeae4252d06018eaaa00b6e3481820284aa 100644
+index 544be820e5c23c3c09579aebc55f3b19de3dc203..bb2d7cd6ded41c896b7a007177c3e921a1221f68 100644
 --- a/net/minecraft/world/level/block/state/BlockBehaviour.java
 +++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
-@@ -100,6 +100,7 @@ public abstract class BlockBehaviour implements FeatureElement {
+@@ -103,6 +103,7 @@ public abstract class BlockBehaviour implements FeatureElement {
      protected final BlockBehaviour.Properties properties;
      protected final Optional<ResourceKey<LootTable>> drops;
      protected final String descriptionId;

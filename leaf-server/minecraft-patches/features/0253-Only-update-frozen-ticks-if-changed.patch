@@ -5,14 +5,16 @@ Subject: [PATCH] Only update frozen ticks if changed
 
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 88aca57063b9dee8857a6e3ae94c730bc406c23b..08442a3ca3ab6d638c0e7ca0e09bde50f368d07b 100644
+index cba4dbb210209737657b1c81639d59c70f4e0abe..f30b210c57a28c2f4ae910dc72b19165340ca183 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -3909,7 +3909,13 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3914,8 +3914,14 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+         profiler.pop();
          if (this.level() instanceof ServerLevel serverLevel) {
              profiler.push("freezing");
-             if ((!this.isInPowderSnow || !this.canFreeze()) && !this.freezeLocked) { // Paper - Freeze Tick Lock API
--                this.setTicksFrozen(Math.max(0, this.getTicksFrozen() - 2));
+-            if (!this.canFreeze() || !this.isInPowderSnow && !this.hasEffect(MobEffects.FREEZING)) {
+-                if (!this.freezeLocked) this.setTicksFrozen(Math.max(0, this.getTicksFrozen() - 2)); // Paper - Freeze Tick Lock API
++            if ((!this.canFreeze() || !this.isInPowderSnow && !this.hasEffect(MobEffects.FREEZING)) && !this.freezeLocked) { // Paper - Freeze Tick Lock API
 +                // Leaf start - Only update frozen ticks if changed
 +                int ticksFrozen = this.getTicksFrozen();
 +                int newTicksFrozen = Math.max(0, ticksFrozen - 2);
@@ -22,4 +24,4 @@ index 88aca57063b9dee8857a6e3ae94c730bc406c23b..08442a3ca3ab6d638c0e7ca0e09bde50
 +                // Leaf end - Only update frozen ticks if changed
              }
  
-             this.removeFrost();
+             this.updateFrozenEffectMovementSpeedPenalty();

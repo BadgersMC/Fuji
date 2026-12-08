@@ -5,10 +5,10 @@ Subject: [PATCH] optimize getOnPos
 
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index fe100df31637c45978e9f8947a059b696de7efd0..a7fbc9b9bb6332fdce557b9b2c9ab0fdea712dff 100644
+index 4696adafbcb2b3d38880c4926f62fb48127db1d0..b3173213b7bc687272c091fba66759f57f17bcbd 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -1626,24 +1626,28 @@ public abstract class Entity
+@@ -1631,24 +1631,28 @@ public abstract class Entity
      }
  
      protected BlockPos getOnPos(final float offset) {

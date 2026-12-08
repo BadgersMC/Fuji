@@ -10,7 +10,6 @@ import io.papermc.paper.configuration.ConfigurationPart;
 import io.papermc.paper.configuration.Configurations;
 import io.papermc.paper.configuration.NestedSetting;
 import io.papermc.paper.configuration.PaperConfigurations;
-import io.papermc.paper.configuration.legacy.RequiresSpigotInitialization;
 import io.papermc.paper.configuration.mapping.InnerClassFieldDiscoverer;
 import io.papermc.paper.configuration.serializer.*;
 import io.papermc.paper.configuration.serializer.collection.TableSerializer;
@@ -18,9 +17,7 @@ import io.papermc.paper.configuration.serializer.collection.map.FastutilMapSeria
 import io.papermc.paper.configuration.serializer.collection.map.MapSerializer;
 import io.papermc.paper.configuration.serializer.registry.RegistryHolderSerializer;
 import io.papermc.paper.configuration.serializer.registry.RegistryValueSerializer;
-import io.papermc.paper.configuration.transformation.Transformations;
 import io.papermc.paper.configuration.type.*;
-import io.papermc.paper.configuration.type.fallback.FallbackValueSerializer;
 import io.papermc.paper.configuration.type.number.DoubleOr;
 import io.papermc.paper.configuration.type.number.IntOr;
 import io.papermc.paper.configuration.type.time.Duration;
@@ -31,9 +28,11 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import org.geysermc.configurate.yaml.YamlConfigurationLoader;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -44,13 +43,13 @@ import org.spongepowered.configurate.NodePath;
 import org.spongepowered.configurate.objectmapping.ObjectMapper;
 import org.spongepowered.configurate.transformation.ConfigurationTransformation;
 import org.spongepowered.configurate.transformation.TransformAction;
-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.nio.file.Path;
 import java.util.Collections;
-import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.Function;
 
 import static io.leangen.geantyref.GenericTypeReflector.erase;
@@ -130,7 +129,7 @@ public class GaleConfigurations extends Configurations<GaleGlobalConfiguration, 
             .register(IntOr.Disabled.SERIALIZER)
             .register(DoubleOr.Default.SERIALIZER)
             .register(DoubleOr.Disabled.SERIALIZER)
-            .register(BooleanOrDefault.SERIALIZER)
+            .register(BooleanOrDefault.class, BooleanOrDefault.SERIALIZER)
             .register(Duration.SERIALIZER)
             .register(DurationOrDisabled.SERIALIZER)
             .register(NbtPathSerializer.SERIALIZER)
@@ -148,8 +147,9 @@ public class GaleConfigurations extends Configurations<GaleGlobalConfiguration, 
     }
 
     @Override
-    protected YamlConfigurationLoader.Builder createGlobalLoaderBuilder(RegistryAccess registryAccess) {
-        return super.createGlobalLoaderBuilder(registryAccess)
+    protected YamlConfigurationLoader.Builder createGlobalLoaderBuilder(final ContextMap contextMap) {
+        final RegistryAccess registryAccess = contextMap.require(REGISTRY_ACCESS);
+        return super.createGlobalLoaderBuilder(contextMap)
             .defaultOptions((options) -> defaultGlobalOptions(registryAccess, options));
     }
 
@@ -162,24 +162,23 @@ public class GaleConfigurations extends Configurations<GaleGlobalConfiguration, 
     }
 
     @Override
-    public GaleGlobalConfiguration initializeGlobalConfiguration(final RegistryAccess registryAccess) throws ConfigurateException {
-        GaleGlobalConfiguration configuration = super.initializeGlobalConfiguration(registryAccess);
+    public GaleGlobalConfiguration initializeGlobalConfiguration(final DedicatedServer server) throws ConfigurateException {
+        GaleGlobalConfiguration configuration = super.initializeGlobalConfiguration(server);
         GaleGlobalConfiguration.set(configuration);
         return configuration;
     }
 
-    @Override
-    protected ContextMap.Builder createDefaultContextMap(final RegistryAccess registryAccess) {
-        return super.createDefaultContextMap(registryAccess)
-            .put(PaperConfigurations.SPIGOT_WORLD_CONFIG_CONTEXT_KEY, PaperConfigurations.SPIGOT_WORLD_DEFAULTS);
+    private static final Map<ContextMap, GaleWorldConfiguration> WORLD_CONFIG_INSTANCES = Collections.synchronizedMap(new WeakHashMap<>());
+
+    private static GaleWorldConfiguration createWorldConfigInstance(final ContextMap contextMap) {
+        return WORLD_CONFIG_INSTANCES.computeIfAbsent(contextMap, map -> new GaleWorldConfiguration(map.require(WORLD_KEY)));
     }
 
     @Override
     protected ObjectMapper.Factory.Builder createWorldObjectMapperFactoryBuilder(final ContextMap contextMap) {
         return super.createWorldObjectMapperFactoryBuilder(contextMap)
-            .addNodeResolver(new RequiresSpigotInitialization.Factory(contextMap.require(PaperConfigurations.SPIGOT_WORLD_CONFIG_CONTEXT_KEY).get()))
             .addNodeResolver(new NestedSetting.Factory())
-            .addDiscoverer(InnerClassFieldDiscoverer.galeWorldConfig(contextMap, PaperConfigurations.defaultFieldProcessors()));
+            .addDiscoverer(InnerClassFieldDiscoverer.galeWorldConfig(createWorldConfigInstance(contextMap), PaperConfigurations.defaultFieldProcessors()));
     }
 
     @Override
@@ -194,7 +193,6 @@ public class GaleConfigurations extends Configurations<GaleGlobalConfiguration, 
                     .register(new TypeToken<Table<?, ?, ?>>() {}, new TableSerializer())
                     .register(StringRepresentableSerializer::isValidFor, new StringRepresentableSerializer())
                     .register(EngineMode.SERIALIZER)
-                    .register(FallbackValueSerializer.create(contextMap.require(PaperConfigurations.SPIGOT_WORLD_CONFIG_CONTEXT_KEY).get(), MinecraftServer::getServer))
                     .register(new RegistryValueSerializer<>(new TypeToken<EntityType<?>>() {}, access, Registries.ENTITY_TYPE, true))
                     .register(new RegistryValueSerializer<>(Item.class, access, Registries.ITEM, true))
                     .register(new RegistryHolderSerializer<>(Item.class, access, Registries.ITEM, true))
@@ -221,7 +219,7 @@ public class GaleConfigurations extends Configurations<GaleGlobalConfiguration, 
     }
 
     @Override
-    protected void applyGlobalConfigTransformations(ConfigurationNode node) throws ConfigurateException {
+    protected void applyGlobalConfigTransformations(final ContextMap contextMap, ConfigurationNode node) throws ConfigurateException {
         if (GaleRemovedConfigurations.REMOVED_GLOBAL_PATHS.length > 0) {
             ConfigurationTransformation.Builder builder = ConfigurationTransformation.builder();
             for (NodePath path : GaleRemovedConfigurations.REMOVED_GLOBAL_PATHS) {
@@ -230,23 +228,6 @@ public class GaleConfigurations extends Configurations<GaleGlobalConfiguration, 
             builder.build().apply(node);
         }
         // ADD FUTURE TRANSFORMS HERE
-    }
-
-    private static final List<Transformations.DefaultsAware> DEFAULT_AWARE_TRANSFORMATIONS = Collections.emptyList();
-
-    @Override
-    protected void applyDefaultsAwareWorldConfigTransformations(final ContextMap contextMap, final ConfigurationNode worldNode, final ConfigurationNode defaultsNode) throws ConfigurateException {
-        final ConfigurationTransformation.Builder builder = ConfigurationTransformation.builder();
-        // ADD FUTURE TRANSFORMS HERE (these transforms run after the defaults have been merged into the node)
-        DEFAULT_AWARE_TRANSFORMATIONS.forEach(transform -> transform.apply(builder, contextMap, defaultsNode));
-
-        ConfigurationTransformation transformation;
-        try {
-            transformation = builder.build(); // build throws IAE if no actions were provided (bad zml)
-        } catch (IllegalArgumentException ignored) {
-            return;
-        }
-        transformation.apply(worldNode);
     }
 
     @Override
@@ -266,14 +247,29 @@ public class GaleConfigurations extends Configurations<GaleGlobalConfiguration, 
 
     public void reloadConfigs(MinecraftServer server) {
         try {
-            this.initializeGlobalConfiguration(server.registryAccess(), reloader(this.globalConfigClass, GaleGlobalConfiguration.get()));
+            this.initializeGlobalConfiguration(this.createGlobalContextMap((DedicatedServer) server).build(), reloader(this.globalConfigClass, GaleGlobalConfiguration.get()));
             this.initializeWorldDefaultsConfiguration(server.registryAccess());
             for (ServerLevel level : server.getAllLevels()) {
-                this.createWorldConfig(PaperConfigurations.createWorldContextMap(level), reloader(this.worldConfigClass, level.galeConfig()));
+                final ContextMap contextMap = PaperConfigurations.createWorldContextMap(
+                    level.getServer().storageSource.getDimensionPath(level.dimension()), level.dimension().identifier(),
+                    level.registryAccess(), level.getGameRules());
+                WORLD_CONFIG_INSTANCES.put(contextMap, level.galeConfig());
+                this.createWorldConfig(contextMap, reloader(this.worldConfigClass, level.galeConfig()));
             }
         } catch (Exception ex) {
             throw new RuntimeException("Could not reload Gale configuration files", ex);
         }
+    }
+
+    // Preserve the legacy Gale configuration view exposed to Bukkit plugins.
+    public org.bukkit.configuration.file.YamlConfiguration createLegacyObject(final MinecraftServer server) {
+        final org.bukkit.configuration.file.YamlConfiguration global = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(this.globalFolder.resolve(this.globalConfigFileName).toFile());
+        final org.bukkit.configuration.ConfigurationSection worlds = global.createSection("__________WORLDS__________");
+        worlds.set("__defaults__", org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(this.globalFolder.resolve(this.defaultWorldConfigFileName).toFile()));
+        for (final ServerLevel level : server.getAllLevels()) {
+            worlds.set(level.getWorld().getName(), org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(this.getWorldConfigFile(level).toFile()));
+        }
+        return global;
     }
 
     public static GaleConfigurations setup(final Path configDir) throws Exception {
@@ -292,11 +288,6 @@ public class GaleConfigurations extends Configurations<GaleGlobalConfiguration, 
 
     @Override
     protected int worldConfigVersion() {
-        return getWorldConfigurationCurrentVersion();
-    }
-
-    @Override
-    public int getWorldConfigurationCurrentVersion() {
         return GaleWorldConfiguration.CURRENT_VERSION;
     }
 

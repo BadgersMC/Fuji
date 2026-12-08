@@ -6,10 +6,10 @@ Subject: [PATCH] Fix MC-200418
 Related MC issue: https://bugs.mojang.com/browse/MC/issues/MC-200418
 
 diff --git a/net/minecraft/world/entity/monster/zombie/ZombieVillager.java b/net/minecraft/world/entity/monster/zombie/ZombieVillager.java
-index aa019d9bded6641427ee030357ef5d29e6875b0f..cb9e7a437b00f19752745da6937eeacec29dab3c 100644
+index a95d8df7aa0ec80f4b98b963db62361903d61639..00518b9aab28cd388e1ca5d4eb03d411d233497b 100644
 --- a/net/minecraft/world/entity/monster/zombie/ZombieVillager.java
 +++ b/net/minecraft/world/entity/monster/zombie/ZombieVillager.java
-@@ -344,6 +344,11 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
+@@ -349,6 +349,11 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
                  if (!this.isSilent()) {
                      level.levelEvent(null, LevelEvent.SOUND_ZOMBIE_CONVERTED, this.blockPosition(), 0);
                  }

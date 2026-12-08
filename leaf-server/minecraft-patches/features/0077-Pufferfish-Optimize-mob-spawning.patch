@@ -26,10 +26,10 @@ and, in my opinion, worth the low risk of minor mob-spawning-related
 inconsistencies.
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index b3d22bb0ace48f2fadfc43684f6cb68e7d6d3560..670e7169791593faaf3372f3af4263f165908258 100644
+index 1981cf287bf1b6e35a03c9547a91f9a35c639433..77adda0985b47bc9a050f2186dbc5fb66a7eed4d 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -335,6 +335,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -338,6 +338,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      public static final long SERVER_INIT = System.nanoTime(); // Paper - Lag compensation
      public boolean lagging = false; // Purpur - Lagging threshold
      protected boolean upnp = false; // Purpur - UPnP Port Forwarding
@@ -37,7 +37,7 @@ index b3d22bb0ace48f2fadfc43684f6cb68e7d6d3560..670e7169791593faaf3372f3af4263f1
      // Paper start - improve tick loop
      public final ca.spottedleaf.common.time.TickData tickTimes1s  = new ca.spottedleaf.common.time.TickData(java.util.concurrent.TimeUnit.SECONDS.toNanos(1L));
      public final ca.spottedleaf.common.time.TickData tickTimes5s  = new ca.spottedleaf.common.time.TickData(java.util.concurrent.TimeUnit.SECONDS.toNanos(5L));
-@@ -1128,6 +1129,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1135,6 +1136,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          // Paper end - rewrite chunk system
          // Paper start - Improved watchdog support - move final shutdown items here
          Util.shutdownExecutors();
@@ -46,10 +46,10 @@ index b3d22bb0ace48f2fadfc43684f6cb68e7d6d3560..670e7169791593faaf3372f3af4263f1
          // Paper end - Improved watchdog support - move final shutdown items here
      }
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index 416a5d73302dacaa4a326fdb0d04cd33b561756e..64beedbc9e07642a20635a839446aa078619b88f 100644
+index d9d999b982ff7dc1069c7c855db7161f1b57a247..6752e270b381cf19a4264f176f55a4a85614f026 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
-@@ -415,6 +415,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+@@ -416,6 +416,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
  
          org.purpurmc.purpur.task.BossBarTask.startAll(); // Purpur - Implement TPSBar
          if (org.purpurmc.purpur.PurpurConfig.beeCountPayload) org.purpurmc.purpur.task.BeehiveTask.instance().register(); // Purpur - Give bee counts in beehives to Purpur clients
@@ -58,20 +58,22 @@ index 416a5d73302dacaa4a326fdb0d04cd33b561756e..64beedbc9e07642a20635a839446aa07
          this.saveEverything(false, true, true);
          this.notificationManager().serverStarted();
 diff --git a/net/minecraft/server/level/ServerChunkCache.java b/net/minecraft/server/level/ServerChunkCache.java
-index 1f5339eff76c61cb2cd60eb76b2f59c98bd05dbd..c8145c587e7dfae4bd7599559c744fe174b37519 100644
+index 9f4e3776c0327c06eae15555a0d40bf55d0a545c..2be4049aa6a0c48324ed3d1577fc5eea3e7cea39 100644
 --- a/net/minecraft/server/level/ServerChunkCache.java
 +++ b/net/minecraft/server/level/ServerChunkCache.java
-@@ -74,6 +74,9 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -75,6 +75,11 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
      private final Set<ChunkHolder> chunkHoldersToBroadcast = new ReferenceOpenHashSet<>();
      @VisibleForDebug
      private NaturalSpawner.@Nullable SpawnState lastSpawnState;
 +    private volatile NaturalSpawner.@Nullable SpawnState asyncSpawnState; // Leaf - Pufferfish - async mob spawning
 +    private boolean spawnCountPending; // Leaf - Pufferfish - async mob spawning
++    private volatile boolean asyncSpawnFailed; // Leaf - fall back to synchronous counting after worker failure
++    private long asyncSpawnSubmittedTick;
 +    private NaturalSpawner.@Nullable AsyncSpawnCostSampler asyncSpawnCostSampler; // Leaf - Pufferfish - async mob spawning
      // Paper start
      public final ca.spottedleaf.concurrentutil.map.concurrent.longs.ConcurrentChainedLong2ReferenceHashTable<net.minecraft.world.level.chunk.LevelChunk> fullChunks = ca.spottedleaf.concurrentutil.map.concurrent.longs.ConcurrentChainedLong2ReferenceHashTable.createWithCapacity(ca.spottedleaf.concurrentutil.map.concurrent.longs.ConcurrentChainedLong2ReferenceHashTable.defaultCapacity(), 0.25f);
      public int getFullChunksCount() {
-@@ -544,35 +547,48 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -543,27 +548,52 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
          profiler.pop();
      }
  
@@ -98,11 +100,20 @@ index 1f5339eff76c61cb2cd60eb76b2f59c98bd05dbd..c8145c587e7dfae4bd7599559c744fe1
          int chunkCount = this.distanceManager.getNaturalSpawnChunkCount();
 +        // Leaf start - Pufferfish - async mob spawning
 +        boolean asyncCountMobs = org.dreeam.leaf.config.modules.async.AsyncMobSpawning.enabled
++            && !this.asyncSpawnFailed && this.level.getServer().mobSpawnExecutor.thread.isAlive()
 +            && this.level.paperConfig().entities.spawning.perPlayerMobSpawns && (this.spawnFriendlies || this.spawnEnemies);
++        NaturalSpawner.@Nullable SpawnState completedSpawnState = this.asyncSpawnState;
++        if (completedSpawnState != null) {
++            this.asyncSpawnState = null;
++            this.spawnCountPending = false;
++        }
++        // Only use a fresh result; never skip spawning or backoff decay while the worker is late.
++        boolean useAsyncResult = asyncCountMobs && completedSpawnState != null
++            && this.asyncSpawnSubmittedTick == this.level.getGameTime() - 1;
 +        // Leaf end - Pufferfish - async mob spawning
          // Paper start - Optional per player mob spawns
 -        NaturalSpawner.SpawnState spawnCookie;
-+        NaturalSpawner.@Nullable SpawnState spawnCookie = null; // Leaf - Pufferfish - async mob spawning
++        NaturalSpawner.SpawnState spawnCookie; // Leaf - Pufferfish - async mob spawning
          if ((this.spawnFriendlies || this.spawnEnemies) && this.level.paperConfig().entities.spawning.perPlayerMobSpawns) { // don't count mobs when animals and monsters are disabled
 -            // re-set mob counts
 -            for (ServerPlayer player : this.level.players()) {
@@ -118,8 +129,11 @@ index 1f5339eff76c61cb2cd60eb76b2f59c98bd05dbd..c8145c587e7dfae4bd7599559c744fe1
 -                }
 -                // Paper end - per player mob spawning backoff
 +            // Leaf start - Pufferfish - async mob spawning
-+            if (!asyncCountMobs) {
-+                this.updatePerPlayerMobCount();
++            this.updatePerPlayerMobCount();
++            if (useAsyncResult) {
++                spawnCookie = completedSpawnState;
++                spawnCookie.applyPerPlayerMobCount(this.level);
++            } else {
 +                spawnCookie = NaturalSpawner.createState(chunkCount, this.level, this::getFullChunk, null, true);
              }
 -            spawnCookie = NaturalSpawner.createState(chunkCount, this.level, this::getFullChunk, null, true);
@@ -127,9 +141,8 @@ index 1f5339eff76c61cb2cd60eb76b2f59c98bd05dbd..c8145c587e7dfae4bd7599559c744fe1
          } else {
              spawnCookie = NaturalSpawner.createState(chunkCount, this.level, this::getFullChunk, !this.level.paperConfig().entities.spawning.perPlayerMobSpawns ? new LocalMobCapCalculator(this.chunkMap) : null, false);
          }
-         // Paper end - Optional per player mob spawns
--        this.lastSpawnState = spawnCookie;
-+        if (spawnCookie != null) this.lastSpawnState = spawnCookie; // Leaf - Pufferfish - async mob spawning
+@@ -571,7 +601,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+         this.lastSpawnState = spawnCookie;
          boolean doMobSpawning = this.level.getGameRules().get(GameRules.SPAWN_MOBS) && !this.level.players().isEmpty(); // CraftBukkit
          int tickSpeed = this.level.getGameRules().get(GameRules.RANDOM_TICK_SPEED);
 -        List<MobCategory> spawningCategories;
@@ -137,7 +150,7 @@ index 1f5339eff76c61cb2cd60eb76b2f59c98bd05dbd..c8145c587e7dfae4bd7599559c744fe1
          if (doMobSpawning && (this.spawnEnemies || this.spawnFriendlies)) { // Paper
              // Paper start - PlayerNaturallySpawnCreaturesEvent
              for (ServerPlayer player : this.level.players()) {
-@@ -582,10 +598,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -581,10 +611,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
                  player.playerNaturallySpawnedEvent.callEvent();
              }
              // Paper end - PlayerNaturallySpawnCreaturesEvent
@@ -149,42 +162,21 @@ index 1f5339eff76c61cb2cd60eb76b2f59c98bd05dbd..c8145c587e7dfae4bd7599559c744fe1
          }
  
          List<LevelChunk> spawningChunks = this.spawningChunks;
-@@ -600,9 +613,32 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -599,9 +626,13 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
              // Paper end - chunk tick iteration optimisation
              profiler.popPush("tickSpawningChunks");
  
--            for (LevelChunk chunk : spawningChunks) {
--                this.tickSpawningChunk(chunk, spawningCategories, spawnCookie);
 +            // Leaf start - Pufferfish - async mob spawning
-+            NaturalSpawner.@Nullable SpawnState completedSpawnState = this.asyncSpawnState;
-+            if (completedSpawnState != null) {
-+                this.asyncSpawnState = null;
-+                this.spawnCountPending = false;
-+                if (asyncCountMobs) {
-+                    spawnCookie = completedSpawnState;
-+                    this.lastSpawnState = spawnCookie;
-+                }
++            List<MobCategory> spawningCategories = doMobSpawning && (this.spawnEnemies || this.spawnFriendlies)
++                ? NaturalSpawner.getFilteredSpawningCategories(spawnCookie, this.spawnFriendlies, this.spawnEnemies, spawnPersistent, this.level) : List.of();
+             for (LevelChunk chunk : spawningChunks) {
+                 this.tickSpawningChunk(chunk, spawningCategories, spawnCookie);
              }
-+            if (spawnCookie != null) {
-+                if (asyncCountMobs) {
-+                    this.updatePerPlayerMobCount();
-+                    spawnCookie.applyPerPlayerMobCount(this.level);
-+                }
-+                List<MobCategory> spawningCategories = doMobSpawning && (this.spawnEnemies || this.spawnFriendlies)
-+                    ? NaturalSpawner.getFilteredSpawningCategories(spawnCookie, this.spawnFriendlies, this.spawnEnemies, spawnPersistent, this.level) : List.of();
-+                for (LevelChunk chunk : spawningChunks) {
-+                    this.tickSpawningChunk(chunk, spawningCategories, spawnCookie);
-+                }
-+            } else {
-+                for (LevelChunk chunk : spawningChunks) {
-+                    this.tickSpawningChunk(chunk);
-+                }
-+            }
 +            // Leaf end - Pufferfish - async mob spawning
          } finally {
              spawningChunks.clear();
          }
-@@ -614,16 +650,36 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -613,16 +644,44 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
              this.level.tickCustomSpawners(this.spawnEnemies);
          }
  
@@ -194,14 +186,22 @@ index 1f5339eff76c61cb2cd60eb76b2f59c98bd05dbd..c8145c587e7dfae4bd7599559c744fe1
 +            if (this.asyncSpawnCostSampler == null) {
 +                this.asyncSpawnCostSampler = new NaturalSpawner.AsyncSpawnCostSampler(this.level);
 +            }
-+            int spawnableChunkCount = this.distanceManager.getNaturalSpawnChunkCount();
-+            Iterable<Entity> entities = this.level.getAllEntities();
 +            net.minecraft.world.attribute.EnvironmentAttributeReader environmentAttributes = this.asyncSpawnCostSampler.capture();
-+            boolean countAllMobsForSpawning = this.level.paperConfig().entities.spawning.countAllMobsForSpawning;
-+            this.spawnCountPending = true;
-+            this.level.getServer().mobSpawnExecutor.submit(() -> {
-+                this.asyncSpawnState = NaturalSpawner.createStateAsync(spawnableChunkCount, entities, this.level, environmentAttributes, countAllMobsForSpawning);
-+            });
++            if (environmentAttributes != null) {
++                int spawnableChunkCount = this.distanceManager.getNaturalSpawnChunkCount();
++                Iterable<Entity> entities = this.level.getAllEntities();
++                boolean countAllMobsForSpawning = this.level.paperConfig().entities.spawning.countAllMobsForSpawning;
++                this.asyncSpawnSubmittedTick = this.level.getGameTime();
++                this.spawnCountPending = true;
++                this.level.getServer().mobSpawnExecutor.submit(() -> {
++                    try {
++                        this.asyncSpawnState = NaturalSpawner.createStateAsync(spawnableChunkCount, entities, this.level, environmentAttributes, countAllMobsForSpawning);
++                    } catch (RuntimeException | Error failure) {
++                        this.asyncSpawnFailed = true;
++                        throw failure;
++                    }
++                });
++            }
 +        }
 +        // Leaf end - Pufferfish - async mob spawning
 +
@@ -224,15 +224,15 @@ index 1f5339eff76c61cb2cd60eb76b2f59c98bd05dbd..c8145c587e7dfae4bd7599559c744fe1
              if (this.level.getWorldBorder().isWithinBounds(chunkPos)) { // Paper - rewrite chunk system
                  NaturalSpawner.spawnForChunk(this.level, chunk, spawnCookie, spawningCategories);
 diff --git a/net/minecraft/world/attribute/EnvironmentAttributeSystem.java b/net/minecraft/world/attribute/EnvironmentAttributeSystem.java
-index b4a076292c17a9216764db4e0074315eca3127aa..7d4707bea911e6cd2f9e7fd35204435a1cc5ed66 100644
+index de58110d3df3c40be44fdae31989deaa0b7d75db..4bef20113cfe8d3e06cdaad817b545b6744a929e 100644
 --- a/net/minecraft/world/attribute/EnvironmentAttributeSystem.java
 +++ b/net/minecraft/world/attribute/EnvironmentAttributeSystem.java
-@@ -105,6 +105,30 @@ public class EnvironmentAttributeSystem implements EnvironmentAttributeReader {
-         );
+@@ -96,6 +96,34 @@ public class EnvironmentAttributeSystem implements EnvironmentAttributeReader {
+         builder.addPositionalLayer(attribute, new EnvironmentAttributeSystem.BiomeLayer<>(attribute, biomeResolver));
      }
  
 +    // Leaf start - Pufferfish - async mob spawning
-+    public EnvironmentAttributeReader captureMobSpawnSettings(final BiomeManager biomeManager) {
++    public @Nullable EnvironmentAttributeReader captureMobSpawnSettings(final BiomeResolver biomeResolver) {
 +        ValueSampler<net.minecraft.world.level.biome.MobSpawnSettings> sampler = this.getValueSampler(EnvironmentAttributes.NATURAL_MOB_SPAWNS);
 +        if (sampler == null) {
 +            return EnvironmentAttributeReader.EMPTY;
@@ -244,11 +244,15 @@ index b4a076292c17a9216764db4e0074315eca3127aa..7d4707bea911e6cd2f9e7fd35204435a
 +            switch (layer) {
 +                case EnvironmentAttributeLayer.Constant<net.minecraft.world.level.biome.MobSpawnSettings> constant ->
 +                    builder.addConstantLayer(EnvironmentAttributes.NATURAL_MOB_SPAWNS, constant);
-+                case EnvironmentAttributeLayer.Positional<net.minecraft.world.level.biome.MobSpawnSettings> ignored ->
-+                    addBiomeLayerForAttribute(builder, EnvironmentAttributes.NATURAL_MOB_SPAWNS, biomeManager);
-+                case EnvironmentAttributeLayer.TimeBased<net.minecraft.world.level.biome.MobSpawnSettings> timeBased ->
++                case EnvironmentAttributeLayer.Positional<net.minecraft.world.level.biome.MobSpawnSettings> positional -> {
++                    if (!(positional instanceof BiomeLayer<?>)) return null;
++                    addBiomeLayerForAttribute(builder, EnvironmentAttributes.NATURAL_MOB_SPAWNS, biomeResolver);
++                }
++                case EnvironmentAttributeLayer.TimeBased<net.minecraft.world.level.biome.MobSpawnSettings> timeBased -> {
++                    if (!(timeBased instanceof AttributeTrackSampler<?, ?>)) return null;
 +                    builder.addConstantLayer(EnvironmentAttributes.NATURAL_MOB_SPAWNS,
-+                        ((net.minecraft.world.timeline.AttributeTrackSampler<net.minecraft.world.level.biome.MobSpawnSettings, ?>)timeBased).capture(sampler.cacheTickId));
++                        ((AttributeTrackSampler<net.minecraft.world.level.biome.MobSpawnSettings, ?>)timeBased).capture(sampler.cacheTickId));
++                }
 +            }
 +        }
 +        return builder.build();
@@ -259,10 +263,10 @@ index b4a076292c17a9216764db4e0074315eca3127aa..7d4707bea911e6cd2f9e7fd35204435a
          this.attributeSamplers.values().forEach(EnvironmentAttributeSystem.ValueSampler::invalidateTickCache);
      }
 diff --git a/net/minecraft/world/level/NaturalSpawner.java b/net/minecraft/world/level/NaturalSpawner.java
-index 3da6333683790ce17d9de34955dbf3f9e23a18ad..15c1bddff242e208c291f3bbbc01083ba333a98c 100644
+index fc1bb4fa34de3d58f4a400d936a1c00be7fbde40..77fbbde18b6a9c6220026d0ed864842777f327af 100644
 --- a/net/minecraft/world/level/NaturalSpawner.java
 +++ b/net/minecraft/world/level/NaturalSpawner.java
-@@ -121,6 +121,61 @@ public final class NaturalSpawner {
+@@ -121,6 +121,60 @@ public final class NaturalSpawner {
          return new NaturalSpawner.SpawnState(spawnableChunkCount, mobCounts, spawnPotential, localMobCapCalculator);
      }
  
@@ -304,19 +308,18 @@ index 3da6333683790ce17d9de34955dbf3f9e23a18ad..15c1bddff242e208c291f3bbbc01083b
 +
 +    public static final class AsyncSpawnCostSampler {
 +        private final ServerLevel level;
-+        private final net.minecraft.world.level.biome.BiomeManager biomeManager;
++        private final net.minecraft.world.level.biome.BiomeResolver biomeResolver;
 +
 +        public AsyncSpawnCostSampler(final ServerLevel level) {
 +            this.level = level;
-+            net.minecraft.world.level.biome.BiomeResolver fallback = level.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(level.getChunkSource().randomState());
-+            this.biomeManager = level.getBiomeManager().withDifferentSource((quartX, quartY, quartZ) -> {
-+                ChunkAccess chunk = level.getChunk(quartX >> 2, quartZ >> 2, net.minecraft.world.level.chunk.status.ChunkStatus.BIOMES, false);
-+                return chunk != null ? chunk.getNoiseBiome(quartX, quartY, quartZ) : fallback.getNoiseBiome(quartX, quartY, quartZ);
-+            });
++            this.biomeResolver = (x, y, z) -> {
++                LevelChunk chunk = level.getChunkSource().fullChunks.get(ChunkPos.pack(x >> 4, z >> 4));
++                return chunk != null ? chunk.getBiome(x, y, z) : level.getUncachedBiome(x, y, z);
++            };
 +        }
 +
-+        public EnvironmentAttributeReader capture() {
-+            return this.level.environmentAttributes().captureMobSpawnSettings(this.biomeManager);
++        public @Nullable EnvironmentAttributeReader capture() {
++            return this.level.environmentAttributes().captureMobSpawnSettings(this.biomeResolver);
 +        }
 +    }
 +    // Leaf end - Pufferfish - async mob spawning
@@ -324,7 +327,7 @@ index 3da6333683790ce17d9de34955dbf3f9e23a18ad..15c1bddff242e208c291f3bbbc01083b
      public static List<MobCategory> getFilteredSpawningCategories(
          final NaturalSpawner.SpawnState state, final boolean spawnFriendlies, final boolean spawnEnemies, final boolean spawnPersistent, final ServerLevel level // CraftBukkit - add level/spawnFriendlies
      ) {
-@@ -617,6 +672,7 @@ public final class NaturalSpawner {
+@@ -617,6 +671,7 @@ public final class NaturalSpawner {
          private @Nullable BlockPos lastCheckedPos;
          private @Nullable EntityType<?> lastCheckedType;
          private double lastCharge;
@@ -332,7 +335,7 @@ index 3da6333683790ce17d9de34955dbf3f9e23a18ad..15c1bddff242e208c291f3bbbc01083b
  
          private SpawnState(
              final int spawnableChunkCount,
-@@ -624,6 +680,17 @@ public final class NaturalSpawner {
+@@ -624,6 +679,17 @@ public final class NaturalSpawner {
              final PotentialCalculator spawnPotential,
              final LocalMobCapCalculator localMobCapCalculator
          ) {
@@ -350,7 +353,7 @@ index 3da6333683790ce17d9de34955dbf3f9e23a18ad..15c1bddff242e208c291f3bbbc01083b
              this.spawnableChunkCount = spawnableChunkCount;
              this.mobCategoryCounts = mobCategoryCounts;
              this.spawnPotential = spawnPotential;
-@@ -677,6 +744,31 @@ public final class NaturalSpawner {
+@@ -677,6 +743,31 @@ public final class NaturalSpawner {
              return this.unmodifiableMobCategoryCounts;
          }
  
@@ -383,10 +386,10 @@ index 3da6333683790ce17d9de34955dbf3f9e23a18ad..15c1bddff242e208c291f3bbbc01083b
          private boolean canSpawnForCategoryGlobal(final MobCategory mobCategory, final int limit) {
              int maxMobCount = limit * this.spawnableChunkCount / NaturalSpawner.MAGIC_NUMBER;
 diff --git a/net/minecraft/world/timeline/AttributeTrackSampler.java b/net/minecraft/world/timeline/AttributeTrackSampler.java
-index 9fdc1fc6945621b0c938d9ada8a25eb57f034af5..976f5212ffaf67f5a12781c96534cb42f83f0e9d 100644
+index 453eb94e761306ec995c94115ec19163409e50f9..2f744d92b448d15d12c048595371ea76e126523e 100644
 --- a/net/minecraft/world/timeline/AttributeTrackSampler.java
 +++ b/net/minecraft/world/timeline/AttributeTrackSampler.java
-@@ -35,11 +35,25 @@ public class AttributeTrackSampler<Value, Argument> implements EnvironmentAttrib
+@@ -43,11 +43,25 @@ public class AttributeTrackSampler<Value, Argument> implements EnvironmentAttrib
  
      @Override
      public Value applyTimeBased(final Value baseValue, final int cacheTickId) {

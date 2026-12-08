@@ -28,10 +28,10 @@ index c507cbb1b0d89f8fe5a00e67eea510f7516fe040..4aa67879f3e78f92e51e4c32a3aa6943
                                  // Paper start - Improve performance of PoiCompetitorScan by unrolling stream
                                  // The previous logic used Stream#reduce to simulate a form of single-iteration bubble sort
 diff --git a/net/minecraft/world/entity/ai/village/poi/PoiManager.java b/net/minecraft/world/entity/ai/village/poi/PoiManager.java
-index 3b07e731e8d16c2b71cb55b85163029cf56fd02e..bfb995b4695847d2ea6e0c38069f633137ed458d 100644
+index 4a43f9e4735dd4ba8414e003ef733eaaa646b43a..2818085c0912fa4d9e0459f27d918d6081768dd8 100644
 --- a/net/minecraft/world/entity/ai/village/poi/PoiManager.java
 +++ b/net/minecraft/world/entity/ai/village/poi/PoiManager.java
-@@ -414,6 +414,12 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+@@ -413,6 +413,12 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
          return this.getOrLoad(SectionPos.asLong(pos)).flatMap(section -> section.getType(pos));
      }
  

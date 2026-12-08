@@ -65,10 +65,10 @@ index 51c126735ace8fdde89ad97b5cab62f244212db0..f30cf8153bf9ac51c5676518f0c68f3e
 +    public void moonrise$write(final me.earthme.luminol.data.RegionFile regionFile) throws IOException; // Luminol - Configurable region file format
  }
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 8a1d9ff7ac48d1dbb38df0a24164d53b88a48fdc..55bece176210ffcf49f2c34e0383333807471dce 100644
+index 5ec4e28d12cf738755579b87e42658e0d9a18a42..218a1835e6dcd26e9652f5a511de57497ad35ff6 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1123,6 +1123,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1130,6 +1130,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          LOGGER.info("Waiting for all RegionFile I/O tasks to complete...");
          ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.flush((MinecraftServer)(Object)this);
          LOGGER.info("All RegionFile I/O tasks to complete");
@@ -88,7 +88,7 @@ index a7f2cfa9277c898038f6b9e0a3401db51012b64c..c794fc9af3fba2cf4df53641f47623a7
 +public record FileToUpgrade(me.earthme.luminol.data.RegionFile file, List<ChunkPos> chunksToUpgrade) { // Luminol - Configurable region file format
  }
 diff --git a/net/minecraft/util/worldupdate/RegionStorageUpgrader.java b/net/minecraft/util/worldupdate/RegionStorageUpgrader.java
-index b228cd6c54e8c8998923ab332882d99092769c67..e8f252cd67fdc13ec4b57278878541a09447c998 100644
+index 1004c8a3038f795b06b749c24191e0a522904222..de158eb5dabb4d98eaabde7a053a2f5563f16f34 100644
 --- a/net/minecraft/util/worldupdate/RegionStorageUpgrader.java
 +++ b/net/minecraft/util/worldupdate/RegionStorageUpgrader.java
 @@ -36,7 +36,7 @@ import org.slf4j.Logger;
@@ -111,7 +111,7 @@ index b228cd6c54e8c8998923ab332882d99092769c67..e8f252cd67fdc13ec4b57278878541a0
          }
 @@ -176,7 +176,8 @@ public class RegionStorageUpgrader {
                  int zOffset = Integer.parseInt(regex.group(2)) << 5;
-                 List<ChunkPos> chunkPositions = Lists.newArrayList();
+                 List<ChunkPos> chunkPositions = new ArrayList<>();
  
 -                try (RegionFile regionSource = new RegionFile(info, regionFile.toPath(), regionFolder, true)) {
 +                me.earthme.luminol.utils.RegionCreatorInfo regionFileInfo = new me.earthme.luminol.utils.RegionCreatorInfo(info, regionFile.toPath(), regionFolder, true); // Luminol - Configurable region file format
@@ -129,7 +129,7 @@ index b228cd6c54e8c8998923ab332882d99092769c67..e8f252cd67fdc13ec4b57278878541a0
              if (this.previousWriteFuture != null) {
                  this.previousWriteFuture.join();
 diff --git a/net/minecraft/world/level/chunk/storage/RegionFile.java b/net/minecraft/world/level/chunk/storage/RegionFile.java
-index 4dc11a9dbe9b816be0f609be6c432814e4b74a42..be2cc2d741afed63e7aef7286012640c53fff344 100644
+index 2200bb28b9bcca363bc4770a789ff996e463f861..85f62614bac84ea2143372a27b4d1e6ffe81dacf 100644
 --- a/net/minecraft/world/level/chunk/storage/RegionFile.java
 +++ b/net/minecraft/world/level/chunk/storage/RegionFile.java
 @@ -22,7 +22,7 @@ import net.minecraft.world.level.ChunkPos;

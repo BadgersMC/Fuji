@@ -112,10 +112,10 @@ index 0000000000000000000000000000000000000000..15a226e3854d731f7724025ea3459c8a
 +    }
 +}
 diff --git a/src/main/java/com/destroystokyo/paper/entity/ai/MobGoalHelper.java b/src/main/java/com/destroystokyo/paper/entity/ai/MobGoalHelper.java
-index 845e86b6141332f5a690687357c4b37831e876f6..b35fe219e5446967d634c32cb9369732e19f8062 100644
+index cfacb539c88321290d2cb8dcd55b5df5553c4803..52fd0d9668b6f9fe510a0546d5620c707bf2aaac 100644
 --- a/src/main/java/com/destroystokyo/paper/entity/ai/MobGoalHelper.java
 +++ b/src/main/java/com/destroystokyo/paper/entity/ai/MobGoalHelper.java
-@@ -149,6 +149,11 @@ public class MobGoalHelper {
+@@ -151,6 +151,11 @@ public class MobGoalHelper {
      private static final Map<String, String> RENAMES = Util.make(new HashMap<>(), map -> {
          map.put("AbstractSkeleton$1", "AbstractSkeletonMelee");
  
@@ -128,7 +128,7 @@ index 845e86b6141332f5a690687357c4b37831e876f6..b35fe219e5446967d634c32cb9369732
          map.put("TraderLlama$TraderLlamaDefendWanderingTraderGoal", "TraderLlamaDefendWanderingTraderGoal");
          map.put("AbstractIllager$RaiderOpenDoorGoal", "RaiderOpenDoorGoal");
 diff --git a/src/main/java/io/papermc/paper/command/PaperPluginsCommand.java b/src/main/java/io/papermc/paper/command/PaperPluginsCommand.java
-index 9c49bb7fb8c3ca4b62e73dcfca2669971defb181..727253cb847e56e8716bc6b17512c0eb515f34e3 100644
+index d76c4a787eefd38b5101e1d330198044c04c80e4..bc01935823b41ac5cdd7cde99193560ae258978c 100644
 --- a/src/main/java/io/papermc/paper/command/PaperPluginsCommand.java
 +++ b/src/main/java/io/papermc/paper/command/PaperPluginsCommand.java
 @@ -74,10 +74,10 @@ public class PaperPluginsCommand {
@@ -472,10 +472,10 @@ index 1aa8f1e0a3093a8b9e77213c56f987cd6ca7df86..de552ee1b59e8dd5b3d7c9ba5c578f28
 +    // Purpur end - OfflinePlayer API
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index 549864ac47c1a6805403ee56fc110d09da2a01c3..9846e83ad2411acee29557f1e55201862bd9b193 100644
+index a4874a39e67f510477061039935002f9c862996d..e764c83c75273b2cb886a1bb83588fa778cdab3a 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -394,6 +394,20 @@ public final class CraftServer implements Server {
+@@ -398,6 +398,20 @@ public final class CraftServer implements Server {
          this.paperPluginManager = new io.papermc.paper.plugin.manager.PaperPluginManagerImpl(this, this.commandMap, pluginManager);
          this.pluginManager.paperPluginManager = this.paperPluginManager;
           // Paper end
@@ -496,31 +496,28 @@ index 549864ac47c1a6805403ee56fc110d09da2a01c3..9846e83ad2411acee29557f1e5520186
  
          CraftRegistry.setMinecraftRegistry(console.registryAccess());
  
-@@ -968,6 +982,7 @@ public final class CraftServer implements Server {
+@@ -908,10 +922,12 @@ public final class CraftServer implements Server {
+         }
  
-         org.spigotmc.SpigotConfig.init((File) this.console.options.valueOf("spigot-settings")); // Spigot
          this.console.paperConfigurations.reloadConfigs(this.console);
 +        org.purpurmc.purpur.PurpurConfig.init((File) console.options.valueOf("purpur-settings")); // Purpur - Purpur config files
+         this.applyPaperConfiguration();
          for (ServerLevel world : this.console.getAllLevels()) {
              // world.serverLevelData.setDifficulty(config.difficulty); // Paper - per level difficulty
              world.setSpawnSettings(world.isSpawningMonsters()); // Paper - per level difficulty (from MinecraftServer#setDifficulty(ServerLevel, Difficulty, boolean))
-@@ -983,6 +998,7 @@ public final class CraftServer implements Server {
-                 }
-             }
-             world.spigotConfig.init(); // Spigot
 +            world.purpurConfig.init(); // Purpur - Purpur config files
          }
  
          Plugin[] pluginClone = pluginManager.getPlugins().clone(); // Paper
-@@ -1000,6 +1016,7 @@ public final class CraftServer implements Server {
-         org.spigotmc.SpigotConfig.registerCommands(); // Spigot
+@@ -928,6 +944,7 @@ public final class CraftServer implements Server {
+         this.reloadData();
          io.papermc.paper.command.PaperCommands.registerCommands(this.console); // Paper
          this.spark.registerCommandBeforePlugins(this); // Paper - spark
 +        org.purpurmc.purpur.PurpurConfig.registerCommands(); // Purpur - Purpur config files
          this.overrideAllCommandBlockCommands = this.commandsConfiguration.getStringList("command-block-overrides").contains("*");
          this.ignoreVanillaPermissions = this.commandsConfiguration.getBoolean("ignore-vanilla-permissions");
  
-@@ -1435,6 +1452,44 @@ public final class CraftServer implements Server {
+@@ -1360,6 +1377,44 @@ public final class CraftServer implements Server {
          return true;
      }
  
@@ -565,9 +562,9 @@ index 549864ac47c1a6805403ee56fc110d09da2a01c3..9846e83ad2411acee29557f1e5520186
      @Override
      public boolean addRecipes(Iterable<Recipe> recipes) {
          org.spigotmc.AsyncCatcher.catchOp("Recipes Add");
-@@ -2737,6 +2792,18 @@ public final class CraftServer implements Server {
-             return CraftServer.this.console.paperConfigurations.createLegacyObject(CraftServer.this.console);
-         }
+@@ -2629,6 +2684,18 @@ public final class CraftServer implements Server {
+ 
+     private final org.bukkit.Server.Spigot spigot = new org.bukkit.Server.Spigot() {
  
 +        // Purpur start - Purpur config files
 +        @Override
@@ -584,9 +581,9 @@ index 549864ac47c1a6805403ee56fc110d09da2a01c3..9846e83ad2411acee29557f1e5520186
          @Override
          public void restart() {
              CraftServer.this.restart();
-@@ -2972,4 +3039,18 @@ public final class CraftServer implements Server {
-     public void allowPausing(final Plugin plugin, final boolean value) {
-         this.console.addPluginAllowingSleep(plugin.getName(), value);
+@@ -2869,4 +2936,18 @@ public final class CraftServer implements Server {
+     public String getContact() {
+         return this.console.statusContactDetails();
      }
 +
 +    // Purpur start - Bring back server name
@@ -604,10 +601,10 @@ index 549864ac47c1a6805403ee56fc110d09da2a01c3..9846e83ad2411acee29557f1e5520186
 +    // Purpur end - Lagging threshold
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-index 562119e379938476206e71e4ab23ce85bbabb0ff..c528f5e6fae2dcb4684bf8494da4847676edfdf0 100644
+index 530e062171c4b3f67bca973ee98670c3e852d90b..e28d2109ff6803a18a507e7f20f11ed412543ced 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-@@ -1962,6 +1962,52 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -1991,6 +1991,52 @@ public class CraftWorld extends CraftRegionAccessor implements World {
          return (this.getHandle().getDragonFight() == null) ? null : new CraftDragonBattle(this.getHandle().getDragonFight());
      }
  
@@ -661,10 +658,10 @@ index 562119e379938476206e71e4ab23ce85bbabb0ff..c528f5e6fae2dcb4684bf8494da48476
      public Collection<GeneratedStructure> getStructures(int x, int z) {
          return this.getStructures(x, z, _ -> true);
 diff --git a/src/main/java/org/bukkit/craftbukkit/Main.java b/src/main/java/org/bukkit/craftbukkit/Main.java
-index eb0ac87536692ea1215bdbb4646cfa6589e6fb10..ca1a3e1b4cd2b7b62cd65bb02fa79e2ae9d3da48 100644
+index 9659e3994adafc8bbde42ac4b690aa060ed6b83a..a22a03b1bf34eb6958eb1875d96def7e35155e52 100644
 --- a/src/main/java/org/bukkit/craftbukkit/Main.java
 +++ b/src/main/java/org/bukkit/craftbukkit/Main.java
-@@ -144,6 +144,14 @@ public class Main {
+@@ -145,6 +145,14 @@ public class Main {
                          .defaultsTo(new File[] {})
                          .describedAs("Plugin directory");
  
@@ -844,10 +841,10 @@ index 000c5ea5d39d5ab6e5592012ab1cc7ee547505dc..140da7078217f833f490d88faaf803ab
  
      @Override
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-index 58fdb79adf624bc5a575e1ec296a9bd18c3d1801..cabc844ea47ab6b46cc0640ab99c41499fc65dd1 100644
+index 53d93ded4ce448d833861c10f6d4a7b9700f6b54..460f0af94c2c0ae68918f5f178c2245c49028525 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-@@ -129,6 +129,25 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -131,6 +131,25 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
          this.entityType = CraftEntityType.minecraftToBukkit(entity.getType());
      }
  
@@ -873,7 +870,7 @@ index 58fdb79adf624bc5a575e1ec296a9bd18c3d1801..cabc844ea47ab6b46cc0640ab99c4149
      public static <T extends Entity> CraftEntity getEntity(CraftServer server, T entity) {
          Preconditions.checkArgument(entity != null, "Unknown entity");
  
-@@ -1441,4 +1460,26 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -1453,4 +1472,26 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
              .removeIf(entry -> entry.getKey().namespace().equals(nameSpaced.namespace()));
      }
  
@@ -993,10 +990,10 @@ index fb04a607dd2768ca84f17344912c43ba970a7f90..2c5e527fa4ec84d3672556edddf060c1
 +    // Purpur end - Item entity immunities
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
-index 119959cd00560577038c582349bdf039ca7ae4bb..c1b70ec5225230d596bf1b6aaf98e61957b1ae73 100644
+index c4dc9ba475d2c2f36fac592f54b92894d66d4e8c..d349004058185fb04d947d5a42db82b32a3d57ba 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
-@@ -498,7 +498,7 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
+@@ -500,7 +500,7 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
          net.minecraft.server.level.ServerPlayer nmsKiller = killer == null ? null : ((CraftPlayer) killer).getHandle();
          this.getHandle().setLastHurtByMob(nmsKiller);
          if (nmsKiller != null) {
@@ -1005,7 +1002,7 @@ index 119959cd00560577038c582349bdf039ca7ae4bb..c1b70ec5225230d596bf1b6aaf98e619
          } else {
              this.getHandle().lastHurtByPlayer = null;
              this.getHandle().lastHurtByPlayerMemoryTime = 0;
-@@ -1168,4 +1168,16 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
+@@ -1160,4 +1160,16 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
          manager.untrackWaypoint(getHandle());
          manager.trackWaypoint(getHandle());
      }
@@ -1064,7 +1061,7 @@ index db0e625d8ba721b0ad6913fe4a11ed8eb939d344..ecba9986915abdf59e8a71252949b6e4
  
      @Override
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index 5acf2cfcd939708bf7845dfbc9dc36ff80add8c1..fb1d7944202f10211a0d2d4cad2ff5e43430ac57 100644
+index 03b093417020590d4a44e60dde5b04978d725957..12f03d5cc59dc7260dc62b77da5b1984581247fd 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 @@ -591,10 +591,15 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
@@ -1256,7 +1253,7 @@ index c8dbe5db3f9abf475a0da10dfd3e34d722cef775..dfaae588b7e8b9d6354a0696f055e38a
 +    // Purpur end - Summoner API
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftWolf.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftWolf.java
-index 1e24ae8526915154e270c297af1438ba82190755..a1f274dffbba4a5cdc5199c194c66da0dcae8912 100644
+index 24e2caf08280ea5e86a3714b97f0678267a6e71e..f5dfe1db6de25b03adee016625fab483c86a8c39 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftWolf.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftWolf.java
 @@ -90,6 +90,18 @@ public class CraftWolf extends CraftTameableAnimal implements Wolf {
@@ -1275,14 +1272,14 @@ index 1e24ae8526915154e270c297af1438ba82190755..a1f274dffbba4a5cdc5199c194c66da0
 +    }
 +    // Purpur end - Configurable chance for wolves to spawn rabid
 +
-     public static class CraftVariant extends HolderableBase<WolfVariant> implements Variant {
+     public static class CraftVariant extends HolderableBase<WolfVariant, Variant> implements Variant {
  
          public static Variant minecraftHolderToBukkit(Holder<WolfVariant> minecraft) {
 diff --git a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-index 286b11640f739eecf29adac7b9e98fa7b783f424..8cd5343512af9e7cfd894ea865ae0ec27aab59e6 100644
+index 6fc040a05951132c4f0ab99ea4d9d731352879ff..decb2a47460df2a0923d1cd42f43dee06ced1bd7 100644
 --- a/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
 +++ b/src/main/java/org/bukkit/craftbukkit/event/CraftEventFactory.java
-@@ -667,6 +667,15 @@ public class CraftEventFactory {
+@@ -668,6 +668,15 @@ public class CraftEventFactory {
          }
          craftServer.getPluginManager().callEvent(event);
  
@@ -1298,7 +1295,7 @@ index 286b11640f739eecf29adac7b9e98fa7b783f424..8cd5343512af9e7cfd894ea865ae0ec2
          return event;
      }
  
-@@ -1164,6 +1173,7 @@ public class CraftEventFactory {
+@@ -1165,6 +1174,7 @@ public class CraftEventFactory {
          EntityDamageEvent event;
          if (damager != null) {
              event = new EntityDamageByEntityEvent(damager.getBukkitEntity(), damagee.getBukkitEntity(), cause, bukkitDamageSource, modifiers, modifierFunctions, critical);
@@ -1307,10 +1304,10 @@ index 286b11640f739eecf29adac7b9e98fa7b783f424..8cd5343512af9e7cfd894ea865ae0ec2
              event = new EntityDamageEvent(damagee.getBukkitEntity(), cause, bukkitDamageSource, modifiers, modifierFunctions);
          }
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java
-index f97640116f7ddb6a968b8c599469f9d67fe7c84b..29073eb541d6b1831a6c12f7a9ea8c3e6b9c4c5a 100644
+index 746143a3cfdccabb302b510663d358efb9102470..36fb9078accb165420c389ce21a8eda55673574e 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java
-@@ -149,8 +149,19 @@ public class CraftContainer extends AbstractContainerMenu {
+@@ -147,8 +147,19 @@ public class CraftContainer extends AbstractContainerMenu {
              case PLAYER:
              case CHEST:
              case ENDER_CHEST:
@@ -1402,10 +1399,10 @@ index 792cb6adf0c7a6335cc5985fce8bed2e0f1149af..5734c5caffda79383ae30df20c3defb5
 +    // Purpur end - Anvil API
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemStack.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemStack.java
-index d70fd987267deb9e19ef13b38221e89f0a9a8f88..a9c22da00399f221c921826806e18aed5d449381 100644
+index 41a1b8f90dda3b6fb1e11e18c9ec97d0ab2af1c6..4bdd84d089d44718b0fc81f4ea1c7198abe3dbcd 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemStack.java
 +++ b/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemStack.java
-@@ -759,4 +759,285 @@ public final class CraftItemStack extends ItemStack {
+@@ -766,4 +766,285 @@ public final class CraftItemStack extends ItemStack {
      }
  
      // Paper end - data component API
@@ -1738,10 +1735,10 @@ index a76e89c12afdf68aadc2742136d008a3f1b2e9aa..5aef45292bf6def0ed50a763a60541c9
 +    // Purpur end - Adopt MaterialRerouting
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/map/CraftMapRenderer.java b/src/main/java/org/bukkit/craftbukkit/map/CraftMapRenderer.java
-index a573499fb96cb08d96e0b20602fc423bfd0e2f52..eb9cbc29181ffc83acd556f26f2c0b4f227808ab 100644
+index e272a32fa809d13afd522ae981bab3cee2392c5b..c65180fb6e78427af96187d9b74f4be8a8f13f6e 100644
 --- a/src/main/java/org/bukkit/craftbukkit/map/CraftMapRenderer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/map/CraftMapRenderer.java
-@@ -46,4 +46,10 @@ public class CraftMapRenderer extends MapRenderer {
+@@ -47,4 +47,10 @@ public class CraftMapRenderer extends MapRenderer {
          }
      }
  
@@ -1796,7 +1793,7 @@ index 4d881018248133d51661b45a087ebafdca62be8f..7441a667831a2f26c73bd03754846a9f
          <TerminalConsole name="TerminalConsole">
              <PatternLayout>
 diff --git a/src/test/java/io/papermc/paper/permissions/MinecraftCommandPermissionsTest.java b/src/test/java/io/papermc/paper/permissions/MinecraftCommandPermissionsTest.java
-index b9ce8c1a98ea847850809fea72a369bd8e7f249e..1ae700532dad07a39a3b973d7c077f308c3301ee 100644
+index 1ea22ed8e3817236103351f898f3a58bc8db4416..6e71d541b3f12af7bd5ee2252424643cee0a3991 100644
 --- a/src/test/java/io/papermc/paper/permissions/MinecraftCommandPermissionsTest.java
 +++ b/src/test/java/io/papermc/paper/permissions/MinecraftCommandPermissionsTest.java
 @@ -46,6 +46,7 @@ public class MinecraftCommandPermissionsTest {

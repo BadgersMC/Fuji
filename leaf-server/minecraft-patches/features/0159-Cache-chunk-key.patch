@@ -53,10 +53,10 @@ index 706f529a7d1064aad128b1ee8c82f6319daa8d01..512d39bf1e9d47788224e2ce1f1ae43c
      }
  
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
-index e984597384eba6b8ac877f2803bdbed754ac7ba8..02cbf0ff4d809a18c9b2f64362232497ccf3e35c 100644
+index 4b9b5b4cb02f28978a907cc8dc5ea612e7f077bf..8d0fc4df60a1afbae31a6b222ff217624d4471c8 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
-@@ -551,7 +551,7 @@ public final class ChunkHolderManager {
+@@ -552,7 +552,7 @@ public final class ChunkHolderManager {
  
      public <T> boolean addTicketAtLevel(final TicketType type, final ChunkPos chunkPos, final int level,
                                          final T identifier) {
@@ -65,7 +65,7 @@ index e984597384eba6b8ac877f2803bdbed754ac7ba8..02cbf0ff4d809a18c9b2f64362232497
      }
  
      public <T> boolean addTicketAtLevel(final TicketType type, final int chunkX, final int chunkZ, final int level,
-@@ -668,7 +668,7 @@ public final class ChunkHolderManager {
+@@ -669,7 +669,7 @@ public final class ChunkHolderManager {
      }
  
      public <T> boolean removeTicketAtLevel(final TicketType type, final ChunkPos chunkPos, final int level, final T identifier) {
@@ -74,7 +74,7 @@ index e984597384eba6b8ac877f2803bdbed754ac7ba8..02cbf0ff4d809a18c9b2f64362232497
      }
  
      public <T> boolean removeTicketAtLevel(final TicketType type, final int chunkX, final int chunkZ, final int level, final T identifier) {
-@@ -1360,7 +1360,7 @@ public final class ChunkHolderManager {
+@@ -1361,7 +1361,7 @@ public final class ChunkHolderManager {
          }
  
          public static <T> TicketOperation<T, T> addOp(final ChunkPos chunk, final TicketType type, final int ticketLevel, final T identifier) {
@@ -83,7 +83,7 @@ index e984597384eba6b8ac877f2803bdbed754ac7ba8..02cbf0ff4d809a18c9b2f64362232497
          }
  
          public static <T> TicketOperation<T, T> addOp(final int chunkX, final int chunkZ, final TicketType type, final int ticketLevel, final T identifier) {
-@@ -1372,7 +1372,7 @@ public final class ChunkHolderManager {
+@@ -1373,7 +1373,7 @@ public final class ChunkHolderManager {
          }
  
          public static <T> TicketOperation<T, T> removeOp(final ChunkPos chunk, final TicketType type, final int ticketLevel, final T identifier) {
@@ -106,7 +106,7 @@ index ef896fd3cad9ad8b67f5048fab2cfe28559bdca5..e859cc266fe385949a058b85fa6be9c6
                      valueInMap = new ServerChunkTasks(
                              keyInMap, ServerLightQueue.this.lightInterface, ServerLightQueue.this, priority
 diff --git a/net/minecraft/server/level/DistanceManager.java b/net/minecraft/server/level/DistanceManager.java
-index 63cc7970b9df5e84743084ca99650bc3d13b970e..022dd571623224fd87c4aa4a50ebdba4393cf275 100644
+index c62552e65aa212f53b4b7f81aa788cd195340455..8ae5c5345c2bf40e414c23ce52d2bf58cfe33ddc 100644
 --- a/net/minecraft/server/level/DistanceManager.java
 +++ b/net/minecraft/server/level/DistanceManager.java
 @@ -177,7 +177,7 @@ public abstract class DistanceManager implements ca.spottedleaf.moonrise.patches
@@ -119,7 +119,7 @@ index 63cc7970b9df5e84743084ca99650bc3d13b970e..022dd571623224fd87c4aa4a50ebdba4
          // Paper end - rewrite chunk system
      }
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 4cc7412b525665ce1497a9026e8266e5ce51eeee..453987cae4be8ee5752ee12f757e2a317f26eb4b 100644
+index 4d9222378d4f286083dc4c93967601deb1b62a6e..716fc3674b0d43a54dd890e06bf0e8a9e5147d0e 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -550,7 +550,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
@@ -131,7 +131,7 @@ index 4cc7412b525665ce1497a9026e8266e5ce51eeee..453987cae4be8ee5752ee12f757e2a31
              return;
          }
  
-@@ -3091,7 +3091,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -3074,7 +3074,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
  
      public boolean areEntitiesActuallyLoadedAndTicking(final ChunkPos pos) {
          // Paper start - rewrite chunk system
@@ -140,7 +140,7 @@ index 4cc7412b525665ce1497a9026e8266e5ce51eeee..453987cae4be8ee5752ee12f757e2a31
          return chunkHolder != null && chunkHolder.isEntityTickingReady();
          // Paper end - rewrite chunk system
      }
-@@ -3111,7 +3111,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -3094,7 +3094,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
  
      public boolean canSpawnEntitiesInChunk(final ChunkPos pos) {
          // Paper start - rewrite chunk system

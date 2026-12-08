@@ -7,10 +7,10 @@ Replace `thenApply` with `thenCompose`. Once one task is completed then the next
 to prevent blocking threads while waiting to complete all tasks. But may cause the sequence of future compose disorder.
 
 diff --git a/net/minecraft/util/Util.java b/net/minecraft/util/Util.java
-index 318339d29a81d75e097b3684358f04dbc674dcca..5b56955f925590ae10f11ebcd6c78292e8c8aacf 100644
+index d9c3b8d76a0e79efabfbe0975b32711c9a3e6cff..463bb994a2b84174f4120983e484ac8325803ff4 100644
 --- a/net/minecraft/util/Util.java
 +++ b/net/minecraft/util/Util.java
-@@ -700,6 +700,11 @@ public class Util {
+@@ -686,6 +686,11 @@ public class Util {
      }
  
      public static <V> CompletableFuture<List<V>> sequence(final List<? extends CompletableFuture<V>> futures) {
@@ -22,7 +22,7 @@ index 318339d29a81d75e097b3684358f04dbc674dcca..5b56955f925590ae10f11ebcd6c78292
          if (futures.isEmpty()) {
              return CompletableFuture.completedFuture(List.of());
          }
-@@ -709,9 +714,26 @@ public class Util {
+@@ -695,9 +700,26 @@ public class Util {
          }
  
          CompletableFuture<Void> all = CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
@@ -50,10 +50,10 @@ index 318339d29a81d75e097b3684358f04dbc674dcca..5b56955f925590ae10f11ebcd6c78292
          CompletableFuture<List<V>> failureFuture = new CompletableFuture<>();
          return fallibleSequence(futures, failureFuture::completeExceptionally).applyToEither(failureFuture, Function.identity());
 diff --git a/net/minecraft/world/level/chunk/ChunkGeneratorStructureState.java b/net/minecraft/world/level/chunk/ChunkGeneratorStructureState.java
-index 8547fccf2216867147adcefa3e58a2c9ce58eadb..701f83fab471edca04e696944ca2c3450dd9eca9 100644
+index ad3f9d6775eefe42f66d2c4e2cd592a6bbfec037..0c9c6c34adebe19d1fd03ed6dbcbc9b5bc24dfdc 100644
 --- a/net/minecraft/world/level/chunk/ChunkGeneratorStructureState.java
 +++ b/net/minecraft/world/level/chunk/ChunkGeneratorStructureState.java
-@@ -232,7 +232,7 @@ public class ChunkGeneratorStructureState {
+@@ -216,7 +216,7 @@ public class ChunkGeneratorStructureState {
              }
          }
  

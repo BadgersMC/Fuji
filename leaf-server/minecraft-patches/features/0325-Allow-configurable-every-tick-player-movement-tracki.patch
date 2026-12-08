@@ -5,28 +5,28 @@ Subject: [PATCH] Allow configurable every-tick player movement tracking
 
 
 diff --git a/net/minecraft/server/level/ServerEntity.java b/net/minecraft/server/level/ServerEntity.java
-index 022010be9d74fbb28d9027c8a30b29d2156bc6f3..44cc4900f900767fc0d290009526ef9303ddc465 100644
+index 6ff7649dbe7ebf06a5e527cb33cedb8a89fd5618..b8aa25c39251adb0b5e557f746a6f74ae12571be 100644
 --- a/net/minecraft/server/level/ServerEntity.java
 +++ b/net/minecraft/server/level/ServerEntity.java
-@@ -157,7 +157,9 @@ public class ServerEntity {
+@@ -158,7 +158,9 @@ public class ServerEntity {
              this.entity.syncPosition = false;
          }
  
--        if (this.forceStateResync || this.entity.needsSync || this.updateInterval.test(this.tickCount) || this.entity.getEntityData().isForeignDirty()) { // Slice - packet obfuscation and reductio // Paper - fix desync when a player is added to the tracker
-+        if (this.forceStateResync || this.entity.needsSync || this.updateInterval.test(this.tickCount)
+-        if (this.entity.needsSync || this.updateInterval.test(this.tickCount) || this.entity.getEntityData().isForeignDirty()) {
++        if (this.entity.needsSync || this.updateInterval.test(this.tickCount)
 +            || (this.entity instanceof ServerPlayer && this.level.sakuraConfig().players.movementPacketIntervalTicks == 1) // Fuji - per-tick movement tracking for players only
-+            || this.entity.getEntityData().isForeignDirty()) { // Slice - packet obfuscation and reductio // Paper - fix desync when a player is added to the tracker
++            || this.entity.getEntityData().isForeignDirty()) {
              byte yRotn = Mth.packDegrees(this.entity.getYRot());
              byte xRotn = Mth.packDegrees(this.entity.getXRot());
-             boolean shouldSendRotation = Math.abs(yRotn - this.lastSentYRot) >= 1 || Math.abs(xRotn - this.lastSentXRot) >= 1; // Leaf - Multithreaded tracker - diff on change
-@@ -530,7 +532,9 @@ public class ServerEntity {
+             boolean shouldSendRotation = Math.abs(yRotn - this.lastSentYRot) >= 1 || Math.abs(xRotn - this.lastSentXRot) >= 1;
+@@ -602,7 +604,9 @@ public class ServerEntity {
              this.tickCount = this.updateInterval.nextInterval(this.tickCount);
              input.syncPosition = false;
          }
--        if (force || this.entity.needsSync || this.updateInterval.test(this.tickCount) || this.entity.getEntityData().isDirty()) { // Paper - fix desync when a player is added to the tracker
+-        if (force || this.entity.needsSync || this.updateInterval.test(this.tickCount) || this.entity.getEntityData().isForeignDirty()) { // Paper - fix desync when a player is added to the tracker
 +        if (force || this.entity.needsSync || this.updateInterval.test(this.tickCount)
 +            || (this.entity instanceof ServerPlayer && this.level.sakuraConfig().players.movementPacketIntervalTicks == 1) // Fuji - per-tick movement tracking for players only
-+            || this.entity.getEntityData().isDirty()) { // Paper - fix desync when a player is added to the tracker
++            || this.entity.getEntityData().isForeignDirty()) { // Paper - fix desync when a player is added to the tracker
              byte yRotn = Mth.packDegrees(this.entity.getYRot());
              byte xRotn = Mth.packDegrees(this.entity.getXRot());
              boolean shouldSendRotation = Math.abs(yRotn - this.lastSentYRot) >= 1 || Math.abs(xRotn - this.lastSentXRot) >= 1;

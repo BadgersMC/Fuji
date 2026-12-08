@@ -37,10 +37,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 diff --git a/net/minecraft/server/PlayerAdvancements.java b/net/minecraft/server/PlayerAdvancements.java
-index 986a90b0c30dbf166fc670c917078695a8bcb78c..8bd2d78be2f85bb94b14fa25160d861676a743b7 100644
+index e8f9f56bd5a3eaf80bcfadc733447205015dc01b..0463a256d4218c4be8655b622ab23ac7f8c6ac5c 100644
 --- a/net/minecraft/server/PlayerAdvancements.java
 +++ b/net/minecraft/server/PlayerAdvancements.java
-@@ -147,7 +147,7 @@ public class PlayerAdvancements {
+@@ -146,7 +146,7 @@ public class PlayerAdvancements {
              AdvancementHolder advancement = manager.get(id);
              if (advancement == null) {
                  if (!id.getNamespace().equals(Identifier.DEFAULT_NAMESPACE)) return; // CraftBukkit

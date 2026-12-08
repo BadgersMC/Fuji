@@ -11,23 +11,23 @@ Subject: [PATCH] optimize checkInsideBlocks calls
 License: LGPL-3.0-only (https://www.gnu.org/licenses/lgpl-3.0.html)
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 9f1db010079807b7b01cebe9816184cd68b72b6b..11f3b9439f1ec5b1534039427db5f27ec14fa255 100644
+index 7158603227ed7fe438861a7d1a887a1bd67b85f5..19401cbb2153de80b982f2609dd331c54ca277fc 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -1926,7 +1926,11 @@ public abstract class Entity
+@@ -1931,7 +1931,11 @@ public abstract class Entity
          final LongSet visitedBlocks,
          final int maxMovementIterations
      ) {
 -        AABB deflatedBoundingBoxAtTarget = this.makeBoundingBox(to).deflate(1.0E-5F);
 +        // Leaf start - optimize checkInsideBlocks calls
-+        final ServerLevel level = (ServerLevel) this.level();
-+        AABB deflatedBoundingBoxAtTarget = this.getBoundingBox().move(to.subtract(this.position())).deflate(1.0E-5F);
++        final Level level = this.level();
++        AABB deflatedBoundingBoxAtTarget = this.makeBoundingBox(to).deflate(1.0E-5F); // Preserve upstream bounding box semantics
 +        final net.minecraft.world.level.chunk.ChunkAccess[] cachedChunk = {null};
 +        final long[] cachedChunkPos = { Long.MIN_VALUE };
          boolean movedFar = from.distanceToSqr(to) > Mth.square(0.9999900000002526);
          boolean debugEntityBlockIntersections = this.level instanceof ServerLevel serverLevel
              && serverLevel.getServer().debugSubscribers().hasAnySubscriberFor(DebugSubscriptions.ENTITY_BLOCK_INTERSECTIONS);
-@@ -1945,24 +1949,42 @@ public abstract class Entity
+@@ -1950,25 +1954,39 @@ public abstract class Entity
                  }
  
                  iterations.set(iteration);
@@ -45,15 +45,12 @@ index 9f1db010079807b7b01cebe9816184cd68b72b6b..11f3b9439f1ec5b1534039427db5f27e
 +                if (cachedChunk[0] != null) {
 +                    state = cachedChunk[0].getBlockState(blockIntersection);
 +                } else {
-+                    state = level.getBlockStateIfLoaded(blockIntersection);
-+                    if (state == null) {
-+                        state = Blocks.AIR.defaultBlockState();
-+                    }
++                    state = level.getBlockState(blockIntersection); // Preserve upstream fallback for an unloaded chunk
 +                }
                  if (state.isAir()) {
                      if (debugEntityBlockIntersections) {
 -                        this.debugBlockIntersection((ServerLevel)this.level(), blockIntersection.immutable(), false, false);
-+                        this.debugBlockIntersection(level, blockIntersection.immutable(), false, false);
++                        this.debugBlockIntersection((ServerLevel) level, blockIntersection.immutable(), false, false);
                      }
  
                      return true;
@@ -62,7 +59,8 @@ index 9f1db010079807b7b01cebe9816184cd68b72b6b..11f3b9439f1ec5b1534039427db5f27e
 +                    VoxelShape intersectShape = state.getEntityInsideCollisionShape(level, blockIntersection, this);
                      boolean insideBlock = intersectShape == Shapes.block()
                          || this.collidedWithShapeMovingFrom(from, to, intersectShape.move(new Vec3(blockIntersection)).toAabbs());
--                    boolean insideFluid = this.collidedWithFluid(state.getFluidState(), blockIntersection, from, to);
+-                    FluidState fluidState = state.getFluidState();
+-                    boolean insideFluid = this.collidedWithFluid(fluidState, blockIntersection, from, to);
 +                    final FluidState fluidState = state.getFluidState();
 +                    boolean insideFluid = !fluidState.isEmpty() && this.collidedWithFluid(fluidState, blockIntersection, from, to);
                      if ((insideBlock || insideFluid) && visitedBlocks.add(blockIntersection.asLong())) {
@@ -72,24 +70,24 @@ index 9f1db010079807b7b01cebe9816184cd68b72b6b..11f3b9439f1ec5b1534039427db5f27e
                                  effectCollector.advanceStep(iteration, blockIntersection); // Paper - track position inside effect was triggered on
 -                                state.entityInside(this.level(), blockIntersection, this, effectCollector, isPrecise);
 +                                state.entityInside(level, blockIntersection, this, effectCollector, isPrecise);
-                                 this.onInsideBlock(state);
+                                 BooleanSupplier centerPassedThroughBlock = () -> intersectShape.clip(from, to, blockIntersection) != null;
+                                 this.onInsideBlock(state, centerPassedThroughBlock);
                              } catch (Throwable t) {
-                                 CrashReport report = CrashReport.forThrowable(t, "Colliding entity with block");
-@@ -1976,11 +1998,11 @@ public abstract class Entity
- 
+@@ -1984,11 +2002,11 @@ public abstract class Entity
                          if (insideFluid) {
                              effectCollector.advanceStep(iteration, blockIntersection); // Paper - track position inside effect was triggered on
--                            state.getFluidState().entityInside(this.level(), blockIntersection, this, effectCollector);
-+                            state.getFluidState().entityInside(level, blockIntersection, this, effectCollector);
+                             this.fluidInteraction.visitedFluidDuringMovement(fluidState.getType());
+-                            fluidState.entityInside(this.level(), blockIntersection, this, effectCollector);
++                            fluidState.entityInside(level, blockIntersection, this, effectCollector);
                          }
  
                          if (debugEntityBlockIntersections) {
 -                            this.debugBlockIntersection((ServerLevel)this.level(), blockIntersection.immutable(), insideBlock, insideFluid);
-+                            this.debugBlockIntersection(level, blockIntersection.immutable(), insideBlock, insideFluid);
++                            this.debugBlockIntersection((ServerLevel) level, blockIntersection.immutable(), insideBlock, insideFluid);
                          }
  
                          return true;
-@@ -1992,6 +2014,7 @@ public abstract class Entity
+@@ -2000,6 +2018,7 @@ public abstract class Entity
          );
          return iterations.get() + 1;
      }

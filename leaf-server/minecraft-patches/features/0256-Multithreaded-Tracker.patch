@@ -80,7 +80,7 @@ index e227d101dec76100be6c24db9d4a8c5cb7028128..82b3a42b2d7d9d027596b00af328e060
              if (list == null) {
                  throw new IllegalStateException("Does not contain player " + player);
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java b/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
-index 8b987ca4e1db327f42806083c25e758375a959ef..bada1d995614d028160166002555d261821ad7dc 100644
+index 25cd4439a4aff0646bd5c7f9e31cda7354f09945..eb5bb012767886a8c8216d1f60136f2c1b7f3ca6 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
 @@ -345,7 +345,7 @@ public final class RegionizedPlayerChunkLoader {
@@ -108,7 +108,7 @@ index 8b987ca4e1db327f42806083c25e758375a959ef..bada1d995614d028160166002555d261
              }
              throw new IllegalStateException();
 diff --git a/io/papermc/paper/FeatureHooks.java b/io/papermc/paper/FeatureHooks.java
-index fa322df502d1e6c6d603730372c572f62e70306a..c3025e2d66b2b7894483c91295ef6de6c0edce5c 100644
+index 3ea3d92e7ab4d521b2bb5a46f84dcaf5ffa88617..5e73bef1f963f3ba9ddaf89a458274ecf64a4729 100644
 --- a/io/papermc/paper/FeatureHooks.java
 +++ b/io/papermc/paper/FeatureHooks.java
 @@ -69,6 +69,14 @@ public final class FeatureHooks {
@@ -152,20 +152,19 @@ index fa322df502d1e6c6d603730372c572f62e70306a..c3025e2d66b2b7894483c91295ef6de6
          return ObjectSets.unmodifiable(chunks);
      }
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 09d20c03ab1940e783d7aa9330fe9d40160adb14..d97a02db91df57209c203ad2dea2deff45d94c93 100644
+index 36bd986130dafa4f25238c167d88058196d59c18..1215816c64370dd18d419d1ec4e2fb50487a978d 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1958,6 +1958,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1970,6 +1970,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+         }
          // Leaf end - SparklyPaper - parallel world ticking
          this.isIteratingOverLevels = false; // Paper - Throw exception on world create while being ticked
- 
 +        if (org.dreeam.leaf.config.modules.async.MultithreadedTracker.enabled) { for (ServerLevel world : getAllLevels()) { world.leaf$asyncTracker.onTickEnd(); } } // Leaf - Multithreaded tracker
-+
+ 
          profiler.popPush("connection");
          this.tickConnection();
-         profiler.popPush("players");
-@@ -2049,6 +2051,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
-         Map<ResourceKey<Level>, ServerLevel> newLevels = Maps.newLinkedHashMap(oldLevels);
+@@ -2062,6 +2063,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+         Map<ResourceKey<Level>, ServerLevel> newLevels = new LinkedHashMap<>(oldLevels);
          newLevels.remove(level.dimension());
          if (org.dreeam.leaf.config.modules.async.SparklyPaperParallelWorldTicking.enabled) level.tickExecutor.shutdown(); // Leaf - SparklyPaper - parallel world ticking (We remove it in here instead of ServerLevel.close() because ServerLevel.close() is never called!)
 +        if (org.dreeam.leaf.config.modules.async.MultithreadedTracker.enabled) { level.leaf$asyncTracker.onTickEnd(); } // Leaf - Multithreaded tracker
@@ -173,10 +172,10 @@ index 09d20c03ab1940e783d7aa9330fe9d40160adb14..d97a02db91df57209c203ad2dea2deff
      }
      // CraftBukkit end
 diff --git a/net/minecraft/server/level/ChunkMap.java b/net/minecraft/server/level/ChunkMap.java
-index ffb4cac67c85ad35b131a89574bc2b03f4adedd6..0a0dad530483297ef6313cad73b41e317aff5b3d 100644
+index 690b83d673e664ce5ee5ecb0f35922f44a20961d..e301bcc7405b20f932413f94e560723c44b96502 100644
 --- a/net/minecraft/server/level/ChunkMap.java
 +++ b/net/minecraft/server/level/ChunkMap.java
-@@ -1130,6 +1130,12 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1090,6 +1090,12 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
      // Paper end - optimise entity tracker
  
      protected void tick() {
@@ -189,206 +188,33 @@ index ffb4cac67c85ad35b131a89574bc2b03f4adedd6..0a0dad530483297ef6313cad73b41e31
          // Paper start - optimise entity tracker
          if (true) {
              this.newTrackerTick();
-@@ -1276,12 +1282,61 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
-         private final Entity entity;
+@@ -1240,7 +1246,18 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
          private final int range;
          private SectionPos lastSectionPos;
+         private boolean sectionPosChanged;
 -        public final Set<ServerPlayerConnection> seenBy = new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>(); // Paper - Perf: optimise map impl
 +        // Leaf start - Multithreaded tracker
 +        public static final ServerPlayerConnection[] EMPTY_OBJECT_ARRAY = new ServerPlayerConnection[0];
-+
-+        private class SeenBySet extends it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<ServerPlayerConnection> {
-+            @Override
-+            public boolean add(final ServerPlayerConnection serverPlayerConnection) {
-+                if (super.add(serverPlayerConnection)) {
-+                    // for plugin compatibility
-+                    TrackedEntity.this.seenByUpdated = true;
-+                    return true;
-+                } else {
-+                    return false;
-+                }
-+            }
-+
-+            @Override
-+            public boolean remove(final Object k) {
-+                if (super.remove(k)) {
-+                    // for plugin compatibility
-+                    TrackedEntity.this.seenByUpdated = true;
-+                    return true;
-+                } else {
-+                    return false;
-+                }
-+            }
-+
-+            @Override
-+            public void clear() {
-+                TrackedEntity.this.seenByUpdated = true;
-+                super.clear();
-+            }
-+        }
-+
-+        public final Set<ServerPlayerConnection> seenBy = org.dreeam.leaf.config.modules.async.MultithreadedTracker.enabled ? it.unimi.dsi.fastutil.objects.ReferenceSets.synchronize(new SeenBySet()) : new SeenBySet(); // Paper - Perf: optimise map impl
-+        private volatile boolean seenByUpdated = false;
-+        private volatile ServerPlayerConnection[] seenByArray = EMPTY_OBJECT_ARRAY;
-+        // Used for iteration, copy on updated
++        public final Set<ServerPlayerConnection> seenBy = org.dreeam.leaf.config.modules.async.MultithreadedTracker.enabled
++            ? it.unimi.dsi.fastutil.objects.ReferenceSets.synchronize(new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>())
++            : new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>();
 +        public ServerPlayerConnection[] seenBy() {
-+            if (!seenByUpdated) {
-+                return seenByArray;
-+            } else {
-+                return seenBy.toArray(EMPTY_OBJECT_ARRAY);
-+            }
++            return this.seenBy.toArray(EMPTY_OBJECT_ARRAY);
 +        }
 +        public void seenByUpdated() {
-+            this.seenByArray = this.seenBy.toArray(EMPTY_OBJECT_ARRAY);
-+            seenByUpdated = false;
++            // Snapshot on demand; no stale cache after plugin-side modifications.
 +        }
 +        // Leaf end - Multithreaded tracker
  
          // Paper start - optimise entity tracker
          private long lastChunkUpdate = -1L;
-         private ca.spottedleaf.moonrise.common.misc.NearbyPlayers.TrackedChunk lastTrackedChunk;
- 
-+        // Leaf - Multithreaded tracker - diff on change
-         @Override
-         public final void moonrise$tick(final ca.spottedleaf.moonrise.common.misc.NearbyPlayers.TrackedChunk chunk) {
-             if (chunk == null) {
-@@ -1291,6 +1346,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
- 
-             final ca.spottedleaf.moonrise.common.list.ReferenceList<ServerPlayer> players = chunk.getPlayers(ca.spottedleaf.moonrise.common.misc.NearbyPlayers.NearbyMapType.VIEW_DISTANCE);
- 
-+            // Leaf - Multithreaded tracker - diff on change
-             if (players == null) {
-                 this.moonrise$clearPlayers();
-                 return;
-@@ -1303,27 +1359,35 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
-             this.lastTrackedChunk = chunk;
- 
-             final ServerPlayer[] playersRaw = players.getRawDataUnchecked();
--
--            for (int i = 0, len = players.size(); i < len; ++i) {
-+            // Leaf start - Multithreaded tracker
-+            final int playersLength = Math.min(playersRaw.length, players.size());
-+            boolean updated = false;
-+            for (int i = 0; i < playersLength; ++i) {
-                 final ServerPlayer player = playersRaw[i];
--                this.updatePlayer(player);
-+                updated |= this.updatePlayerMulti(player);
-             }
-+            if (updated) seenByUpdated();
-+            // Leaf end - Multithreaded tracker
- 
-             if (lastChunkUpdate != currChunkUpdate || lastTrackedChunk != chunk) {
-                 // need to purge any players possible not in the chunk list
--                for (final ServerPlayerConnection conn : new java.util.ArrayList<>(this.seenBy)) {
-+                // Leaf start - Multithreaded tracker
-+                boolean removed = false;
-+                for (final ServerPlayerConnection conn : this.seenBy()) {
-                     final ServerPlayer player = conn.getPlayer();
-                     if (!players.contains(player)) {
--                        this.removePlayer(player);
-+                        removed |= this.removePlayerMulti(player);
-                     }
-                 }
-+                if (removed) this.seenByUpdated();
-+                // Leaf end - Multithreaded tracker
-             }
-         }
- 
-         @Override
-         public final void moonrise$removeNonTickThreadPlayers() {
-             boolean foundToRemove = false;
--            for (final ServerPlayerConnection conn : this.seenBy) {
-+            for (final ServerPlayerConnection conn : this.seenBy()) { // Leaf - Multithreaded tracker
-                 if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(conn.getPlayer())) {
-                     foundToRemove = true;
-                     break;
-@@ -1334,12 +1398,13 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
-                 return;
-             }
- 
--            for (final ServerPlayerConnection conn : new java.util.ArrayList<>(this.seenBy)) {
-+            for (final ServerPlayerConnection conn : this.seenBy()) { // Leaf - Multithreaded tracker
-                 ServerPlayer player = conn.getPlayer();
-                 if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(player)) {
--                    this.removePlayer(player);
-+                    this.removePlayerMulti(player); // Leaf - Multithreaded tracker
-                 }
-             }
-+            this.seenByUpdated(); // Leaf - Multithreaded tracker
-         }
- 
-         @Override
-@@ -1349,10 +1414,11 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
-             if (this.seenBy.isEmpty()) {
-                 return;
-             }
--            for (final ServerPlayerConnection conn : new java.util.ArrayList<>(this.seenBy)) {
-+            for (final ServerPlayerConnection conn : this.seenBy()) { // Leaf - Multithreaded tracker
-                 ServerPlayer player = conn.getPlayer();
--                this.removePlayer(player);
-+                this.removePlayerMulti(player); // Leaf - Multithreaded tracker
-             }
-+            this.seenByUpdated(); // Leaf - Multithreaded tracker
-         }
- 
-         @Override
-@@ -1380,7 +1446,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
- 
-         @Override
-         public void sendToTrackingPlayers(final Packet<? super ClientGamePacketListener> packet) {
--            for (ServerPlayerConnection connection : this.seenBy) {
-+            for (ServerPlayerConnection connection : this.seenBy()) { // Leaf - petal - Multithreaded tracker
-                 connection.send(packet);
-             }
-         }
-@@ -1395,7 +1461,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
- 
-         @Override
-         public void sendToTrackingPlayersFiltered(final Packet<? super ClientGamePacketListener> packet, final Predicate<ServerPlayer> targetPredicate) {
--            for (ServerPlayerConnection connection : this.seenBy) {
-+            for (ServerPlayerConnection connection : this.seenBy()) { // Leaf - petal - Multithreaded tracker
-                 if (targetPredicate.test(connection.getPlayer())) {
-                     connection.send(packet);
-                 }
-@@ -1403,7 +1469,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
-         }
- 
-         public void broadcastRemoved() {
--            for (ServerPlayerConnection connection : this.seenBy) {
-+            for (ServerPlayerConnection connection : this.seenBy()) { // Leaf - petal - Multithreaded tracker
-                 this.serverEntity.removePairing(connection.getPlayer());
-             }
-         }
-@@ -1412,6 +1478,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
-             org.spigotmc.AsyncCatcher.catchOp("player tracker clear"); // Spigot
-             if (this.seenBy.remove(player.connection)) {
-                 this.serverEntity.removePairing(player);
-+                this.seenByUpdated(); // Leaf - Multithreaded tracker
-                 if (this.seenBy.isEmpty()) {
-                     ChunkMap.this.level.debugSynchronizers().dropEntity(this.entity);
-                 }
-@@ -1450,6 +1517,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
-                 // CraftBukkit end
-                 if (visibleToPlayer) {
-                     if (this.seenBy.add(player.connection)) {
-+                        this.seenByUpdated(); // Leaf - Multithreaded tracker
-                         // Paper start - entity tracking events
-                         if (io.papermc.paper.event.player.PlayerTrackEntityEvent.getHandlerList().getRegisteredListeners().length == 0 || new io.papermc.paper.event.player.PlayerTrackEntityEvent(player.getBukkitEntity(), this.entity.getBukkitEntity()).callEvent()) {
-                         this.serverEntity.addPairing(player);
-@@ -1463,7 +1531,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
-                         this.serverEntity.onPlayerAdd(); // Paper - fix desync when a player is added to the tracker
-                     }
-                 } else {
--                    this.removePlayer(player);
-+                    this.removePlayer(player); // Leaf - Multithreaded tracker - diff on change
-                 }
-             }
-         }
-@@ -1493,10 +1561,137 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1456,9 +1473,77 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
              // Paper end - optimise entity tracker
          }
  
 -        public void updatePlayers(final List<ServerPlayer> players) {
+-            for (ServerPlayer player : players) {
+-                this.updatePlayer(player);
 +        // Leaf start - Multithreaded tracker
 +        public final boolean leaf$tick(final org.dreeam.leaf.async.tracker.TrackerCtx ctx, final ca.spottedleaf.moonrise.common.misc.NearbyPlayers.TrackedChunk chunk) {
 +            if (chunk == null || chunk.playersTracking.isEmpty()) {
@@ -460,8 +286,13 @@ index ffb4cac67c85ad35b131a89574bc2b03f4adedd6..0a0dad530483297ef6313cad73b41e31
 +                return true;
 +            } else {
 +                return false;
-+            }
-+        }
+             }
+         }
+ 
+@@ -1468,5 +1553,63 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+                 this.sectionPosChanged = false;
+             }
+         }
 +
 +        public boolean updatePlayerMulti(final ServerPlayer player) {
 +            org.spigotmc.AsyncCatcher.catchOp("player tracker update"); // Spigot
@@ -513,22 +344,20 @@ index ffb4cac67c85ad35b131a89574bc2b03f4adedd6..0a0dad530483297ef6313cad73b41e31
 +            return false;
 +        }
 +
-+        private void updatePlayers(final List<ServerPlayer> players) {
-+            boolean updated = false;
-             for (ServerPlayer player : players) {
--                this.updatePlayer(player);
-+                updated |= this.updatePlayerMulti(player);
-             }
-+            if (updated) seenByUpdated();
-         }
++        public void updatePlayers(final List<ServerPlayer> players) {
++            for (ServerPlayer player : players) {
++                this.updatePlayer(player);
++            }
++        }
++
 +        // Leaf end - Multithreaded tracker
      }
  }
 diff --git a/net/minecraft/server/level/ServerEntity.java b/net/minecraft/server/level/ServerEntity.java
-index 4f2344b6e4fe6aebdbb7ca2ad65365515d8e2424..2a0e967aa6c665ffa08cf4c86f0eb69427847b19 100644
+index 5bc0776c71d0cf936c71b5d7b6bba195afabecb4..98c2bef570cae46ec5fbf18bd56b7ef8ec16a8ff 100644
 --- a/net/minecraft/server/level/ServerEntity.java
 +++ b/net/minecraft/server/level/ServerEntity.java
-@@ -60,11 +60,12 @@ public class ServerEntity {
+@@ -59,11 +59,12 @@ public class ServerEntity {
      public static final int FORCED_POS_UPDATE_PERIOD = 60;
      private static final int FORCED_TELEPORT_PERIOD = 400;
      private final ServerLevel level;
@@ -543,16 +372,16 @@ index 4f2344b6e4fe6aebdbb7ca2ad65365515d8e2424..2a0e967aa6c665ffa08cf4c86f0eb694
      private final VecDeltaCodec positionCodec = new VecDeltaCodec();
      private byte lastSentYRot;
      private byte lastSentXRot;
-@@ -75,7 +76,7 @@ public class ServerEntity {
+@@ -74,7 +75,7 @@ public class ServerEntity {
      private List<Entity> lastPassengers = com.google.common.collect.ImmutableList.of(); // Paper - optimize passenger checks
      private boolean wasRiding;
      private boolean wasOnGround;
 -    private @Nullable List<SynchedEntityData.DataValue<?>> trackedDataValues;
 +    public @Nullable List<SynchedEntityData.DataValue<?>> trackedDataValues; // Leaf - Multithreaded tracker - private -> public
      private final Set<net.minecraft.server.network.ServerPlayerConnection> trackedPlayers; // Paper
- 
-     public ServerEntity(
-@@ -88,12 +89,13 @@ public class ServerEntity {
+     // Paper start - Rework map holder tracking
+     private final Set<ServerPlayer> mapFrameViewers = new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>();
+@@ -91,12 +92,13 @@ public class ServerEntity {
      ) {
          this.trackedPlayers = trackedPlayers; // Paper
          this.level = level;
@@ -567,198 +396,51 @@ index 4f2344b6e4fe6aebdbb7ca2ad65365515d8e2424..2a0e967aa6c665ffa08cf4c86f0eb694
          this.lastSentMovement = entity.getDeltaMovement();
          this.lastSentYRot = Mth.packDegrees(entity.getYRot());
          this.lastSentXRot = Mth.packDegrees(entity.getXRot());
-@@ -103,20 +105,21 @@ public class ServerEntity {
+@@ -105,6 +107,13 @@ public class ServerEntity {
+         this.trackedDataValues = entity.getEntityData().getNonDefaultValues();
      }
  
-     // Paper start - fix desync when a player is added to the tracker
--    private boolean forceStateResync;
++    // Paper start - fix desync when a player is added to the tracker
 +    private boolean forceStateResync; // Leaf - Multithreaded tracker - diff on change
-     public void onPlayerAdd() {
-         this.forceStateResync = true;
-     }
-     // Paper end - fix desync when a player is added to the tracker
- 
--    public void sendChanges() {
-+    public void sendChanges() { // Leaf - Multithreaded tracker - diff on change
++    public void onPlayerAdd() {
++        this.forceStateResync = true;
++    }
++    // Paper end - fix desync when a player is added to the tracker
++
+     public void sendChanges() {
          // Paper start - optimise collisions
          if (((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)this.entity).moonrise$isHardColliding()) {
-             this.teleportDelay = 9999;
-         }
-+        // Leaf - Multithreaded tracker - diff on change
-         // Paper end - optimise collisions
--        this.entity.updateDataBeforeSync();
--        List<Entity> passengers = this.entity.getPassengers();
-+        this.entity.updateDataBeforeSync(); // Leaf - Multithreaded tracker - diff on change
-+        List<Entity> passengers = this.entity.getPassengers(); // Leaf - Multithreaded tracker - diff on change
-         if (!passengers.equals(this.lastPassengers)) {
-             this.synchronizer.sendToTrackingPlayers(new ClientboundSetPassengersPacket(this.entity));
-             // Paper start - Allow riding players
-@@ -124,27 +127,27 @@ public class ServerEntity {
-                 player.connection.send(new ClientboundSetPassengersPacket(this.entity));
-             }
-             // Paper end - Allow riding players
--            this.lastPassengers = passengers;
-+            this.lastPassengers = passengers; // Leaf - Multithreaded tracker - diff on change
-         }
- 
--        if (!this.trackedPlayers.isEmpty() && this.entity instanceof ItemFrame frame /*&& this.tickCount % 10 == 0*/) { // CraftBukkit - moved tickCount below // Paper - Perf: Only tick item frames if players can see it
-+        if (!this.trackedPlayers.isEmpty() && this.entity instanceof ItemFrame frame /*&& this.tickCount % 10 == 0*/) { // CraftBukkit - moved tickCount below // Paper - Perf: Only tick item frames if players can see it // Leaf - Multithreaded tracker - diff on change
-             ItemStack itemStack = frame.getItem();
-             if (this.level.paperConfig().maps.itemFrameCursorUpdateInterval > 0 && this.tickCount % this.level.paperConfig().maps.itemFrameCursorUpdateInterval == 0 && itemStack.getItem() instanceof MapItem) { // CraftBukkit - Moved this.tickCounter % 10 logic here so item frames do not enter the other blocks // Paper - Make item frame map cursor update interval configurable
-                 MapId id = frame.cachedMapId; // Paper - Perf: Cache map ids on item frames
--                MapItemSavedData data = MapItem.getSavedData(id, this.level);
-+                MapItemSavedData data = MapItem.getSavedData(id, this.level); // Leaf - Multithreaded tracker - diff on change
-                 if (data != null) {
-                     for (final net.minecraft.server.network.ServerPlayerConnection connection : this.trackedPlayers) { // Paper
-                         final ServerPlayer player = connection.getPlayer(); // Paper
-                         data.tickCarriedBy(player, itemStack, frame);
--                        Packet<?> packet = data.getUpdatePacket(id, player);
-+                        Packet<?> packet = data.getUpdatePacket(id, player); // Leaf - Multithreaded tracker - diff on change
-                         if (packet != null) {
--                            player.connection.send(packet);
-+                            player.connection.send(packet); // Leaf - Multithreaded tracker - diff on change
-                         }
-                     }
-                 }
-             }
- 
--            this.sendDirtyEntityData();
-+            this.sendDirtyEntityData(); // Leaf - Multithreaded tracker - diff on change
-         }
- 
-         Vec3 currentPosition = this.entity.trackingPosition();
-@@ -157,27 +160,27 @@ public class ServerEntity {
-         if (this.forceStateResync || this.entity.needsSync || this.updateInterval.test(this.tickCount) || this.entity.getEntityData().isDirty()) { // Paper - fix desync when a player is added to the tracker
-             byte yRotn = Mth.packDegrees(this.entity.getYRot());
-             byte xRotn = Mth.packDegrees(this.entity.getXRot());
--            boolean shouldSendRotation = Math.abs(yRotn - this.lastSentYRot) >= 1 || Math.abs(xRotn - this.lastSentXRot) >= 1;
-+            boolean shouldSendRotation = Math.abs(yRotn - this.lastSentYRot) >= 1 || Math.abs(xRotn - this.lastSentXRot) >= 1; // Leaf - Multithreaded tracker - diff on change
-             if (this.entity.isPassenger()) {
--                if (shouldSendRotation) {
-+                if (shouldSendRotation) { // Leaf - Multithreaded tracker - diff on change
-                     this.synchronizer.sendToTrackingPlayers(new ClientboundMoveEntityPacket.Rot(this.entity.getId(), yRotn, xRotn, this.entity.onGround()));
-                     this.lastSentYRot = yRotn;
-                     this.lastSentXRot = xRotn;
--                }
-+                } // Leaf - Multithreaded tracker - diff on change
- 
-                 this.interpolationTracker.clear();
-                 this.positionCodec.setBase(currentPosition);
-                 this.sendDirtyEntityData();
-                 this.wasRiding = true;
-             } else if (this.entity instanceof AbstractMinecart minecart && minecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
--                this.handleMinecartPosRot(newMinecartBehavior, yRotn, xRotn, shouldSendRotation);
-+                this.handleMinecartPosRot(newMinecartBehavior, yRotn, xRotn, shouldSendRotation); // Leaf - Multithreaded tracker - diff on change
-             } else {
-                 this.teleportDelay++;
-                 PositionPath position = this.interpolationTracker.getPositionPath(currentPosition);
+@@ -172,7 +181,7 @@ public class ServerEntity {
                  this.interpolationTracker.clear();
                  MovementPacket<ClientGamePacketListener> packet;
                  if (this.entity instanceof AbstractArrow) {
 -                    packet = this.createMovePacket(position, yRotn, xRotn, true, true);
-+                    packet = this.createMovePacket(position, yRotn, xRotn, true, true, this.forceStateResync); // Leaf - Multithreaded tracker
++                    packet = this.createMovePacket(position, yRotn, xRotn, true, true, false);
                  } else {
                      // Paper start - reduce allocation of Vec3 here
                      Vec3 base = this.positionCodec.base;
-@@ -187,7 +190,7 @@ public class ServerEntity {
+@@ -182,7 +191,7 @@ public class ServerEntity {
                      boolean positionChanged = (dx * dx + dy * dy + dz * dz) >= 7.62939453125E-6D;
                      // Paper end - reduce allocation of Vec3 here
                      boolean shouldSendPosition = positionChanged || this.tickCount % 60 == 0;
 -                    packet = this.createMovePacket(position, yRotn, xRotn, shouldSendPosition, shouldSendRotation);
-+                    packet = this.createMovePacket(position, yRotn, xRotn, shouldSendPosition, shouldSendRotation, this.forceStateResync); // Leaf - Multithreaded tracker
++                    packet = this.createMovePacket(position, yRotn, xRotn, shouldSendPosition, shouldSendRotation, false);
                  }
  
                  if (org.dreeam.leaf.config.modules.opt.ReduceUselessPackets.reduceUselessEntityMovePackets && isUselessMoveEntityPacket(packet, shouldSendRotation)) packet = null; // Leaf - Dont send useless entity packets
-@@ -197,25 +200,25 @@ public class ServerEntity {
-                     if (movement != this.lastSentMovement) { // SparklyPaper start - skip distanceToSqr call in ServerEntity#sendChanges if the delta movement hasn't changed
-                     double diff = movement.distanceToSqr(this.lastSentMovement);
-                     if (diff > 1.0E-7 || diff > 0.0 && movement.lengthSqr() == 0.0) {
--                        this.lastSentMovement = movement;
-+                        this.lastSentMovement = movement; // Leaf - Multithreaded tracker - diff on change
-                         if (this.entity instanceof AbstractHurtingProjectile projectile) {
-                             this.synchronizer
-                                 .sendToTrackingPlayers(
-                                     new ClientboundBundlePacket(
--                                        List.of(
-+                                        List.of( // Leaf - Multithreaded tracker - diff on change
-                                             new ClientboundSetEntityMotionPacket(this.entity.getId(), this.lastSentMovement),
-                                             new ClientboundProjectilePowerPacket(projectile.getId(), projectile.accelerationPower)
-                                         )
-                                     )
-                                 );
--                        } else {
-+                        } else { // Leaf - Multithreaded tracker - diff on change
-                             this.synchronizer.sendToTrackingPlayers(new ClientboundSetEntityMotionPacket(this.entity.getId(), this.lastSentMovement));
-                         }
-                     }
-                     } // SparklyPaper end
-                 }
- 
--                if (packet != null) {
-+                if (packet != null) { // Leaf - Multithreaded tracker - diff on change
-                     this.synchronizer.sendToTrackingPlayers(packet);
-                     this.sendDirtyEntityData();
-                     if (packet.hasPosition()) {
-@@ -230,16 +233,16 @@ public class ServerEntity {
-                     this.sendDirtyEntityData();
-                 }
- 
--                this.wasRiding = false;
-+                this.wasRiding = false; // Leaf - Multithreaded tracker - diff on change
-             }
- 
--            byte yHeadRot = Mth.packDegrees(this.entity.getYHeadRot());
-+            byte yHeadRot = Mth.packDegrees(this.entity.getYHeadRot()); // Leaf - Multithreaded tracker - diff on change
-             if (Math.abs(yHeadRot - this.lastSentYHeadRot) >= 1) {
-                 this.synchronizer.sendToTrackingPlayers(new ClientboundRotateHeadPacket(this.entity, yHeadRot));
-                 this.lastSentYHeadRot = yHeadRot;
-             }
- 
--            this.entity.needsSync = false;
-+            this.entity.needsSync = false; // Leaf - Multithreaded tracker - diff on change
-             this.forceStateResync = false; // Paper - fix desync when a player is added to the tracker
-         }
- 
-@@ -248,21 +251,21 @@ public class ServerEntity {
-             // CraftBukkit start - Create PlayerVelocity event
-             boolean cancelled = false;
- 
--            if (this.entity instanceof ServerPlayer) {
-+            if (this.entity instanceof ServerPlayer) { // Leaf - Multithreaded tracker - diff on change
-                 org.bukkit.entity.Player player = (org.bukkit.entity.Player) this.entity.getBukkitEntity();
-                 org.bukkit.util.Vector velocity = player.getVelocity();
- 
--                org.bukkit.event.player.PlayerVelocityEvent event = new org.bukkit.event.player.PlayerVelocityEvent(player, velocity.clone());
-+                org.bukkit.event.player.PlayerVelocityEvent event = new org.bukkit.event.player.PlayerVelocityEvent(player, velocity.clone()); // Leaf - Multithreaded tracker - diff on change
-                 if (!event.callEvent()) {
--                    cancelled = true;
-+                    cancelled = true; // Leaf - Multithreaded tracker - diff on change
-                 } else if (!velocity.equals(event.getVelocity())) {
-                     player.setVelocity(event.getVelocity());
--                }
-+                } // Leaf - Multithreaded tracker - diff on change
-             }
- 
-             if (cancelled) {
-                 return;
--            }
-+            } // Leaf - Multithreaded tracker - diff on change
-             // CraftBukkit end
-             this.entity.syncVelocity = false;
-             this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityMotionPacket(this.entity));
-@@ -270,9 +273,9 @@ public class ServerEntity {
+@@ -268,9 +277,9 @@ public class ServerEntity {
      }
  
      private @Nullable MovementPacket<ClientGamePacketListener> createMovePacket(
 -        final PositionPath position, final byte yRotn, final byte xRotn, final boolean shouldSendPosition, final boolean shouldSendRotation
 +        final PositionPath position, final byte yRotn, final byte xRotn, final boolean shouldSendPosition, final boolean shouldSendRotation, final boolean force // Leaf - Multithreaded tracker
      ) {
--        if (this.forceStateResync || this.entity.getRequiresPrecisePosition() || this.teleportDelay > 400 || this.wasRiding || this.wasOnGround != this.entity.onGround()) { // Paper - fix desync when a player is added to the tracker
+-        if (this.entity.getRequiresPrecisePosition() || this.teleportDelay > 400 || this.wasRiding || this.wasOnGround != this.entity.onGround()) {
 +        if (force || this.entity.getRequiresPrecisePosition() || this.teleportDelay > 400 || this.wasRiding || this.wasOnGround != this.entity.onGround()) { // Paper - fix desync when a player is added to the tracker // Leaf - Multithreaded tracker
              this.wasOnGround = this.entity.onGround();
              this.teleportDelay = 0;
              return ClientboundEntityPositionSyncPacket.of(this.entity, position);
-@@ -328,14 +331,14 @@ public class ServerEntity {
+@@ -326,14 +335,14 @@ public class ServerEntity {
      private void handleMinecartPosRot(final NewMinecartBehavior newMinecartBehavior, final byte yRotn, final byte xRotn, final boolean shouldSendRotation) {
          this.sendDirtyEntityData();
          if (newMinecartBehavior.lerpSteps.isEmpty()) {
@@ -775,7 +457,7 @@ index 4f2344b6e4fe6aebdbb7ca2ad65365515d8e2424..2a0e967aa6c665ffa08cf4c86f0eb694
                          new ClientboundMoveMinecartPacket(
                              this.entity.getId(),
                              List.of(
-@@ -444,6 +447,7 @@ public class ServerEntity {
+@@ -510,6 +519,7 @@ public class ServerEntity {
          return Mth.unpackDegrees(this.lastSentYHeadRot);
      }
  
@@ -783,7 +465,7 @@ index 4f2344b6e4fe6aebdbb7ca2ad65365515d8e2424..2a0e967aa6c665ffa08cf4c86f0eb694
      private void sendDirtyEntityData() {
          SynchedEntityData entityData = this.entity.getEntityData();
          List<SynchedEntityData.DataValue<?>> packedValues = entityData.packDirty();
-@@ -451,10 +455,12 @@ public class ServerEntity {
+@@ -517,10 +527,12 @@ public class ServerEntity {
              this.trackedDataValues = entityData.getNonDefaultValues();
              this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityDataPacket(this.entity.getId(), packedValues));
          }
@@ -796,7 +478,7 @@ index 4f2344b6e4fe6aebdbb7ca2ad65365515d8e2424..2a0e967aa6c665ffa08cf4c86f0eb694
                  // CraftBukkit start - Send scaled max health
                  if (this.entity instanceof ServerPlayer serverPlayer) {
                      serverPlayer.getBukkitEntity().injectScaledMaxHealth(attributes, false);
-@@ -467,6 +473,166 @@ public class ServerEntity {
+@@ -533,6 +545,166 @@ public class ServerEntity {
          }
      }
  
@@ -964,18 +646,18 @@ index 4f2344b6e4fe6aebdbb7ca2ad65365515d8e2424..2a0e967aa6c665ffa08cf4c86f0eb694
          void sendToTrackingPlayers(Packet<? super ClientGamePacketListener> packet);
  
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index ab8145848a9853bdb6ca92ea37fc6f84b8ee3afc..8a1a796bbf219686491e443db48af1f9ed3aa46f 100644
+index f6064d5da453ec65a8670359bbfe28c410bb6307..eea77c39e010f0747c4a65019103833b406e41a6 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -245,6 +245,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
      public final org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer persistentDataContainer = new org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer(DATA_TYPE_REGISTRY);
      private final alternate.current.wire.WireHandler wireHandler = new alternate.current.wire.WireHandler(this); // Paper - optimize redstone (Alternate Current)
-     public boolean hasRidableMoveEvent = false; // Purpur - Ridables
+     public boolean hasRidableMoveEvent = false; // Purpur - Ridables; 26.4 Paper handles alternate-current separately
 +    public final org.dreeam.leaf.async.tracker.AsyncTracker leaf$asyncTracker = new org.dreeam.leaf.async.tracker.AsyncTracker(); // Leaf - Multithreaded tracker
  
      @Override
      public @Nullable LevelChunk getChunkIfLoaded(int x, int z) {
-@@ -1135,6 +1136,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1143,6 +1144,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          this.debugSynchronizers.tick(this.server.debugSubscribers());
          profiler.pop();
          this.chunkSource.randomState().garbageCollect();
@@ -984,10 +666,10 @@ index ab8145848a9853bdb6ca92ea37fc6f84b8ee3afc..8a1a796bbf219686491e443db48af1f9
  
      @Override
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index a922e8add55eed8f0642be3d3ee4172d89a4998f..040a8566bd5e6fc524d31d55ec5bfa514bfcbff6 100644
+index 4fe7d476310f5b8aa71611bedbdf8590db2bbceb..9a3c73b1785e5475585d4cb31716c00c556be509 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -906,6 +906,11 @@ public abstract class Entity
+@@ -901,6 +901,11 @@ public abstract class Entity
          }
      }
  
@@ -999,7 +681,7 @@ index a922e8add55eed8f0642be3d3ee4172d89a4998f..040a8566bd5e6fc524d31d55ec5bfa51
      public void updateDataBeforeSync() {
      }
  
-@@ -1360,6 +1365,14 @@ public abstract class Entity
+@@ -1352,6 +1357,14 @@ public abstract class Entity
      public void recordMovement(final MoverType moverType, final Vec3 movement) {
          if (moverType.isServerAndClientSimulated() || this.getMoveSimulationType() == MoveSimulationType.SERVER_AND_CLIENT) {
              this.interpolationHandler.applyPredictedMovement(movement);
@@ -1014,7 +696,7 @@ index a922e8add55eed8f0642be3d3ee4172d89a4998f..040a8566bd5e6fc524d31d55ec5bfa51
          }
      }
  
-@@ -1404,6 +1417,14 @@ public abstract class Entity
+@@ -1396,6 +1409,14 @@ public abstract class Entity
              effectState.getBlock().bounceOn(this.level, effectState, this.getBlockPosBelowThatAffectsMyMovement(), this, this.fallDistance);
              this.gameEvent(GameEvent.BOUNCE);
              this.syncPosition = true;
@@ -1029,7 +711,7 @@ index a922e8add55eed8f0642be3d3ee4172d89a4998f..040a8566bd5e6fc524d31d55ec5bfa51
          }
  
          this.setDeltaMovement(movementAfterBounce);
-@@ -5379,6 +5400,11 @@ public abstract class Entity
+@@ -5440,6 +5461,11 @@ public abstract class Entity
              this.setBoundingBox(this.makeBoundingBox());
          }
          // Paper end - Block invalid positions and bounding box
@@ -1058,10 +740,10 @@ index f318aee9ec9a6cf1b1a8292f82d095a200f88683..ebcddae9eeaef91162996cac0af216d0
          @Override
          public void updateTracking(final Vec3 trackingPos) {
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 08442a3ca3ab6d638c0e7ca0e09bde50f368d07b..efb7b6fff245c73db8c347e32b970e496c5e8fe6 100644
+index f30b210c57a28c2f4ae910dc72b19165340ca183..fdf2b54af7b3a187d2f1a51616e07bb1be4bcd2e 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -1011,6 +1011,13 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -1002,6 +1002,13 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
          }
      }
  
@@ -1076,7 +758,7 @@ index 08442a3ca3ab6d638c0e7ca0e09bde50f368d07b..efb7b6fff245c73db8c347e32b970e49
          if (this.effectsDirty) {
              this.updateInvisibilityStatus();
 diff --git a/net/minecraft/world/entity/SteppedInterpolationTracker.java b/net/minecraft/world/entity/SteppedInterpolationTracker.java
-index cd1ce498f661024cd38f7fc9286a757b69398c38..f58c0ecbdecdde7759ac064008d3b6ffed77e88c 100644
+index 321e8424046e2d6d4a07cec35729d93dc1ce4a67..35e1e57a8f08978017b25d0aeb91e0961582faec 100644
 --- a/net/minecraft/world/entity/SteppedInterpolationTracker.java
 +++ b/net/minecraft/world/entity/SteppedInterpolationTracker.java
 @@ -45,6 +45,24 @@ public class SteppedInterpolationTracker extends InterpolationHandler.NoOpInterp
@@ -1105,10 +787,10 @@ index cd1ce498f661024cd38f7fc9286a757b69398c38..f58c0ecbdecdde7759ac064008d3b6ff
      public PositionPath getPositionPath(final Vec3 currentPosition) {
          this.addStep(currentPosition);
 diff --git a/net/minecraft/world/entity/npc/wanderingtrader/WanderingTrader.java b/net/minecraft/world/entity/npc/wanderingtrader/WanderingTrader.java
-index 2ed79b97be5a7eb98f3d2da2a643c3d9c7cb0f6f..1ed7bd37ca2b80e715cc9a9d9ea76a7f0c94d49d 100644
+index 8d00d391665bf00ad31b484aefb92f4d06edc3aa..83d7dd6c42539cf03ecc35734a58c861ff297fd3 100644
 --- a/net/minecraft/world/entity/npc/wanderingtrader/WanderingTrader.java
 +++ b/net/minecraft/world/entity/npc/wanderingtrader/WanderingTrader.java
-@@ -122,14 +122,14 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
+@@ -123,14 +123,14 @@ public class WanderingTrader extends AbstractVillager {
                      this,
                      PotionContents.createItemStack(Items.POTION, Potions.INVISIBILITY),
                      SoundEvents.WANDERING_TRADER_DISAPPEARED,
@@ -1126,16 +808,16 @@ index 2ed79b97be5a7eb98f3d2da2a643c3d9c7cb0f6f..1ed7bd37ca2b80e715cc9a9d9ea76a7f
              );
          this.goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
 diff --git a/net/minecraft/world/entity/vehicle/minecart/NewMinecartBehavior.java b/net/minecraft/world/entity/vehicle/minecart/NewMinecartBehavior.java
-index 6ea8f445bd8d0ab3a061f086e62304f104a82de0..f08def3b40ec970ea61fccdcd44041cbe7baf68a 100644
+index 0f37510ea567777fa2708e75f61134e98b3176da..557b389e8a48c311efa3d4090736d5807e26da02 100644
 --- a/net/minecraft/world/entity/vehicle/minecart/NewMinecartBehavior.java
 +++ b/net/minecraft/world/entity/vehicle/minecart/NewMinecartBehavior.java
 @@ -34,13 +34,20 @@ public class NewMinecartBehavior extends MinecartBehavior {
      private int cachedLerpDelay;
      private float cachedPartialTick;
      private int lerpDelay = 0;
--    public final List<NewMinecartBehavior.MinecartStep> lerpSteps = new LinkedList<>();
+-    public final List<NewMinecartBehavior.MinecartStep> lerpSteps = new ArrayList<>();
 +    public final List<NewMinecartBehavior.MinecartStep> lerpSteps; // Leaf - Multithreaded tracker
-     public final List<NewMinecartBehavior.MinecartStep> currentLerpSteps = new LinkedList<>();
+     public final List<NewMinecartBehavior.MinecartStep> currentLerpSteps = new ArrayList<>();
      public double currentLerpStepsTotalWeight = 0.0;
      public NewMinecartBehavior.MinecartStep oldLerp = NewMinecartBehavior.MinecartStep.ZERO;
  
@@ -1145,7 +827,7 @@ index 6ea8f445bd8d0ab3a061f086e62304f104a82de0..f08def3b40ec970ea61fccdcd44041cb
 +        if (org.dreeam.leaf.config.modules.async.MultithreadedTracker.enabled) {
 +            lerpSteps = it.unimi.dsi.fastutil.objects.ObjectLists.synchronize(new it.unimi.dsi.fastutil.objects.ObjectArrayList<>());
 +        } else {
-+            lerpSteps = new LinkedList<>();
++            lerpSteps = new ArrayList<>(); // Preserve 26.4 synchronous collection
 +        }
 +        // Leaf end - Multithreaded tracker
      }

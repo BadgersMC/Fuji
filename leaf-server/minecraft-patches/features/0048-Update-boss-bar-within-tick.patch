@@ -21,7 +21,7 @@ track:
 // SYNC SOURCE END
 
 diff --git a/net/minecraft/world/entity/raid/Raid.java b/net/minecraft/world/entity/raid/Raid.java
-index 9291ff895d25ed93fcf56d8d727e81e9ab6428ce..1ce104521ba1c31408cf8c890af9645ebfb700dd 100644
+index 2955ee18d5f3dbff3f35bf99a7f2a21a4eae3314..fa0ee68321d3edbab1f9a38dea69d92815763ff1 100644
 --- a/net/minecraft/world/entity/raid/Raid.java
 +++ b/net/minecraft/world/entity/raid/Raid.java
 @@ -132,6 +132,7 @@ public class Raid {
@@ -45,15 +45,14 @@ index 9291ff895d25ed93fcf56d8d727e81e9ab6428ce..1ce104521ba1c31408cf8c890af9645e
          if (!this.isStopped()) {
              if (this.status == Raid.RaidStatus.ONGOING) {
                  boolean oldActive = this.active;
-@@ -617,6 +624,11 @@ public class Raid {
+@@ -617,6 +624,10 @@ public class Raid {
      }
  
      public void updateBossbar() {
-+        // Gale start - Lithium - update boss bar within tick
-+        this.isBarDirty = true;
++        this.isBarDirty = true; // Gale - Lithium - update boss bar within tick
 +    }
++
 +    private void updateBossbarInternal() {
-+        // Gale end - Lithium - update boss bar within tick
-         this.raidEvent.setProgress(Mth.clamp(this.getHealthOfLivingRaiders() / this.totalHealth, 0.0F, 1.0F));
+         this.raidEvent.setProgress(Math.clamp(this.getHealthOfLivingRaiders() / this.totalHealth, 0.0F, 1.0F));
      }
  

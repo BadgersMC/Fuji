@@ -45,7 +45,7 @@ public final class RandomTickSystem {
             return;
         }
 
-        final BitRandomSource random = world.simpleRandom;
+        final BitRandomSource random = world.leaf$getRandomTickRandom();
         if (!disableIceAndSnow) {
             final int speed = IceAndSnowChance.iceAndSnowChance * 2 - 1;
             iceSnow(world, size, randomTickSpeed, Math.max(1, speed), random, raw);

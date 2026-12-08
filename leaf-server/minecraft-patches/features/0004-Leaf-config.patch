@@ -6,7 +6,7 @@ Subject: [PATCH] Leaf config
 Port Leaf config v3 startup hooks to Frontier Paper 26.4 Snapshot 8 bootstrap order.
 
 diff --git a/net/minecraft/server/Main.java b/net/minecraft/server/Main.java
-index db42ba4283261f788888746a588724cff238bf5e..b8536da884ecf5b8d32247dbb11523654bfaecce 100644
+index a029734f1d2d8399ce8f1a4cc69f0442e3308567..d9c77a663e5645eaed65b47a2d35c531fb152772 100644
 --- a/net/minecraft/server/Main.java
 +++ b/net/minecraft/server/Main.java
 @@ -103,6 +103,8 @@ public class Main {
@@ -15,22 +15,22 @@ index db42ba4283261f788888746a588724cff238bf5e..b8536da884ecf5b8d32247dbb1152365
  
 +            org.dreeam.leaf.config.LeafConfig.loadConfig(); // Leaf - load config before bootstrap
 +
-             CrashReport.preload();
-             if (options.has("jfrProfile")) { // CraftBukkit
-                 JvmProfiler.INSTANCE.start(Environment.SERVER);
-@@ -118,6 +120,7 @@ public class Main {
+             // Paper start - Perf: Run CrashReport preload asynchronously
+             // The actual result is discarded/irrelevant, but hardware and software info is memoized
+             Thread.ofPlatform().daemon().name("CrashReport preload thread").start(CrashReport::preload);
+@@ -122,6 +124,7 @@ public class Main {
              io.papermc.paper.plugin.PluginInitializerManager.load(options); // Paper
              Bootstrap.bootStrap();
              Bootstrap.validate();
 +            org.dreeam.leaf.config.ConfigModule.loadAfterBootstrap(); // Leaf - post-bootstrap config initialization
-             Util.startTimerHackThread();
-             Path settingsFile = Paths.get("server.properties");
-             DedicatedServerSettings settings = new DedicatedServerSettings(options); // CraftBukkit - CLI argument support
+             // Paper start - Perf: Init DataConverter asynchronously
+             // Init for both of these are fairly expensive class-loading wise. Both are called again below/in MinecraftServer.spin,
+             // so failure during class init will become visible there.
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index c86fa92aa70c23211f30a8181e3b2c3b1a9e1fef..340dee2594f96866e6b39994d2a137d52f57d1f5 100644
+index 1ccdde9891f541dc25893ac87b602d68e411d821..0530f0a60e52f256b559f235a54404a32249d2fc 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1169,6 +1169,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1294,6 +1294,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              org.spigotmc.WatchdogThread.tick();
              // Paper end
              org.spigotmc.WatchdogThread.hasStarted = true; // Paper

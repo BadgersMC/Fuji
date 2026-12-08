@@ -6,10 +6,10 @@ Subject: [PATCH] Use UUID for cure reputation
 Related MC issue: https://bugs.mojang.com/browse/MC/issues/MC-247647
 
 diff --git a/net/minecraft/world/entity/monster/zombie/ZombieVillager.java b/net/minecraft/world/entity/monster/zombie/ZombieVillager.java
-index cb9e7a437b00f19752745da6937eeacec29dab3c..1357d5e06b77d53d7dc79b4cb775e24eae7346b0 100644
+index 00518b9aab28cd388e1ca5d4eb03d411d233497b..e6ce90890c3464179634a4645a1d5589aeae3612 100644
 --- a/net/minecraft/world/entity/monster/zombie/ZombieVillager.java
 +++ b/net/minecraft/world/entity/monster/zombie/ZombieVillager.java
-@@ -334,9 +334,10 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
+@@ -339,9 +339,10 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
                  villager.refreshBrain(level);
                  if (this.conversionStarter != null) {
                      Player player = level.getGlobalPlayerByUUID(this.conversionStarter); // Paper - check global player list where appropriate
@@ -22,10 +22,10 @@ index cb9e7a437b00f19752745da6937eeacec29dab3c..1357d5e06b77d53d7dc79b4cb775e24e
                  }
  
 diff --git a/net/minecraft/world/entity/npc/villager/Villager.java b/net/minecraft/world/entity/npc/villager/Villager.java
-index 8ffe48b9e28145535aca96559e6eeb1e6318a382..13cbc69eb894a1c4945bef6c88631dc9f1ed0945 100644
+index 72ed3c5b8b78e5bdec515fcf9a405480c68b3fe2..76ac788136b774d8e6750b6c181ab5fa3f3240a8 100644
 --- a/net/minecraft/world/entity/npc/villager/Villager.java
 +++ b/net/minecraft/world/entity/npc/villager/Villager.java
-@@ -1103,6 +1103,22 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
+@@ -1102,6 +1102,22 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
          }
      }
  

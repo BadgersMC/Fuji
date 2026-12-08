@@ -5,10 +5,10 @@ Subject: [PATCH] Add BlockExplosionHitEvent
 
 
 diff --git a/net/minecraft/world/level/ServerExplosion.java b/net/minecraft/world/level/ServerExplosion.java
-index aa000036aa3390ba0d87056ffff8144887e599de..e649684b5fab7fdea0dd69d4d511d26c0a1d764c 100644
+index 00c147c207f51904fa5df1ce9e7229277118a2de..ce615a715c0b0cd8b0693313c9f682b95177b779 100644
 --- a/net/minecraft/world/level/ServerExplosion.java
 +++ b/net/minecraft/world/level/ServerExplosion.java
-@@ -602,7 +602,11 @@ public class ServerExplosion implements Explosion {
+@@ -608,7 +608,11 @@ public class ServerExplosion implements Explosion {
              }
              // CraftBukkit end
  

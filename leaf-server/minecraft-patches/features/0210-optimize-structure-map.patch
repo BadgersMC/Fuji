@@ -5,21 +5,21 @@ Subject: [PATCH] optimize structure map
 
 
 diff --git a/net/minecraft/world/level/chunk/ChunkAccess.java b/net/minecraft/world/level/chunk/ChunkAccess.java
-index 1508e205d2eb370ee3f96486fe142f5eb30ef9e0..363f0e8579b2f46a6b804b3477923d50182a3455 100644
+index 37519aa3743eed32e04b75def3563acfb7077578..3e4267983e375392ea28e23a9f8f57783c2a6629 100644
 --- a/net/minecraft/world/level/chunk/ChunkAccess.java
 +++ b/net/minecraft/world/level/chunk/ChunkAccess.java
 @@ -71,8 +71,8 @@ public abstract class ChunkAccess implements LightChunk, StructureAccess, BiomeR
      protected final @Nullable BlendingData blendingData;
-     public final Map<Heightmap.Types, Heightmap> heightmaps = Maps.newEnumMap(Heightmap.Types.class);
+     public final Map<Heightmap.Types, Heightmap> heightmaps = new EnumMap<>(Heightmap.Types.class);
      // Paper - rewrite chunk system
--    private final Map<Structure, StructureStart> structureStarts = Maps.newHashMap();
--    private final Map<Structure, LongSet> structureReferences = Maps.newHashMap();
+-    private final Map<Structure, StructureStart> structureStarts = new HashMap<>();
+-    private final Map<Structure, LongSet> structureReferences = new HashMap<>();
 +    private final Map<Structure, StructureStart> structureStarts = new it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap<>(); // Leaf - optimize structure map
 +    private final Map<Structure, LongSet> structureReferences = new it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap<>(); // Leaf - optimize structure map
-     protected final Map<BlockPos, CompoundTag> pendingBlockEntities = Maps.newHashMap();
+     protected final Map<BlockPos, CompoundTag> pendingBlockEntities = new HashMap<>();
      public final Map<BlockPos, BlockEntity> blockEntities = new Object2ObjectOpenHashMap<>();
      protected final LevelHeightAccessor levelHeightAccessor;
-@@ -307,7 +307,7 @@ public abstract class ChunkAccess implements LightChunk, StructureAccess, BiomeR
+@@ -312,7 +312,7 @@ public abstract class ChunkAccess implements LightChunk, StructureAccess, BiomeR
      }
  
      public Map<Structure, StructureStart> getAllStarts() {
@@ -28,7 +28,7 @@ index 1508e205d2eb370ee3f96486fe142f5eb30ef9e0..363f0e8579b2f46a6b804b3477923d50
      }
  
      public void setAllStarts(final Map<Structure, StructureStart> starts) {
-@@ -323,13 +323,13 @@ public abstract class ChunkAccess implements LightChunk, StructureAccess, BiomeR
+@@ -328,13 +328,13 @@ public abstract class ChunkAccess implements LightChunk, StructureAccess, BiomeR
  
      @Override
      public void addReferenceForStructure(final Structure structure, final long reference) {

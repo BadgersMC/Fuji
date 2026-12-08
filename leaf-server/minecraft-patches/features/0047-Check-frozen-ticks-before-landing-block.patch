@@ -21,26 +21,14 @@ track:
 // SYNC SOURCE END
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index a9eca4018a31dddeae4da85088097eb49e45ca06..3f554b998df6811f81e6825f274775765e9aab42 100644
+index 54e548f68ebe7cb5bcc0c9b65b03b0d7b547079c..9bae085432d42ff4e82d078a2291305b0429479a 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -576,10 +576,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -561,6 +561,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
      }
  
-     protected void tryAddFrost() {
--        if (!this.getBlockStateOnLegacy().isAir()) {
-             int ticksFrozen = this.getTicksFrozen();
-             if (ticksFrozen > 0) {
--                AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
-+                AttributeInstance speed = this.getBlockStateOnLegacy().isAir() ? null : this.getAttribute(Attributes.MOVEMENT_SPEED); // Gale - Lithium - check frozen ticks before landing block
-                 if (speed == null) {
-                     return;
-                 }
-@@ -587,7 +586,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
-                 float slowAmount = -0.05F * this.getPercentFrozen();
-                 speed.addTransientModifier(new AttributeModifier(SPEED_MODIFIER_POWDER_SNOW_ID, slowAmount, AttributeModifier.Operation.ADD_VALUE));
-             }
--        }
-     }
- 
-     protected void onChangedBlock(final ServerLevel level, final BlockPos pos) {
+     private void updateFrozenEffectMovementSpeedPenalty() {
++        // Gale - The 26.4 implementation no longer looks up the landing block; retain modifier removal when thawed.
+         AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
+         if (speed != null) {
+             if (this.getTicksFrozen() > 0) {

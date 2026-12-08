@@ -25,14 +25,14 @@ The only entities needing this are:
 This filter helps keep unneeded packets reduced, but also ensures that we keep smooth visual gameplay
 
 diff --git a/net/minecraft/server/level/ServerEntity.java b/net/minecraft/server/level/ServerEntity.java
-index 2a0e967aa6c665ffa08cf4c86f0eb69427847b19..edad1bd673c5913e2339cfa830b6684e21b091e2 100644
+index 98c2bef570cae46ec5fbf18bd56b7ef8ec16a8ff..fabc3b2502183816cfe89e7f42ad0c258b574dd5 100644
 --- a/net/minecraft/server/level/ServerEntity.java
 +++ b/net/minecraft/server/level/ServerEntity.java
-@@ -211,7 +211,13 @@ public class ServerEntity {
+@@ -212,7 +212,13 @@ public class ServerEntity {
                                          )
                                      )
                                  );
--                        } else { // Leaf - Multithreaded tracker - diff on change
+-                        } else {
 +                        } else if (!org.dreeam.leaf.config.modules.opt.ReduceUselessPackets.filterClientboundSetEntityMotionPacket || // Canvas - filter ClientboundSetEntityMotionPacket
 +                            (this.entity instanceof net.minecraft.world.entity.item.ItemEntity && currentPosition.distanceToSqr(this.positionCodec.base) >= 7.62939453125E-6D) ||
 +                            this.entity instanceof net.minecraft.world.entity.projectile.EyeOfEnder ||
@@ -43,7 +43,7 @@ index 2a0e967aa6c665ffa08cf4c86f0eb69427847b19..edad1bd673c5913e2339cfa830b6684e
                              this.synchronizer.sendToTrackingPlayers(new ClientboundSetEntityMotionPacket(this.entity.getId(), this.lastSentMovement));
                          }
                      }
-@@ -565,7 +571,13 @@ public class ServerEntity {
+@@ -637,7 +643,13 @@ public class ServerEntity {
                                      new ClientboundSetEntityMotionPacket(this.entity.getId(), this.lastSentMovement),
                                      new ClientboundProjectilePowerPacket(projectile.getId(), projectile.accelerationPower)
                                  )));

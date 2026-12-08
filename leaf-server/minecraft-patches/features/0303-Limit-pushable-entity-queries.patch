@@ -18,7 +18,7 @@ prominent legal notice accompanying the corresponding source:
 Original patch by HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
 
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
-index 2eeb6b8a05d1d214bc781ba70de9ccef58a07edb..fc55f9ad34fab700eede3fc48f1cb4ffe147517a 100644
+index 1b9c58b61c91b648d3521d39f4f2fb883a964f9e..1fa0f42055f93049fb3411b960c3e85b4e18306a 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 @@ -340,6 +340,12 @@ public final class ChunkEntitySlices {
@@ -95,7 +95,7 @@ index 2eeb6b8a05d1d214bc781ba70de9ccef58a07edb..fc55f9ad34fab700eede3fc48f1cb4ff
      }
  }
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
-index 8ec468ddb3365eff672a033c35aa64206c63721d..0686b1142f3f5fd1655212e95fa05006a624a2d5 100644
+index a5527e340a38fcef155843b0c73f775e56602a1c..0fe9e34a97a9c5954aaa0f09b01263c1d2fcba73 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
 @@ -688,6 +688,47 @@ public abstract class EntityLookup implements LevelEntityGetter<Entity> {
@@ -147,10 +147,10 @@ index 8ec468ddb3365eff672a033c35aa64206c63721d..0686b1142f3f5fd1655212e95fa05006
          final int minChunkX = (Mth.floor(box.minX) - 2) >> 4;
          final int minChunkZ = (Mth.floor(box.minZ) - 2) >> 4;
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 7d9c9b2b9d94a94f8bc775bc2aa0a3cd9c5ae456..e1a8bed3e9489ea579fc10e9c2f45e77b2521b7c 100644
+index 658957cc5d528c01414d002f4a2bfd51d7930b34..18dab56150905aa6a1026d5fccbd8934da7452fb 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -4072,39 +4072,32 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -4078,39 +4078,32 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              return;
          }
  
@@ -209,7 +209,7 @@ index 7d9c9b2b9d94a94f8bc775bc2aa0a3cd9c5ae456..e1a8bed3e9489ea579fc10e9c2f45e77
                      break;
                  }
  
-@@ -4114,10 +4107,21 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -4120,10 +4113,21 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                  this.doPush(entity);
              }
          }
@@ -232,7 +232,7 @@ index 7d9c9b2b9d94a94f8bc775bc2aa0a3cd9c5ae456..e1a8bed3e9489ea579fc10e9c2f45e77
          final Vec3 vec = entity.position;
          final net.minecraft.core.BlockPos.MutableBlockPos mutablePos = new net.minecraft.core.BlockPos.MutableBlockPos();
  
-@@ -4127,9 +4131,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -4133,9 +4137,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              mutablePos, ca.spottedleaf.moonrise.common.misc.NearbyPlayers.NearbyMapType.SPAWN_RANGE
          );
  
@@ -243,7 +243,7 @@ index 7d9c9b2b9d94a94f8bc775bc2aa0a3cd9c5ae456..e1a8bed3e9489ea579fc10e9c2f45e77
  
          final ServerPlayer[] raw = players.getRawDataUnchecked();
          final int len = players.size();
-@@ -4138,17 +4140,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -4144,17 +4146,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
          for (int i = 0; i < len; i++) {
              final ServerPlayer player = raw[i];
@@ -266,7 +266,7 @@ index 7d9c9b2b9d94a94f8bc775bc2aa0a3cd9c5ae456..e1a8bed3e9489ea579fc10e9c2f45e77
      // Leaf end - Only player pushable
  
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index b4206d70ec8ec81820f51ecdd3d4142b2d16724f..fc2b9c9476f089c56aec3a6cf45f0b60ba16568d 100644
+index d2b6a8630ea61654879acf0efff51004e49345f8..211e590c2f5b3bb28a6778953209fe5ee1bb28bc 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
 @@ -1876,6 +1876,29 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
@@ -298,4 +298,4 @@ index b4206d70ec8ec81820f51ecdd3d4142b2d16724f..fc2b9c9476f089c56aec3a6cf45f0b60
 +
      @Override
      public <T extends Entity> List<T> getEntities(final EntityTypeTest<Entity, T> type, final AABB bb, final Predicate<? super T> selector) {
-         List<T> output = Lists.newArrayList();
+         List<T> output = new ArrayList<>();

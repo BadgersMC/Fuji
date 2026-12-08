@@ -5,11 +5,11 @@ Subject: [PATCH] Skip item merge checks for full stacks
 
 
 diff --git a/net/minecraft/world/entity/item/ItemEntity.java b/net/minecraft/world/entity/item/ItemEntity.java
-index be81853e39308b6cd22c4ef282d2145aa775a636..f05049580e412a1f98e9b3deef06c0fd111e4201 100644
+index 6c8f1e716cc1ed7c1fd1552eb7bed16e6ec4743e..de3a986a071db5a006fafc78c4b0696e21426236 100644
 --- a/net/minecraft/world/entity/item/ItemEntity.java
 +++ b/net/minecraft/world/entity/item/ItemEntity.java
 @@ -257,6 +257,12 @@ public class ItemEntity extends Entity implements TraceableEntity {
-             double radius = this.level().spigotConfig.itemMerge; // Spigot
+             double radius = this.level().paperConfig().entities.behavior.mergeRadius.item; // Spigot
              for (ItemEntity entity : this.level()
                  .getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(radius, this.level().paperConfig().entities.behavior.onlyMergeItemsHorizontally ? 0 : radius - 0.5D, radius), other -> other != this && other.isMergable())) { // Spigot // Paper - configuration to only merge items horizontally
 +                // Leaf start - Skip item merge checks for full stacks

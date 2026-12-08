@@ -14,10 +14,10 @@ Moves the deactivate event call into the onRemove method for the beacon block it
 The field I added feels a bit wrong but it works, it's to prevent the activation event being called immediately after loading, can't see any better way to differentiate between a newly placed beacon and a newly loaded one.
 
 diff --git a/net/minecraft/world/level/block/entity/BeaconBlockEntity.java b/net/minecraft/world/level/block/entity/BeaconBlockEntity.java
-index c7b3d34f4a44f0b7164ee35a6496d8357dae1c68..25ad6d608c43a3b10a019d5783c302e2532e9e3f 100644
+index 8c8b4409500fc1c42e802aa405918ff45cec5f29..c1b657fe8ed3f6e1e818da9dafb56a52c1c1dfe4 100644
 --- a/net/minecraft/world/level/block/entity/BeaconBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/BeaconBlockEntity.java
-@@ -169,6 +169,8 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
+@@ -168,6 +168,8 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
          return VALID_EFFECTS.contains(effect) ? effect : null;
      }
  
@@ -26,7 +26,7 @@ index c7b3d34f4a44f0b7164ee35a6496d8357dae1c68..25ad6d608c43a3b10a019d5783c302e2
      public BeaconBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
          super(BlockEntityTypes.BEACON, worldPosition, blockState);
      }
-@@ -237,10 +239,15 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
+@@ -236,10 +238,15 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
              }
          }
          // Paper start - beacon activation/deactivation events
@@ -44,7 +44,7 @@ index c7b3d34f4a44f0b7164ee35a6496d8357dae1c68..25ad6d608c43a3b10a019d5783c302e2
              org.bukkit.block.Block block = org.bukkit.craftbukkit.block.CraftBlock.at(level, pos);
              new io.papermc.paper.event.block.BeaconDeactivatedEvent(block).callEvent();
          }
-@@ -248,10 +255,10 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
+@@ -247,10 +254,10 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
  
          if (entity.lastCheckY >= lastSetBlock) {
              entity.lastCheckY = level.getMinY() - 1;
@@ -57,7 +57,7 @@ index c7b3d34f4a44f0b7164ee35a6496d8357dae1c68..25ad6d608c43a3b10a019d5783c302e2
                  if (!wasActive && isActive) {
                      playSound(level, pos, SoundEvents.BEACON_ACTIVATE);
  
-@@ -295,10 +302,6 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
+@@ -294,10 +301,6 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
  
      @Override
      public void setRemoved() {
@@ -68,7 +68,7 @@ index c7b3d34f4a44f0b7164ee35a6496d8357dae1c68..25ad6d608c43a3b10a019d5783c302e2
          // Paper start - fix MC-153086
          if (this.levels > 0 && !this.beamSections.isEmpty()) {
          playSound(this.level, this.worldPosition, SoundEvents.BEACON_DEACTIVATE);
-@@ -449,6 +452,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
+@@ -448,6 +451,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
          this.primaryPower = loadEffect(input, "primary_effect");
          this.secondaryPower = loadEffect(input, "secondary_effect");
          this.levels = input.getIntOr("Levels", 0); // CraftBukkit - SPIGOT-5053, use where available
@@ -76,7 +76,7 @@ index c7b3d34f4a44f0b7164ee35a6496d8357dae1c68..25ad6d608c43a3b10a019d5783c302e2
          this.name = parseCustomNameSafe(input, "CustomName");
          this.lockKey = LockCode.fromTag(input);
          this.effectRange = input.getDoubleOr(PAPER_RANGE_TAG, -1); // Paper - Custom beacon ranges
-@@ -521,4 +525,15 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
+@@ -520,4 +524,15 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
          super.setLevel(level);
          this.lastCheckY = level.getMinY() - 1;
      }

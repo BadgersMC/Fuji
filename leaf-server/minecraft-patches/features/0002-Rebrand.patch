@@ -35,10 +35,10 @@ index e5fce450df14da02463d1db5163f16b9d722f809..b051dfb7331a0f685193ffd3948fecbb
  
      public SystemReport getSystemReport() {
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 08ecfa07979dadd9074f02222de08ad8f5a46d9d..387255c3e70d9e730b17751f7803ab331ca53dfb 100644
+index 24fbecd1bbc216f3db5d011ca1fd4259b4854b4a..b41b5fef5e839bb67c2e32fba2748aff2c164cd5 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1177,7 +1177,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1302,7 +1302,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              }
              // Paper end - Add onboarding message for initial server start
              // Paper start - Improve outdated version checking

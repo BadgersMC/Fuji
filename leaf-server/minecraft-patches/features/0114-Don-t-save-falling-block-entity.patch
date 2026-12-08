@@ -5,10 +5,10 @@ Subject: [PATCH] Don't save falling block entity
 
 
 diff --git a/net/minecraft/world/entity/item/FallingBlockEntity.java b/net/minecraft/world/entity/item/FallingBlockEntity.java
-index 95a2c47dfaef33737afb4843ea5a784d0392046e..d252ebd7a4b59c106e68feeffa881f2e39430d4f 100644
+index a281f4fd7cc0c3710f9a1b5faf4fc3fd2faa539b..13a4174dd720956026d3056d7a86d4f56dc42796 100644
 --- a/net/minecraft/world/entity/item/FallingBlockEntity.java
 +++ b/net/minecraft/world/entity/item/FallingBlockEntity.java
-@@ -398,4 +398,11 @@ public class FallingBlockEntity extends Entity {
+@@ -395,4 +395,11 @@ public class FallingBlockEntity extends Entity {
      public MoveSimulationType getMoveSimulationType() {
          return MoveSimulationType.SERVER_AND_CLIENT;
      }

@@ -9,10 +9,10 @@ Leaf: ~48ms (-36%)
 This should help drastically on the farms that use actively changing fluids.
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index e6daefaf020a00dfd3018b997d7542d3c68e8fb6..50d20e313fb002f69017de18883016b13f14fde5 100644
+index ed50740cdb6afc88cc55b16f213b23b78955eac9..3e9195a5d672738781bef4d99d776a5a6eaa16b9 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1605,6 +1605,10 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1615,6 +1615,10 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          this.emptyTime = 0;
      }
  
@@ -24,10 +24,10 @@ index e6daefaf020a00dfd3018b997d7542d3c68e8fb6..50d20e313fb002f69017de18883016b1
          BlockState blockState = this.getBlockState(pos);
          FluidState fluidState = blockState.getFluidState();
 diff --git a/net/minecraft/world/level/material/FlowingFluid.java b/net/minecraft/world/level/material/FlowingFluid.java
-index 1e4795cad3d5b9e0809d291b928a9c86bd4aa7a3..1ee1181765ecef16b5887aa87dd08b92c19023e9 100644
+index 742da29e9732bd961a1955b7f212bea0fda7c996..01053edc1bc9f4554c241730ebe41be657c9c863 100644
 --- a/net/minecraft/world/level/material/FlowingFluid.java
 +++ b/net/minecraft/world/level/material/FlowingFluid.java
-@@ -345,25 +345,57 @@ public abstract class FlowingFluid extends Fluid {
+@@ -342,25 +342,57 @@ public abstract class FlowingFluid extends Fluid {
      protected int getSlopeDistance(
          final LevelReader level, final BlockPos pos, final int pass, final Direction from, final BlockState state, final FlowingFluid.SpreadContext context
      ) {
@@ -46,7 +46,7 @@ index 1e4795cad3d5b9e0809d291b928a9c86bd4aa7a3..1ee1181765ecef16b5887aa87dd08b92
 +
 +            // Check if the fluid can actually pass through to this first neighbor before adding
 +            FluidState neighborFluidState = neighborState.getFluidState();
-+            if (!this.canPassThrough(level, this.getFlowing(), pos, state, dir, neighborPos, neighborState, neighborFluidState)) {
++            if (!this.canPassThrough(level, pos, state, dir, neighborPos, neighborState, neighborFluidState)) {
 +                continue;
 +            }
 +            long visitKey = encodeSlopeNode(neighborPos, dir.getOpposite());
@@ -64,7 +64,7 @@ index 1e4795cad3d5b9e0809d291b928a9c86bd4aa7a3..1ee1181765ecef16b5887aa87dd08b92
 -                BlockState testState = context.getBlockStateIfLoaded(testPos); // Paper - Prevent chunk loading from fluid flowing
 -                if (testState == null) continue; // Paper - Prevent chunk loading from fluid flowing
 -                FluidState testFluidState = testState.getFluidState();
--                if (this.canPassThrough(level, this.getFlowing(), pos, state, direction, testPos, testState, testFluidState)) {
+-                if (this.canPassThrough(level, pos, state, direction, testPos, testState, testFluidState)) {
 -                    if (context.isHole(testPos)) {
 -                        return pass;
 -                    }
@@ -91,7 +91,7 @@ index 1e4795cad3d5b9e0809d291b928a9c86bd4aa7a3..1ee1181765ecef16b5887aa87dd08b92
 +                if (nextState == null) continue;
 +
 +                FluidState nextFluidState = nextState.getFluidState();
-+                if (!this.canPassThrough(level, this.getFlowing(), current.pos, current.state, dir, nextPos, nextState, nextFluidState)) {
++                if (!this.canPassThrough(level, current.pos, current.state, dir, nextPos, nextState, nextFluidState)) {
 +                    continue;
 +                }
 +
@@ -101,7 +101,7 @@ index 1e4795cad3d5b9e0809d291b928a9c86bd4aa7a3..1ee1181765ecef16b5887aa87dd08b92
                  }
              }
          }
-@@ -371,6 +403,66 @@ public abstract class FlowingFluid extends Fluid {
+@@ -368,6 +400,66 @@ public abstract class FlowingFluid extends Fluid {
          return lowest;
      }
  

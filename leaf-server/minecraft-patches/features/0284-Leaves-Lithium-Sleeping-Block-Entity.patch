@@ -73,7 +73,7 @@ index 8b9dc582627b46843f4b5ea6f8c3df2d8cac46fa..8178f3e2da485c7fe5d3a39dec2a59ab
  
      }
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
-index 2b90941bf6824719531582c27e640514742f0dd2..ef28e16838e7714b59fd8267e620fd212d0e99e5 100644
+index edc8ede7fe880757cf0b7545a49438a5a92f3251..4f5e7cf95de7e76490d4a3699211938b5f34f002 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 @@ -242,6 +242,7 @@ public final class ChunkEntitySlices {
@@ -85,7 +85,7 @@ index 2b90941bf6824719531582c27e640514742f0dd2..ef28e16838e7714b59fd8267e620fd21
  
          final Entity[] entities = this.entities.getRawData();
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
-index e46001555d0a2086e834878e4d4f775093b13631..451698691c60fe0539621daba3f3de743ab34021 100644
+index 7df1118cc3590103fbd5c73407d2942839e1eecf..58c102bc96881e28815d0023e5267aceec3605f1 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
 @@ -551,7 +551,7 @@ public abstract class EntityLookup implements LevelEntityGetter<Entity> {
@@ -206,7 +206,7 @@ index 512d39bf1e9d47788224e2ce1f1ae43ca9343d87..cc3edff796cafc23cc604fec09af96b2
      // ticket does not expire if the chunk fails to generate before the timeout expires. Rather than blindly adjusting the entire system behavior
      // to fix this small issue, we instead add non-expirable tickets here to keep ender pearls ticking. This is how the original feature should have
 diff --git a/net/minecraft/core/NonNullList.java b/net/minecraft/core/NonNullList.java
-index 8fd27a342f7302284c48b3db7d085bb692e08cdc..8992e13df499333235e1a51b725c0ad3ccd0284d 100644
+index 36474e9e7dfc58681455c5dd399083d70781f4ad..6c84ee2556cf1d0efecc5cbfd5e830c7935e876f 100644
 --- a/net/minecraft/core/NonNullList.java
 +++ b/net/minecraft/core/NonNullList.java
 @@ -8,7 +8,7 @@ import java.util.Objects;
@@ -231,10 +231,10 @@ index d8cacf975c2c35e5fe7370bd5b007fbe0d4bd031..2e3790e0cd8a3e4be0326b08d4cc40d9
          }
      }
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 4c19f0379dd08aaad0c8a65937d87b92b7358877..7e0c333df6de11c3033616f14b1040023f107b87 100644
+index bb4c2a3cd39088ba2813b1e26d74c407c22d2de1..20b73cd24cd59e8cb3448a7dde28898a69d0f144 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -3150,6 +3150,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -3125,6 +3125,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
  
          for (TickingBlockEntity ticker : this.blockEntityTickers) {
              BlockPos blockPos = ticker.getPos();
@@ -256,10 +256,10 @@ index 6e08d50794c4af4405f3e164a3fd46f376b3f78f..942c985ff067f163b4d4434625e71c90
  
      int getContainerSize();
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index e8e0b4c9671779a0d17afb18279d9c220e006374..d826858e8cbf0762b57b7f2733fe2f0addc4f246 100644
+index 432e8cc0b82a5fa7c580437a5ac6ebef10f64ab0..f92b70739b5e15c0023c1a8feae1f8d50b929a77 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -331,7 +331,7 @@ public abstract class Entity
+@@ -325,7 +325,7 @@ public abstract class Entity
      private static final EntityDataAccessor<Boolean> DATA_NO_GRAVITY = SynchedEntityData.defineId(Entity.class, EntityDataSerializers.BOOLEAN);
      protected static final EntityDataAccessor<Pose> DATA_POSE = SynchedEntityData.defineId(Entity.class, EntityDataSerializers.POSE);
      public static final EntityDataAccessor<Integer> DATA_TICKS_FROZEN = SynchedEntityData.defineId(Entity.class, EntityDataSerializers.INT);
@@ -269,7 +269,7 @@ index e8e0b4c9671779a0d17afb18279d9c220e006374..d826858e8cbf0762b57b7f2733fe2f0a
      public boolean needsSync;
      public boolean syncPosition;
 diff --git a/net/minecraft/world/entity/item/ItemEntity.java b/net/minecraft/world/entity/item/ItemEntity.java
-index f05049580e412a1f98e9b3deef06c0fd111e4201..a4a5cec975824890d6a41df17a36ae40cf9148fc 100644
+index de3a986a071db5a006fafc78c4b0696e21426236..63693e6b9185696862be3c551a46ac1ec3adaeef 100644
 --- a/net/minecraft/world/entity/item/ItemEntity.java
 +++ b/net/minecraft/world/entity/item/ItemEntity.java
 @@ -37,7 +37,7 @@ import net.minecraft.world.level.storage.ValueOutput;
@@ -281,7 +281,7 @@ index f05049580e412a1f98e9b3deef06c0fd111e4201..a4a5cec975824890d6a41df17a36ae40
      private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ItemEntity.class, EntityDataSerializers.ITEM_STACK);
      private static final float FLOAT_HEIGHT = 0.1F;
      public static final float EYE_HEIGHT = 0.2125F;
-@@ -537,6 +537,25 @@ public class ItemEntity extends Entity implements TraceableEntity {
+@@ -538,6 +538,25 @@ public class ItemEntity extends Entity implements TraceableEntity {
      }
  
      public void setItem(final ItemStack itemStack) {
@@ -305,9 +305,9 @@ index f05049580e412a1f98e9b3deef06c0fd111e4201..a4a5cec975824890d6a41df17a36ae40
 +        }
 +        // Leaves end - Lithium Sleeping Block Entity
          this.getEntityData().set(DATA_ITEM, itemStack);
-         this.despawnRate = this.level().paperConfig().entities.spawning.altItemDespawnRate.enabled ? this.level().paperConfig().entities.spawning.altItemDespawnRate.items.getOrDefault(itemStack.getItem(), this.level().spigotConfig.itemDespawnRate) : this.level().spigotConfig.itemDespawnRate; // Paper - Alternative item-despawn-rate
+         this.despawnRate = this.level().paperConfig().entities.spawning.altItemDespawnRate.enabled ? this.level().paperConfig().entities.spawning.altItemDespawnRate.items.getOrDefault(itemStack.getItem(), this.level().paperConfig().entities.spawning.itemDespawnRate) : this.level().paperConfig().entities.spawning.itemDespawnRate; // Paper - Alternative item-despawn-rate
          // Purpur start - Item entity immunities
-@@ -615,4 +634,76 @@ public class ItemEntity extends Entity implements TraceableEntity {
+@@ -616,4 +635,76 @@ public class ItemEntity extends Entity implements TraceableEntity {
      public MoveSimulationType getMoveSimulationType() {
          return MoveSimulationType.SERVER_AND_CLIENT;
      }
@@ -385,10 +385,10 @@ index f05049580e412a1f98e9b3deef06c0fd111e4201..a4a5cec975824890d6a41df17a36ae40
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/entity/vehicle/boat/AbstractChestBoat.java b/net/minecraft/world/entity/vehicle/boat/AbstractChestBoat.java
-index 6d7cd4b318e5edde90269bcf3a7b236651cdf358..1a67325ac2615b71c0ecfcc5621ff2b406df9dab 100644
+index 5f2456f3b9ff1788f021a99cdecee5ca5ea22ca5..760b451eafa28d94cd2c9ba3b00434e46d535a5e 100644
 --- a/net/minecraft/world/entity/vehicle/boat/AbstractChestBoat.java
 +++ b/net/minecraft/world/entity/vehicle/boat/AbstractChestBoat.java
-@@ -39,6 +39,31 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
+@@ -38,6 +38,31 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
          super(type, level, dropItem);
      }
  
@@ -421,10 +421,10 @@ index 6d7cd4b318e5edde90269bcf3a7b236651cdf358..1a67325ac2615b71c0ecfcc5621ff2b4
      protected float getSinglePassengerXOffset() {
          return 0.15F;
 diff --git a/net/minecraft/world/entity/vehicle/minecart/AbstractMinecartContainer.java b/net/minecraft/world/entity/vehicle/minecart/AbstractMinecartContainer.java
-index d3651110e15e8e1ad530df4bb4c05dbc73a79a63..4e3d6b000ea80915e43093891da533dd69392f31 100644
+index fa4c97c35413def7650e6e0a85eedbf73b541868..fbba9c9b9107eab63ecc21bd8eb478281b528b67 100644
 --- a/net/minecraft/world/entity/vehicle/minecart/AbstractMinecartContainer.java
 +++ b/net/minecraft/world/entity/vehicle/minecart/AbstractMinecartContainer.java
-@@ -23,7 +23,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
+@@ -22,7 +22,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
  import net.minecraft.world.phys.Vec3;
  import org.jspecify.annotations.Nullable;
  
@@ -433,7 +433,7 @@ index d3651110e15e8e1ad530df4bb4c05dbc73a79a63..4e3d6b000ea80915e43093891da533dd
      private NonNullList<ItemStack> itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY); // CraftBukkit - SPIGOT-3513
      private @Nullable ResourceKey<LootTable> lootTable;
      private long lootTableSeed;
-@@ -217,4 +217,15 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
+@@ -213,4 +213,15 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
          return this.getBukkitEntity().getLocation();
      }
      // CraftBukkit end
@@ -450,7 +450,7 @@ index d3651110e15e8e1ad530df4bb4c05dbc73a79a63..4e3d6b000ea80915e43093891da533dd
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/entity/vehicle/minecart/OldMinecartBehavior.java b/net/minecraft/world/entity/vehicle/minecart/OldMinecartBehavior.java
-index 4eac510c6ae54f922ef6c1e4c0c44dc2ab257fe0..615737bf848486c3399b30edd3986df83aed24df 100644
+index 29bcb1afbb3c4c924b8335ad71057725abf2fd1a..3548b7e118e5408e9dec8f9120acc64500588e37 100644
 --- a/net/minecraft/world/entity/vehicle/minecart/OldMinecartBehavior.java
 +++ b/net/minecraft/world/entity/vehicle/minecart/OldMinecartBehavior.java
 @@ -31,6 +31,11 @@ public class OldMinecartBehavior extends MinecartBehavior {
@@ -516,10 +516,10 @@ index 4eac510c6ae54f922ef6c1e4c0c44dc2ab257fe0..615737bf848486c3399b30edd3986df8
      public @Nullable Vec3 getPosOffs(double x, double y, double z, final double offs) {
          int xt = Mth.floor(x);
 diff --git a/net/minecraft/world/inventory/AbstractContainerMenu.java b/net/minecraft/world/inventory/AbstractContainerMenu.java
-index 3694e6f7d2d13bfe0ec31cec83d8b30887ff7324..0f85273753ece31ec559efaef8f6b5ab0916421d 100644
+index c0d683eadf61d380f88e8d3c4fda71a9b151c1d0..ddf5ccb3e52ec974c709cd38006d207c3c3da6d1 100644
 --- a/net/minecraft/world/inventory/AbstractContainerMenu.java
 +++ b/net/minecraft/world/inventory/AbstractContainerMenu.java
-@@ -919,6 +919,7 @@ public abstract class AbstractContainerMenu {
+@@ -918,6 +918,7 @@ public abstract class AbstractContainerMenu {
  
          float totalPercent = 0.0F;
  
@@ -528,10 +528,10 @@ index 3694e6f7d2d13bfe0ec31cec83d8b30887ff7324..0f85273753ece31ec559efaef8f6b5ab
              ItemStack itemStack = container.getItem(i);
              if (!itemStack.isEmpty()) {
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index f6ea383a0a05267e77cd9a3c031e9c746eaa6469..b4206d70ec8ec81820f51ecdd3d4142b2d16724f 100644
+index 87a09b6abd6a3bb3a55ecbf0ceb5a025f55e6bb6..d2b6a8630ea61654879acf0efff51004e49345f8 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -2316,4 +2316,19 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -2307,4 +2307,19 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          return getWorld().getEnvironment() == org.bukkit.World.Environment.THE_END;
      }
      // Purpur end - Add allow water in end world option
@@ -552,10 +552,10 @@ index f6ea383a0a05267e77cd9a3c031e9c746eaa6469..b4206d70ec8ec81820f51ecdd3d4142b
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/level/block/ComposterBlock.java b/net/minecraft/world/level/block/ComposterBlock.java
-index a918e1968ca8f40b6af1908a29b588ddaeffe13c..888878b11484523047a2974a6f2df91bb0c798d6 100644
+index 4cba3ae39b1c6d9bb39ec62b5fe5d0672bfa58b6..4ce500bc2f1777cbc18cc9ba2aac2e93e4da9e34 100644
 --- a/net/minecraft/world/level/block/ComposterBlock.java
 +++ b/net/minecraft/world/level/block/ComposterBlock.java
-@@ -314,7 +314,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
+@@ -313,7 +313,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
          }
      }
  
@@ -564,7 +564,7 @@ index a918e1968ca8f40b6af1908a29b588ddaeffe13c..888878b11484523047a2974a6f2df91b
          public EmptyContainer(LevelAccessor levelAccessor, BlockPos blockPos) { // CraftBukkit
              super(0);
              this.bukkitOwner = new org.bukkit.craftbukkit.inventory.CraftBlockInventoryHolder(levelAccessor, blockPos, this); // CraftBukkit
-@@ -336,7 +336,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
+@@ -335,7 +335,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
          }
      }
  
@@ -573,7 +573,7 @@ index a918e1968ca8f40b6af1908a29b588ddaeffe13c..888878b11484523047a2974a6f2df91b
          private final BlockState state;
          private final LevelAccessor level;
          private final BlockPos pos;
-@@ -383,12 +383,13 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
+@@ -382,12 +382,13 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
                  }
                  // Paper end - call compost events
                  this.level.levelEvent(LevelEvent.COMPOSTER_FILL, this.pos, newState != this.state ? 1 : 0);
@@ -666,7 +666,7 @@ index c2d18458ce81c2d1523b3cf932e3c133c75b6f3f..40df5fa44c3370078b9af4ca1224ba32
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java b/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
-index 9f4ca4d208f4f1ac1822be4eec404ab8fdf9f206..fc673f960122efecc03b1e2e7cabad6cfc55e03b 100644
+index e204628f782855617436dc701b36ef28a7692a5b..e1781ebd24e6c5d50b328260287258ec60521f2c 100644
 --- a/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
 @@ -44,7 +44,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableIn
@@ -696,7 +696,7 @@ index 9f4ca4d208f4f1ac1822be4eec404ab8fdf9f206..fc673f960122efecc03b1e2e7cabad6c
      }
  
      private static void consumeFuel(final ServerLevel level, final BlockPos pos, final NonNullList<ItemStack> items, final ItemStack fuel) {
-@@ -556,4 +557,57 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
+@@ -557,4 +558,57 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
              this.getRecipesToAwardAndPopExperience(serverLevel, Vec3.atCenterOf(pos));
          }
      }
@@ -906,10 +906,10 @@ index 3e7873e159cd4e81690626fa0f41bde2c656996e..a3a7cf06add3cabf4b3532be11dad2e5
 +    }
  }
 diff --git a/net/minecraft/world/level/block/entity/BlockEntity.java b/net/minecraft/world/level/block/entity/BlockEntity.java
-index 447c12ec359c653f7f211c72d7c5c8954bac79f5..1f06f56dba56a6cb506eb5abeb26c2a658fa89ab 100644
+index 305f2200163598f6dd42494533d7fe8a3b6e598b..d98cf8866a3dbce5e2837e80b4e603e718cddc7c 100644
 --- a/net/minecraft/world/level/block/entity/BlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/BlockEntity.java
-@@ -38,7 +38,7 @@ import net.minecraft.world.level.storage.ValueOutput;
+@@ -39,7 +39,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;
  
@@ -918,7 +918,7 @@ index 447c12ec359c653f7f211c72d7c5c8954bac79f5..1f06f56dba56a6cb506eb5abeb26c2a6
      static boolean ignoreBlockEntityUpdates; // Paper - Perf: Optimize Hoppers
      // CraftBukkit start - data containers
      private static final org.bukkit.craftbukkit.persistence.CraftPersistentDataTypeRegistry DATA_TYPE_REGISTRY = new org.bukkit.craftbukkit.persistence.CraftPersistentDataTypeRegistry();
-@@ -59,6 +59,7 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
+@@ -61,6 +61,7 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
          this.validateBlockState(blockState);
          this.blockState = blockState;
          this.persistentDataContainer = new org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer(DATA_TYPE_REGISTRY); // Paper - always init
@@ -926,15 +926,15 @@ index 447c12ec359c653f7f211c72d7c5c8954bac79f5..1f06f56dba56a6cb506eb5abeb26c2a6
      }
  
      private void validateBlockState(final BlockState blockState) {
-@@ -212,6 +213,7 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
-         if (this.level != null) {
+@@ -214,6 +215,7 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
+         if (this.level != null && this.real) { // Paper - don't broadcast for fake block entities
              if (ignoreBlockEntityUpdates) return; // Paper - Perf: Optimize Hoppers
              setChanged(this.level, this.worldPosition, this.blockState);
 +            if (org.dreeam.leaf.config.modules.opt.SleepingBlockEntity.enabled) lithium$handleSetChanged(); // Leaves - Lithium Sleeping Block Entity
          }
      }
  
-@@ -243,7 +245,9 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
+@@ -245,7 +247,9 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
      }
  
      public void setRemoved() {
@@ -944,7 +944,7 @@ index 447c12ec359c653f7f211c72d7c5c8954bac79f5..1f06f56dba56a6cb506eb5abeb26c2a6
      }
  
      public void clearRemoved() {
-@@ -288,6 +292,7 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
+@@ -290,6 +294,7 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
      public void setBlockState(final BlockState blockState) {
          this.validateBlockState(blockState);
          this.blockState = blockState;
@@ -952,7 +952,7 @@ index 447c12ec359c653f7f211c72d7c5c8954bac79f5..1f06f56dba56a6cb506eb5abeb26c2a6
      }
  
      protected void applyImplicitComponents(final DataComponentGetter components) {
-@@ -390,4 +395,32 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
+@@ -392,4 +397,32 @@ public abstract class BlockEntity implements DebugValueSource, TypedInstance<Blo
              return this.blockEntity.getNameForReporting() + "@" + this.blockEntity.getBlockPos();
          }
      }
@@ -1094,10 +1094,10 @@ index bc59b6e738f28666f561118399c0a028ba6c95e6..5dbd3bed341e28c0f7b2087c06d9abc5
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/level/block/entity/CampfireBlockEntity.java b/net/minecraft/world/level/block/entity/CampfireBlockEntity.java
-index 3bd910ae83694a6d19f53dcc4b74598ec0b62b17..ee2dbf92a5b9f2cfd95db8a4e39f125850fd6df2 100644
+index 7b7085c184f726ec89c787a3436872faef22f230..68b318871de9a3a4c3f5f5d0e05aaaf57f38abff 100644
 --- a/net/minecraft/world/level/block/entity/CampfireBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/CampfireBlockEntity.java
-@@ -39,7 +39,7 @@ import net.minecraft.world.level.storage.ValueOutput;
+@@ -38,7 +38,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;
  
@@ -1106,7 +1106,7 @@ index 3bd910ae83694a6d19f53dcc4b74598ec0b62b17..ee2dbf92a5b9f2cfd95db8a4e39f1258
      private static final Logger LOGGER = LogUtils.getLogger();
      private static final int BURN_COOL_SPEED = 2;
      private static final int NUM_SLOTS = 4;
-@@ -111,7 +111,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
+@@ -110,7 +110,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
  
          if (changed) {
              setChanged(level, pos, state);
@@ -1115,7 +1115,7 @@ index 3bd910ae83694a6d19f53dcc4b74598ec0b62b17..ee2dbf92a5b9f2cfd95db8a4e39f1258
      }
  
      public static void cooldownTick(final Level level, final BlockPos pos, final BlockState state, final CampfireBlockEntity entity) {
-@@ -126,7 +126,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
+@@ -125,7 +125,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
  
          if (changed) {
              setChanged(level, pos, state);
@@ -1124,7 +1124,7 @@ index 3bd910ae83694a6d19f53dcc4b74598ec0b62b17..ee2dbf92a5b9f2cfd95db8a4e39f1258
      }
  
      public static void particleTick(final Level level, final BlockPos pos, final BlockState state, final CampfireBlockEntity entity) {
-@@ -183,6 +183,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
+@@ -182,6 +182,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
              System.arraycopy(cookingState, 0, this.stopCooking, 0, Math.min(this.stopCooking.length, bytes.capacity()));
          });
          // Paper end - Add more Campfire API
@@ -1132,7 +1132,7 @@ index 3bd910ae83694a6d19f53dcc4b74598ec0b62b17..ee2dbf92a5b9f2cfd95db8a4e39f1258
      }
  
      @Override
-@@ -234,6 +235,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
+@@ -233,6 +234,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
                  this.cookingTime[slot] = event.getTotalCookTime(); // recipe.get().value().cookingTime() -> event.getTotalCookTime()
                  // CraftBukkit end
                  this.cookingProgress[slot] = 0;
@@ -1140,7 +1140,7 @@ index 3bd910ae83694a6d19f53dcc4b74598ec0b62b17..ee2dbf92a5b9f2cfd95db8a4e39f1258
                  this.items.set(slot, placeItem.consumeAndReturn(1, sourceEntity));
                  serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, this.getBlockPos(), GameEvent.Context.of(sourceEntity, this.getBlockState()));
                  this.markUpdated();
-@@ -277,4 +279,30 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
+@@ -276,4 +278,30 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
      public void removeComponentsFromTag(final ValueOutput output) {
          output.discard("Items");
      }
@@ -1172,7 +1172,7 @@ index 3bd910ae83694a6d19f53dcc4b74598ec0b62b17..ee2dbf92a5b9f2cfd95db8a4e39f1258
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/level/block/entity/ChestBlockEntity.java b/net/minecraft/world/level/block/entity/ChestBlockEntity.java
-index c1cdced85052cbc600cf8f9d81e38ab37817a14a..baa1ab3823a2ce5fe728661c3aec87e109b28b64 100644
+index d38f3922ad2db79ef932d019e8b1c6e39ffd7ee0..bb55efbab202019347bdf2e9d68e0c550b02a286 100644
 --- a/net/minecraft/world/level/block/entity/ChestBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/ChestBlockEntity.java
 @@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.properties.ChestType;
@@ -1200,7 +1200,7 @@ index c1cdced85052cbc600cf8f9d81e38ab37817a14a..baa1ab3823a2ce5fe728661c3aec87e1
              this.chestLidController.shouldBeOpen(b1 > 0);
              return true;
          } else {
-@@ -198,6 +200,7 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
+@@ -200,6 +202,7 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
      @Override
      protected void setItems(final NonNullList<ItemStack> items) {
          this.items = items;
@@ -1208,7 +1208,7 @@ index c1cdced85052cbc600cf8f9d81e38ab37817a14a..baa1ab3823a2ce5fe728661c3aec87e1
      }
  
      @Override
-@@ -233,4 +236,52 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
+@@ -237,4 +240,52 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
          Block block = blockState.getBlock();
          level.blockEvent(pos, block, EVENT_SET_OPEN_COUNT, current);
      }
@@ -1282,7 +1282,7 @@ index 8967c271678a8ee8d4f79fb40eeaf646af192010..bb0cf6926bacca18d3006a89c6d8df3b
 +    @Override public boolean lithium$itemInsertionTestRequiresStackSize1() {return true;} // Leaves - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/level/block/entity/CrafterBlockEntity.java b/net/minecraft/world/level/block/entity/CrafterBlockEntity.java
-index 6ad1e1113f78a4e3fe03a08e9f6c18241aa6f124..aa7ceafb2a733b90dd7a7dab9ea687fb40e10cad 100644
+index ff6d53c2c2c3b98e35d873b59814532bb13e789c..6531e6e595448e10d4cfd8ee4c3953f203cbe15b 100644
 --- a/net/minecraft/world/level/block/entity/CrafterBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/CrafterBlockEntity.java
 @@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
@@ -1294,7 +1294,7 @@ index 6ad1e1113f78a4e3fe03a08e9f6c18241aa6f124..aa7ceafb2a733b90dd7a7dab9ea687fb
      public static final int CONTAINER_WIDTH = 3;
      public static final int CONTAINER_HEIGHT = 3;
      public static final int CONTAINER_SIZE = 9;
-@@ -170,6 +170,7 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
+@@ -181,6 +181,7 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
              }
          });
          this.containerData.set(9, input.getIntOr("triggered", 0));
@@ -1302,7 +1302,7 @@ index 6ad1e1113f78a4e3fe03a08e9f6c18241aa6f124..aa7ceafb2a733b90dd7a7dab9ea687fb
      }
  
      @Override
-@@ -279,10 +280,12 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
+@@ -290,10 +291,12 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
                  level.setBlockAndUpdate(blockPos, blockState.setValue(CrafterBlock.CRAFTING, false));
              }
          }
@@ -1315,7 +1315,7 @@ index 6ad1e1113f78a4e3fe03a08e9f6c18241aa6f124..aa7ceafb2a733b90dd7a7dab9ea687fb
      }
  
      public int getRedstoneSignal() {
-@@ -301,4 +304,43 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
+@@ -312,4 +315,43 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
      private boolean slotCanBeDisabled(final int slotId) {
          return slotId > -1 && slotId < 9 && this.items.get(slotId).isEmpty();
      }
@@ -1461,7 +1461,7 @@ index c669d0ad531fc43bb7799bd011ed73ccf7b6244a..bd7ada4f6123213aeae286fbc3a48ed9
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/level/block/entity/HopperBlockEntity.java b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
-index 803e36f33c706d8484739cb21af25b9289dc8808..369f2750c5401d4bdf3752ad45ebc4f38ae5d3cc 100644
+index c094f53b72811eb20873944a5cedeb1ab24337ee..24ce8f46c84de7d9afceb76a43088cf2f9f20635 100644
 --- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 @@ -28,7 +28,7 @@ import net.minecraft.world.level.storage.ValueOutput;
@@ -1486,8 +1486,8 @@ index 803e36f33c706d8484739cb21af25b9289dc8808..369f2750c5401d4bdf3752ad45ebc4f3
              // Spigot start
              boolean result = tryMoveItems(level, pos, state, entity, () -> suckInItems(level, entity));
 +            if (org.dreeam.leaf.config.modules.opt.SleepingBlockEntity.enabled) entity.checkSleepingConditions(); // Leaves - Lithium Sleeping Block Entity
-             if (!result && entity.level.spigotConfig.hopperCheck > 1) {
-                 entity.setCooldown(entity.level.spigotConfig.hopperCheck);
+             if (!result && entity.level.paperConfig().tickRates.hopperCheck > 1) {
+                 entity.setCooldown(entity.level.paperConfig().tickRates.hopperCheck);
              }
 @@ -204,6 +206,14 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
              }
@@ -1507,7 +1507,7 @@ index 803e36f33c706d8484739cb21af25b9289dc8808..369f2750c5401d4bdf3752ad45ebc4f3
 @@ -367,6 +377,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
      private static void applyCooldown(final Hopper hopper) {
          if (hopper instanceof HopperBlockEntity blockEntity && blockEntity.getLevel() != null) {
-             blockEntity.setCooldown(blockEntity.getLevel().spigotConfig.hopperTransfer);
+             blockEntity.setCooldown(blockEntity.getLevel().paperConfig().tickRates.hopperTransfer);
 +            blockEntity.skipNextSleepCheckAfterCooldown = true; // Leaves - Lithium Sleeping Block Entity
          }
      }
@@ -2263,7 +2263,7 @@ index 803e36f33c706d8484739cb21af25b9289dc8808..369f2750c5401d4bdf3752ad45ebc4f3
 +            for (int i = 0; i < size; ++i) {
 +                ItemStack transferStack = hopperStackList.get(i);
 +                if (!transferStack.isEmpty()) {
-+                    if (!skipPushModeEventFire && canTakeItemFromContainer(insertInventory, hopperBlockEntity, transferStack, i, Direction.DOWN)) {
++                    if (!skipPushModeEventFire && canTakeItemFromContainer(insertInventory, hopperBlockEntity, transferStack, i, Direction.DOWN)) { // Leaf - SparklyPaper - parallel world ticking - per world hopper flags
 +                        transferStack = callPushMoveEvent(insertInventory, transferStack, hopperBlockEntity);
 +                        if (transferStack == null) { // cancelled
 +                            break;
@@ -2323,7 +2323,7 @@ index 803e36f33c706d8484739cb21af25b9289dc8808..369f2750c5401d4bdf3752ad45ebc4f3
 +            int fromSlot = availableSlots != null ? availableSlots[i] : i;
 +            ItemStack itemStack = fromStackList.get(fromSlot);
 +            if (!itemStack.isEmpty() && canTakeItemFromContainer(to, from, itemStack, fromSlot, Direction.DOWN)) {
-+                if (!skipPullModeEventFire) {
++                if (!skipPullModeEventFire) { // Leaf - SparklyPaper - parallel world ticking - per world hopper flags
 +                    itemStack = callPullMoveEvent(to, from, itemStack);
 +                    if (itemStack == null) { // cancelled
 +                        return true;
@@ -2358,7 +2358,7 @@ index 803e36f33c706d8484739cb21af25b9289dc8808..369f2750c5401d4bdf3752ad45ebc4f3
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity.java b/net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity.java
-index e427e7291e897cbee0221801f85a9d3eeab1bac3..73016e8ca69fb8d880fa181850f77366efc19768 100644
+index d70da6754175aa8899fd56af46d3d904764334de..b67a8afe0478e1b264140a1c55d80513411700e0 100644
 --- a/net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity.java
 @@ -32,7 +32,7 @@ import net.minecraft.world.phys.AABB;
@@ -2435,10 +2435,10 @@ index e427e7291e897cbee0221801f85a9d3eeab1bac3..73016e8ca69fb8d880fa181850f77366
 +    // Leaves end - Lithium Sleeping Block Entity
  }
 diff --git a/net/minecraft/world/level/block/state/BlockBehaviour.java b/net/minecraft/world/level/block/state/BlockBehaviour.java
-index b3ab5327855b7325952370c09423fac5fb5a8acc..1c1b727a657429c576c36ff4b044178a82a23f1a 100644
+index 955ca147c20dbad8df5e8c2797b15b53a7af3b8c..859e0a4bfa73b28f54e6730102077abba7ff0f18 100644
 --- a/net/minecraft/world/level/block/state/BlockBehaviour.java
 +++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
-@@ -82,7 +82,7 @@ import net.minecraft.world.phys.shapes.Shapes;
+@@ -85,7 +85,7 @@ import net.minecraft.world.phys.shapes.Shapes;
  import net.minecraft.world.phys.shapes.VoxelShape;
  import org.jspecify.annotations.Nullable;
  
@@ -2447,7 +2447,7 @@ index b3ab5327855b7325952370c09423fac5fb5a8acc..1c1b727a657429c576c36ff4b044178a
      protected static final Direction[] UPDATE_SHAPE_ORDER = new Direction[]{
          Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP
      };
-@@ -147,6 +147,7 @@ public abstract class BlockBehaviour implements FeatureElement {
+@@ -149,6 +149,7 @@ public abstract class BlockBehaviour implements FeatureElement {
          final BlockState neighbourState,
          final RandomSource random
      ) {
@@ -2456,10 +2456,10 @@ index b3ab5327855b7325952370c09423fac5fb5a8acc..1c1b727a657429c576c36ff4b044178a
      }
  
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index bcfe2dcfe88aba5eb4987efa36abe6afad6fc5c3..9851a60140f9989fbac317db200d8484d43ee16c 100644
+index 9d076864d1572df2e7a65ff265e47fb6575ba57f..af7558fca296526b27a97df2c6549fcaf3d7dc0f 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -991,10 +991,12 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -976,10 +976,12 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
              this.tickersInLevel.compute(blockEntity.getBlockPos(), (blockPos, existingTicker) -> {
                  TickingBlockEntity actualTicker = this.createTicker(blockEntity, ticker);
                  if (existingTicker != null) {
@@ -2472,7 +2472,7 @@ index bcfe2dcfe88aba5eb4987efa36abe6afad6fc5c3..9851a60140f9989fbac317db200d8484
                      this.level.addBlockEntityTicker(result);
                      return result;
                  } else {
-@@ -1093,8 +1095,8 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -1078,8 +1080,8 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
          void run(LevelChunk levelChunk);
      }
  
@@ -2483,7 +2483,7 @@ index bcfe2dcfe88aba5eb4987efa36abe6afad6fc5c3..9851a60140f9989fbac317db200d8484
          private BlockPos cachedPos; // Leaf - Cache tile entity position
          private @Nullable BlockEntity blockEntityReference = null; // Leaf - Improve BlockEntity ticking isRemoved check
  
-@@ -1108,7 +1110,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -1093,7 +1095,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
              // Leaf end - Improve BlockEntity ticking isRemoved check
          }
  

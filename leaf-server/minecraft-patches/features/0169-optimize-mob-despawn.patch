@@ -5,10 +5,10 @@ Subject: [PATCH] optimize mob despawn
 
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 453987cae4be8ee5752ee12f757e2a317f26eb4b..bac0e29c40c052a96c7e32f9601b1cb9e02dffea 100644
+index 716fc3674b0d43a54dd890e06bf0e8a9e5147d0e..948667264109261358dab97057b5c998ade49ae4 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -908,6 +908,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -914,6 +914,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
              }
  
              io.papermc.paper.entity.activation.ActivationRange.activateEntities(this); // Paper - EAR
@@ -16,7 +16,7 @@ index 453987cae4be8ee5752ee12f757e2a317f26eb4b..bac0e29c40c052a96c7e32f9601b1cb9
              this.entityTickList
                  .forEach(
                      entity -> {
-@@ -915,7 +916,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -921,7 +922,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                          if (!entity.isRemoved()) {
                              if (!tickRateManager.isEntityFrozen(entity)) {
                                  profiler.push("checkDespawn");
@@ -25,7 +25,7 @@ index 453987cae4be8ee5752ee12f757e2a317f26eb4b..bac0e29c40c052a96c7e32f9601b1cb9
                                  profiler.pop();
                                  if (true) { // Paper - rewrite chunk system
                                      Entity vehicle = entity.getVehicle();
-@@ -1050,6 +1051,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1060,6 +1061,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
      }
      // Paper end - optimise random ticking
  

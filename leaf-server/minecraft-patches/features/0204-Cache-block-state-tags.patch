@@ -9,10 +9,10 @@ so that custom things injected by plugins, CraftEngine, for example, will not be
 So we need to init it again after the plugin loads (Double init, but it doesn't matter)
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 6b8fa326147aa4cda21d3b07172312656998888d..69cdf5f21171f75c63b0c077367ff3b1d151f5cd 100644
+index e67579416a1559980510604e7db0df601041cc07..fad8e7614dcf5b047f2a3680f248080157e10f6b 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1352,6 +1352,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1359,6 +1359,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              // Paper end
              org.spigotmc.WatchdogThread.hasStarted = true; // Paper
              org.dreeam.leaf.config.LeafConfig.regSparkExtraConfig(); // Leaf - Leaf config
@@ -21,10 +21,10 @@ index 6b8fa326147aa4cda21d3b07172312656998888d..69cdf5f21171f75c63b0c077367ff3b1
              if (io.papermc.paper.configuration.GlobalConfiguration.isFirstStart) {
                  LOGGER.info("*************************************************************************************");
 diff --git a/net/minecraft/server/ReloadableServerResources.java b/net/minecraft/server/ReloadableServerResources.java
-index 49c1b41143b99da4d72ff8e239b99c6c047132ba..e01f9a531609d00ad70c5c11db43eef8dbc497da 100644
+index 43333bf1f872149d4511d65a9e6fdc1d91c8a411..41b13e66715feef3ad2d3f9ecc0a27c86218be43 100644
 --- a/net/minecraft/server/ReloadableServerResources.java
 +++ b/net/minecraft/server/ReloadableServerResources.java
-@@ -124,5 +124,9 @@ public class ReloadableServerResources {
+@@ -131,5 +131,9 @@ public class ReloadableServerResources {
      public void updateComponentsAndStaticRegistryTags() {
          this.postponedTags.forEach(Registry.PendingTags::apply);
          this.newComponents.forEach(DataComponentInitializers.PendingComponents::apply);
@@ -48,10 +48,10 @@ index 0339abc100520ea971a81110b754e6f5a33381b9..577110b08755b68a448300f4edd01fa4
              : Shapes.empty();
      }
 diff --git a/net/minecraft/world/level/block/Blocks.java b/net/minecraft/world/level/block/Blocks.java
-index 78ce09f82ba09e1897f5df6744d835a51dbe4627..61b57b7a9e86905422f7555762320f06057dfa54 100644
+index a407b87b6b72a67dc799015d8ea4c95f16bffdf9..1c27677423fbdd0a1201912383bab6b6ad2c0d08 100644
 --- a/net/minecraft/world/level/block/Blocks.java
 +++ b/net/minecraft/world/level/block/Blocks.java
-@@ -5960,4 +5960,21 @@ public class Blocks {
+@@ -5921,4 +5921,21 @@ public class Blocks {
              // Paper end - Perf: Optimize block state cache initialization
          });
      }
@@ -74,10 +74,10 @@ index 78ce09f82ba09e1897f5df6744d835a51dbe4627..61b57b7a9e86905422f7555762320f06
 +    // Leaf end - Cache block state tags
  }
 diff --git a/net/minecraft/world/level/block/state/BlockBehaviour.java b/net/minecraft/world/level/block/state/BlockBehaviour.java
-index 69756aeae4252d06018eaaa00b6e3481820284aa..a49dbd4caeb85f36a43606447db959219a47e925 100644
+index bb2d7cd6ded41c896b7a007177c3e921a1221f68..03a2a5c4e57c9e6de7949c0397c61c2a0da4879e 100644
 --- a/net/minecraft/world/level/block/state/BlockBehaviour.java
 +++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
-@@ -491,6 +491,8 @@ public abstract class BlockBehaviour implements FeatureElement {
+@@ -499,6 +499,8 @@ public abstract class BlockBehaviour implements FeatureElement {
          private boolean emptyConstantCollisionShape;
          private VoxelShape constantCollisionShape;
          private boolean isSpecialCollidingBlock;
@@ -86,7 +86,7 @@ index 69756aeae4252d06018eaaa00b6e3481820284aa..a49dbd4caeb85f36a43606447db95921
  
          private static boolean isSpecialCollidingBlock(final net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase block) {
              // note: cannot reference Blocks here, as Blocks#<clinit> initialises the state caches in parallel
-@@ -683,6 +685,15 @@ public abstract class BlockBehaviour implements FeatureElement {
+@@ -691,6 +693,15 @@ public abstract class BlockBehaviour implements FeatureElement {
              // Paper end - optimise collisions
          }
  
@@ -129,10 +129,10 @@ index 5d2f56999657cc9b0d5892ddc7897d96610a0dbd..864681a98d963575acb0d88c710e68f2
  
      public BlockState getBlockState(final BlockPos pos) {
 diff --git a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
-index eefb729aaf84f50cd19c7c52d57f61f50ee04a78..8826c5c7fc9dc77d3381551e43c25eca84a198e9 100644
+index 464b9ba4e9a6cb5b98e0ebe424a7db87b56a7e93..a995211d7c894e51aebaf4fa37a81f64bf4cb588 100644
 --- a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
 +++ b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
-@@ -513,6 +513,17 @@ public class WalkNodeEvaluator extends NodeEvaluator {
+@@ -510,6 +510,17 @@ public class WalkNodeEvaluator extends NodeEvaluator {
          return blockPathType;
      }
  
@@ -150,7 +150,7 @@ index eefb729aaf84f50cd19c7c52d57f61f50ee04a78..8826c5c7fc9dc77d3381551e43c25eca
      protected static PathType getPathTypeFromState(final BlockGetter level, final BlockPos pos) {
          // Paper start - Do not load chunks during pathfinding
          BlockState blockState = level.getBlockStateIfLoaded(pos);
-@@ -520,6 +531,11 @@ public class WalkNodeEvaluator extends NodeEvaluator {
+@@ -517,6 +528,11 @@ public class WalkNodeEvaluator extends NodeEvaluator {
              return PathType.BLOCKED;
          }
          // Paper end
@@ -160,5 +160,5 @@ index eefb729aaf84f50cd19c7c52d57f61f50ee04a78..8826c5c7fc9dc77d3381551e43c25eca
 +    public static PathType getPathTypeFromState(final BlockState blockState) {
 +        // Leaf end - Cache block state tags
          Block block = blockState.getBlock();
-         if (blockState.isAir()) {
-             return PathType.OPEN;
+ 
+         if (blockState.is(Blocks.CACTUS) || blockState.is(Blocks.SWEET_BERRY_BUSH) || blockState.is(Blocks.STONECUTTER)) { // Purpur - dangerous blocks

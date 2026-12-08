@@ -5,10 +5,10 @@ Subject: [PATCH] Optimize getLeashHolder
 
 
 diff --git a/net/minecraft/world/entity/Leashable.java b/net/minecraft/world/entity/Leashable.java
-index 98034a4c96bf2972316078d3b3a49140921aab50..a2841d21529c28620ac68558cc528e1388675a9d 100644
+index 107d81bd60c5129ffb2f651df8f7fdb84f5dccef..e7a9f96cb4ca2f64310b50cf6971483d13e7673c 100644
 --- a/net/minecraft/world/entity/Leashable.java
 +++ b/net/minecraft/world/entity/Leashable.java
-@@ -371,11 +371,7 @@ public interface Leashable {
+@@ -372,11 +372,7 @@ public interface Leashable {
              return null;
          }
  

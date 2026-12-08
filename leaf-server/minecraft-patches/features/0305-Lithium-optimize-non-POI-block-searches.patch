@@ -274,7 +274,7 @@ index 800843c5c63fa4476a58d8119928e1286f98d922..03cebc986e7dd54d8eb0ef1b6c667754
      protected boolean isValidTarget(final LevelReader level, final BlockPos pos) {
          ChunkAccess chunk = level.getChunkIfLoadedImmediately(pos.getX() >> 4, pos.getZ() >> 4); // Paper - Prevent AI rules from loading chunks
 diff --git a/net/minecraft/world/entity/ai/sensing/HoglinSpecificSensor.java b/net/minecraft/world/entity/ai/sensing/HoglinSpecificSensor.java
-index fd2dfb3079700f35579c2912dc828bc646d99470..83b23bfdcacb2dde099b4d88c971579898e45a14 100644
+index 6b710cdd5bf7ea622325daaf18ef1002dd7e77f4..917086f337ca3d86cbc2f5b45e5c1c1e80e139f0 100644
 --- a/net/minecraft/world/entity/ai/sensing/HoglinSpecificSensor.java
 +++ b/net/minecraft/world/entity/ai/sensing/HoglinSpecificSensor.java
 @@ -16,6 +16,8 @@ import net.minecraft.world.entity.monster.hoglin.Hoglin;
@@ -294,7 +294,7 @@ index fd2dfb3079700f35579c2912dc828bc646d99470..83b23bfdcacb2dde099b4d88c9715798
 +        brain.setMemory(MemoryModuleType.NEAREST_REPELLENT, net.caffeinemc.mods.lithium.common.ai.non_poi_block_search.CommonBlockSearchesCheckAndCache.hasNoMatch(level, body, 8, 4, IS_VALID_REPELLENT_PREDICATE, true) ? Optional.empty() : this.findNearestRepellent(level, body)); // Leaf - Lithium - optimize non-POI block searches
          Optional<Piglin> adultPiglin = Optional.empty();
          int adultPiglinCount = 0;
-         List<Hoglin> adultHoglins = Lists.newArrayList();
+         List<Hoglin> adultHoglins = new ArrayList<>();
 @@ -60,4 +62,10 @@ public class HoglinSpecificSensor extends Sensor<Hoglin> {
      private Optional<BlockPos> findNearestRepellent(final ServerLevel level, final Hoglin body) {
          return level.findBlocksInBoxByManhattanDistance(body.blockPosition(), 8, 4).filterState(state -> state.is(BlockTags.HOGLIN_REPELLENTS)).findFirst();

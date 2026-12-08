@@ -17,10 +17,10 @@ prominent legal notice accompanying the corresponding source:
 Original patch by HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java b/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java
-index 1dbbfa51226c69e61564d40a804a82c184d6f3ef..2a99d92db7b7b9f9e5daed8e6c242e8561665fbd 100644
+index 858b8ddef38934c5ec1374e13409fbcf925d304c..edb8fa3a91f1419584736f1e2b3c16d4f6dc2424 100644
 --- a/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java
 +++ b/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java
-@@ -674,6 +674,13 @@ public abstract class DelegatedLevelAccessor implements WorldGenLevel {
+@@ -669,6 +669,13 @@ public abstract class DelegatedLevelAccessor implements WorldGenLevel {
          return this.delegate.destroyBlock(pos, dropResources, breaker, updateLimit);
      }
  

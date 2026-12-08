@@ -7,7 +7,7 @@ Subject: [PATCH] Re-route SetClosestHomeAsWalkTarget's poi finding to paper's
 Also see findAnyPoiPositions in NearestBedSensor#doTick
 
 diff --git a/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java b/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java
-index 39ac9f6bb3badf32c09f268c4250fdec0f8161d1..4ba8f4502d258a72a2e6e2c62c31b59e5e8d4f49 100644
+index d5da3673d909371a3b620d4dc337522ec16a0f26..c89b4d6127860cb5d512f3c7a4875049278d0b8c 100644
 --- a/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java
 +++ b/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java
 @@ -85,11 +85,11 @@ public class SetClosestHomeAsWalkTarget {
@@ -15,13 +15,13 @@ index 39ac9f6bb3badf32c09f268c4250fdec0f8161d1..4ba8f4502d258a72a2e6e2c62c31b59e
                                  return true;
                              };
 -                            Set<Pair<Holder<PoiType>, BlockPos>> pois = poiManager.findAllWithType(
--                                    p -> p.is(PoiTypes.HOME), cacheTest, body.blockPosition(), AcquirePoi.SCAN_RANGE, PoiManager.Occupancy.ANY
+-                                    p -> p.is(PoiTypeIds.HOME), cacheTest, body.blockPosition(), AcquirePoi.SCAN_RANGE, PoiManager.Occupancy.ANY
 -                                )
 -                                .collect(Collectors.toSet());
 -                            Path path = AcquirePoi.findPathToPois(body, pois);
 +                            // Leaf start - Re-route SetClosestHomeAsWalkTarget's poi finding to paper's faster logic
 +                            java.util.List<Pair<Holder<PoiType>, BlockPos>> pois = new java.util.ArrayList<>();
-+                            ca.spottedleaf.moonrise.patches.poi_lookup.PoiAccess.findAnyPoiPositions(poiManager, p -> p.is(PoiTypes.HOME), cacheTest, body.blockPosition(), AcquirePoi.SCAN_RANGE, PoiManager.Occupancy.ANY, false, Integer.MAX_VALUE, pois);
++                            ca.spottedleaf.moonrise.patches.poi_lookup.PoiAccess.findAnyPoiPositions(poiManager, p -> p.is(PoiTypeIds.HOME), cacheTest, body.blockPosition(), AcquirePoi.SCAN_RANGE, PoiManager.Occupancy.ANY, false, Integer.MAX_VALUE, pois);
 +                            Path path = AcquirePoi.findPathToPois(body, new java.util.HashSet<>(pois));
 +                            // Leaf end - Re-route SetClosestHomeAsWalkTarget's poi finding to paper's faster logic
                              // Kaiiju start - petal - Async path processing

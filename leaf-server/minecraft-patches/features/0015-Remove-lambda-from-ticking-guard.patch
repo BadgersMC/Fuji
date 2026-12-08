@@ -6,10 +6,10 @@ Subject: [PATCH] Remove lambda from ticking guard
 License: GPL-3.0-only. Gale/Airplane (Paul Sauve). Ported to 26.4 without obsolete Moonrise mid-tick hook, retaining Paper entity crash reporting and discard semantics.
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 659374538b3cb3031d9a21509f97d39cde8204f7..a433f627739171fac04da433d603ed08399fafd0 100644
+index f5f32452228c2439d993d77fa9fdd2ffb654faec..0b341001533259c29468cceff996a1b3f27be71f 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -670,7 +670,19 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -929,7 +929,19 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                                      }
  
                                      profiler.push("tick");

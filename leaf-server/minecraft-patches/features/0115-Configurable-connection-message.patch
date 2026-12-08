@@ -5,10 +5,10 @@ Subject: [PATCH] Configurable connection message
 
 
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 5927ba28af48ee17b709eb3f0df43c5a0dd34cb3..64521b89130065c8350ba8c1187c73adfcad487e 100644
+index 05ec7ade06fe197e3268aef301525db59d79faab..fea22f6d7ed6c03a1cff9e510e7c0bbc64a3e97d 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -244,7 +244,7 @@ public abstract class PlayerList {
+@@ -243,7 +243,7 @@ public abstract class PlayerList {
          // Ensure that player inventory is populated with its viewer
          player.containerMenu.transferTo(player.containerMenu, bukkitPlayer);
  
@@ -17,7 +17,7 @@ index 5927ba28af48ee17b709eb3f0df43c5a0dd34cb3..64521b89130065c8350ba8c1187c73ad
          this.cserver.getPluginManager().callEvent(playerJoinEvent);
  
          if (!player.connection.isAcceptingMessages()) {
-@@ -255,7 +255,7 @@ public abstract class PlayerList {
+@@ -254,7 +254,7 @@ public abstract class PlayerList {
  
          final net.kyori.adventure.text.Component jm = playerJoinEvent.joinMessage();
  
@@ -26,7 +26,7 @@ index 5927ba28af48ee17b709eb3f0df43c5a0dd34cb3..64521b89130065c8350ba8c1187c73ad
              joinMessage = io.papermc.paper.adventure.PaperAdventure.asVanilla(jm); // Paper - Adventure
              this.server.getPlayerList().broadcastSystemMessage(joinMessage, false); // Paper - Adventure
          }
-@@ -463,7 +463,7 @@ public abstract class PlayerList {
+@@ -462,7 +462,7 @@ public abstract class PlayerList {
              player.closeContainer(org.bukkit.event.inventory.InventoryCloseEvent.Reason.DISCONNECT); // Paper - Inventory close reason
          }
  
@@ -35,7 +35,7 @@ index 5927ba28af48ee17b709eb3f0df43c5a0dd34cb3..64521b89130065c8350ba8c1187c73ad
          this.cserver.getPluginManager().callEvent(playerQuitEvent);
          player.getBukkitEntity().disconnect();
  
-@@ -1408,4 +1408,40 @@ public abstract class PlayerList {
+@@ -1415,4 +1415,40 @@ public abstract class PlayerList {
              player.getRecipeBook().sendInitialRecipeBook(player);
          }
      }

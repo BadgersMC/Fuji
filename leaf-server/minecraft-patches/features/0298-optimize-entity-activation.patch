@@ -5,7 +5,7 @@ Subject: [PATCH] optimize entity activation
 
 
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
-index ef28e16838e7714b59fd8267e620fd212d0e99e5..2eeb6b8a05d1d214bc781ba70de9ccef58a07edb 100644
+index 4f5e7cf95de7e76490d4a3699211938b5f34f002..1b9c58b61c91b648d3521d39f4f2fb883a964f9e 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 @@ -214,6 +214,16 @@ public final class ChunkEntitySlices {
@@ -26,7 +26,7 @@ index ef28e16838e7714b59fd8267e620fd212d0e99e5..2eeb6b8a05d1d214bc781ba70de9ccef
          return this.entities.size() == 0;
      }
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
-index 451698691c60fe0539621daba3f3de743ab34021..8ec468ddb3365eff672a033c35aa64206c63721d 100644
+index 58c102bc96881e28815d0023e5267aceec3605f1..a5527e340a38fcef155843b0c73f775e56602a1c 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
 @@ -646,6 +646,48 @@ public abstract class EntityLookup implements LevelEntityGetter<Entity> {
@@ -79,10 +79,10 @@ index 451698691c60fe0539621daba3f3de743ab34021..8ec468ddb3365eff672a033c35aa6420
          final int minChunkX = (Mth.floor(box.minX) - 2) >> 4;
          final int minChunkZ = (Mth.floor(box.minZ) - 2) >> 4;
 diff --git a/io/papermc/paper/entity/activation/ActivationRange.java b/io/papermc/paper/entity/activation/ActivationRange.java
-index 22d24882621a6e2184ef1c95bd45518267b9edf2..31eff5ab6f930a76487d485977b996584c100e11 100644
+index 60084f08e782141e69a23b0d3b883502ebe49186..66e850f8f5d36f5b1989e6f098e5af444fc57b27 100644
 --- a/io/papermc/paper/entity/activation/ActivationRange.java
 +++ b/io/papermc/paper/entity/activation/ActivationRange.java
-@@ -93,6 +93,7 @@ public final class ActivationRange {
+@@ -90,6 +90,7 @@ public final class ActivationRange {
      }
      // Gale end - variable entity wake-up duration
  
@@ -90,36 +90,34 @@ index 22d24882621a6e2184ef1c95bd45518267b9edf2..31eff5ab6f930a76487d485977b99658
      static AABB maxBB = new AABB(0, 0, 0, 0, 0, 0);
  
      /**
-@@ -166,13 +167,25 @@ public final class ActivationRange {
+@@ -163,11 +164,24 @@ public final class ActivationRange {
          maxRange = Math.max(maxRange, villagerActivationRange);
-         maxRange = Math.min((world.spigotConfig.simulationDistance << 4) - 8, maxRange);
+         maxRange = Math.min((world.paperConfig().chunks.simulationDistance.or(world.getServer().getPlayerList().getSimulationDistance()) << 4) - 8, maxRange);
  
 +        // Leaf start - optimize entity activation
 +        final boolean tickMarkers = world.paperConfig().entities.markers.tick;
 +        final boolean dab = org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.enabled;
 +        final boolean dontEnableIfInWater = org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.dontEnableIfInWater;
 +        final double startSq = org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.startDistanceSquared;
-+        final double scale = Math.pow(2.0, -org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.activationDistanceMod);
-+        final int maxPriority = org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.maximumActivationPrio;
++        final double scale = Math.pow(2.0, -Math.clamp((int) org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.activationDistanceMod, 0, 30));
++        final int maxPriority = Math.max(1, org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.maximumActivationPrio);
 +        final boolean idleTimeoutTickNearbyEntities = world.purpurConfig.idleTimeoutTickNearbyEntities;
-+        final boolean ignoreSpectatorActivation = world.spigotConfig.ignoreSpectatorActivation;
++        final boolean ignoreSpectatorActivation = world.paperConfig().entities.activationRange.ignoreSpectators;
 +        final long currentTick = MinecraftServer.currentTick;
-+        it.unimi.dsi.fastutil.ints.IntOpenHashSet reset = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
++        final it.unimi.dsi.fastutil.ints.IntOpenHashSet reset = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
 +        // Leaf end - optimize entity activation
          for (final Player player : world.players()) {
 -            player.activatedTick = MinecraftServer.currentTick;
--            if (world.spigotConfig.ignoreSpectatorActivation && player.isSpectator()) {
-+            player.activatedTick = currentTick; // Leaf - optimize entity activation
-+            if (ignoreSpectatorActivation && player.isSpectator()) { // Leaf - optimize entity activation
+-            if (world.paperConfig().entities.activationRange.ignoreSpectators && player.isSpectator()) {
++            player.activatedTick = currentTick;
++            if (ignoreSpectatorActivation && player.isSpectator()) {
                  continue;
              }
- 
--            if (!player.level().purpurConfig.idleTimeoutTickNearbyEntities && player.isAfk()) continue; // Purpur - AFK API
-+            if (!idleTimeoutTickNearbyEntities && player.isAfk()) continue; // Purpur - AFK API // Leaf - optimize entity activation
++            if (!idleTimeoutTickNearbyEntities && player.isAfk()) continue; // Purpur - AFK API
  
              final int worldHeight = world.getHeight();
              ActivationRange.maxBB = player.getBoundingBox().inflate(maxRange, worldHeight, maxRange);
-@@ -185,7 +198,7 @@ public final class ActivationRange {
+@@ -180,7 +194,7 @@ public final class ActivationRange {
              ActivationType.VILLAGER.boundingBox = player.getBoundingBox().inflate(villagerActivationRange, worldHeight, villagerActivationRange);
  
              final List<Entity> entities = world.getEntities((Entity) null, ActivationRange.maxBB, e -> true);
@@ -128,46 +126,42 @@ index 22d24882621a6e2184ef1c95bd45518267b9edf2..31eff5ab6f930a76487d485977b99658
              for (final Entity entity : entities) {
                  if (!tickMarkers && entity instanceof Marker) {
                      continue;
-@@ -193,21 +206,24 @@ public final class ActivationRange {
+@@ -188,21 +202,17 @@ public final class ActivationRange {
  
                  ActivationRange.activateEntity(entity);
  
-+                // Leaf start - optimize entity activation
-                 // Pufferfish start
+-                // Pufferfish start
 -                if (org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.enabled && entity.getType().dabEnabled &&
 -                        (!org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.dontEnableIfInWater || entity.is(net.minecraft.tags.EntityTypeTags.CAN_BREATHE_UNDER_WATER) || !entity.isInWater())) { // Leaf - Option for dontEnableIfInWater
 -                    if (!entity.activatedPriorityReset) {
 -                        entity.activatedPriorityReset = true;
--                        entity.activatedPriority = org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.maximumActivationPrio;
+-                        entity.activatedPriority = Math.max(1, org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.maximumActivationPrio);
 -                    }
 -                    int squaredDistance = (int) player.distanceToSqr(entity);
 -                    entity.activatedPriority = squaredDistance > org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.startDistanceSquared ?
--                            Math.max(1, Math.min(squaredDistance >> org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.activationDistanceMod, entity.activatedPriority)) :
+-                            Math.max(1, Math.min(squaredDistance >> Math.clamp((int) org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.activationDistanceMod, 0, 30), entity.activatedPriority)) :
 -                            1;
++                // Leaf start - optimize entity activation
 +                final int priority;
-+                if (dab
-+                    && entity.getType().dabEnabled
-+                    && (!dontEnableIfInWater || !entity.isInWater() || entity.is(net.minecraft.tags.EntityTypeTags.CAN_BREATHE_UNDER_WATER))) { // Leaf - Option for dontEnableIfInWater
-+                    int distSq = (int) player.distanceToSqr(entity);
-+                    //noinspection MathClampMigration
-+                    priority = distSq > startSq ?
-+                        Math.min(maxPriority, Math.max((int) (distSq * scale), 1)) :
-+                        1;
++                if (dab && entity.getType().dabEnabled
++                    && (!dontEnableIfInWater || !entity.isInWater() || entity.is(net.minecraft.tags.EntityTypeTags.CAN_BREATHE_UNDER_WATER))) {
++                    final int distSq = (int) player.distanceToSqr(entity);
++                    priority = distSq > startSq ? Math.min(maxPriority, Math.max((int) (distSq * scale), 1)) : 1;
                  } else {
-                     entity.activatedPriority = 1;
+-                    entity.activatedPriority = 1;
 +                    priority = 1;
                  }
+-                // Pufferfish end
 +                entity.activatedPriority = reset.add(entity.getId()) ? priority : Math.min(priority, entity.activatedPriority);
-                 // Pufferfish end
 +                // Leaf end - optimize entity activation
              }
          }
      }
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 7e0c333df6de11c3033616f14b1040023f107b87..f8ae4d5d4796f46a79a9393a092812da8ce6089b 100644
+index 20b73cd24cd59e8cb3448a7dde28898a69d0f144..0dce4c929704effa026baa32b4f2edd774b5ee72 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1104,13 +1104,13 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1110,13 +1110,13 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                  profiler.pop();
              }
  
@@ -183,7 +177,7 @@ index 7e0c333df6de11c3033616f14b1040023f107b87..f8ae4d5d4796f46a79a9393a092812da
                          if (!entity.isRemoved()) {
                              if (!tickRateManager.isEntityFrozen(entity)) {
                                  profiler.push("checkDespawn");
-@@ -1261,6 +1261,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1270,6 +1270,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
      public final org.dreeam.leaf.world.RandomTickSystem randomTickSystem = new org.dreeam.leaf.world.RandomTickSystem(); // Leaf - optimize random tick
      public final org.dreeam.leaf.world.EntityCollisionCache entityCollisionCache = new org.dreeam.leaf.world.EntityCollisionCache(); // Leaf - cache collision list
      public final org.dreeam.leaf.util.FastBitRadixSort fastBitRadixSort = new org.dreeam.leaf.util.FastBitRadixSort(); // Leaf - fast bit radix sort
@@ -192,15 +186,15 @@ index 7e0c333df6de11c3033616f14b1040023f107b87..f8ae4d5d4796f46a79a9393a092812da
          final net.minecraft.world.level.levelgen.BitRandomSource simpleRandom = this.simpleRandom; // Paper - optimise random ticking // Leaf - Faster random generator - upcasting
          ChunkPos chunkPos = chunk.getPos();
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index ad6237c91bc3e10947c4a7dd7f3fbbd0e63a18af..baa66320f2b8f773add39133f835b476e9ccb8f8 100644
+index f9d82c35239f39c313a65114e5ff8b7ff63bc834..b816d15f35ae9e7b3f09f0ff16bdfe0306e07741 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -392,7 +392,7 @@ public abstract class Entity
-     public final int despawnTime; // Paper - entity despawn time limit // Leaf - Rewrite entity despawn time - private -> public
-     public int totalEntityAge; // Paper - age-like counter for all entities
+@@ -389,7 +389,7 @@ public abstract class Entity
      private int lastTickTime; // Leaf - Rewrite entity despawn time
+     public boolean leaf$isWeakLoaded = false; // Leaf - Rewrite entity despawn time
+     protected boolean preventMoveIntoWeakLoadedChunks = false; // Leaf - Prevent entity from moving into weak loaded chunks
 -    public boolean activatedPriorityReset = false; // Pufferfish - DAB
-+    // public boolean activatedPriorityReset = false; // Pufferfish - DAB // Leaf - optimize entity activation
-     public int activatedPriority = org.dreeam.leaf.config.modules.opt.DynamicActivationofBrain.maximumActivationPrio; // Pufferfish - DAB (golf score)
++    // Leaf - optimize entity activation: priority reset tracked per activation pass
+     public int activatedPriority = 1; // Pufferfish - DAB; default to normal ticking until activation is evaluated
      public final io.papermc.paper.entity.activation.ActivationType activationType = io.papermc.paper.entity.activation.ActivationType.activationTypeFor(this); // Paper - EAR 2/tracking ranges
-     public @Nullable Boolean immuneToFire = null; // Purpur - Fire immune API
+     // Paper start - EAR 2

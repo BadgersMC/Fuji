@@ -5,18 +5,18 @@ Subject: [PATCH] optimize despawn
 
 
 diff --git a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-index 0b8b290a7b20fcc74d20f1944e990785158994a8..580c4f199b5a35837042f7d612658c06c55c7663 100644
+index 0c7f739e9e19cb5e2edcd83fe77dad733d8c275b..804367bec683d001ca3c87830bd7f4ddef9fcebe 100644
 --- a/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/WorldConfiguration.java
-@@ -182,7 +182,7 @@ public class WorldConfiguration extends ConfigurationPart {
-             @MergeMap
-             public Reference2IntMap<MobCategory> spawnLimits = Util.make(new Reference2IntOpenHashMap<>(NaturalSpawner.SPAWNING_CATEGORIES.length), map -> Arrays.stream(NaturalSpawner.SPAWNING_CATEGORIES).forEach(mobCategory -> map.put(mobCategory, -1)));
+@@ -310,7 +310,7 @@ public class WorldConfiguration extends ConfigurationPart {
+                 - hard: mobs further away are forcibly despawned.
+                 Both take a single value that is used horizontally and vertically, or separate horizontal and vertical values.""")
              @MergeMap
 -            public Map<MobCategory, DespawnRangePair> despawnRanges = Arrays.stream(MobCategory.values()).collect(Collectors.toMap(Function.identity(), category -> DespawnRangePair.createDefault()));
 +            public Map<MobCategory, DespawnRangePair> despawnRanges = new java.util.EnumMap<>(Arrays.stream(MobCategory.values()).collect(Collectors.toMap(Function.identity(), category -> DespawnRangePair.createDefault()))); // Leaf - optimize despawn - replace with EnumMap
-             public DespawnRange.Shape despawnRangeShape = DespawnRange.Shape.ELLIPSOID;
-             @MergeMap
-             public Reference2IntMap<MobCategory> ticksPerSpawn = Util.make(new Reference2IntOpenHashMap<>(NaturalSpawner.SPAWNING_CATEGORIES.length), map -> Arrays.stream(NaturalSpawner.SPAWNING_CATEGORIES).forEach(mobCategory -> map.put(mobCategory, -1)));
+             @Comment("""
+                 The shape of the despawn range. Can be one of the following values:
+                 - ELLIPSOID: The despawn range is an ellipsoid, with the horizontal and vertical despawn ranges being
 diff --git a/src/main/java/io/papermc/paper/configuration/type/DespawnRange.java b/src/main/java/io/papermc/paper/configuration/type/DespawnRange.java
 index 7779edcbbce36d7da177a92807dac73fbe24c9fa..093638ded4e35a33f34ef3d0e0fc2175efc5efaf 100644
 --- a/src/main/java/io/papermc/paper/configuration/type/DespawnRange.java

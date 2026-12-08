@@ -5,10 +5,10 @@ Subject: [PATCH] Configurable movement speed of more entities
 
 
 diff --git a/net/minecraft/world/entity/monster/zombie/Drowned.java b/net/minecraft/world/entity/monster/zombie/Drowned.java
-index 33c8a321da348680849bf1652ccd66dc55b596ce..ac86980324931871c985619fa01f7fecc85062e7 100644
+index 02fe8fccef5a759554f45a8ba62a7a5b644a8365..cf4dff59e35a13b5694bb5620549196c3e3db527 100644
 --- a/net/minecraft/world/entity/monster/zombie/Drowned.java
 +++ b/net/minecraft/world/entity/monster/zombie/Drowned.java
-@@ -111,6 +111,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
+@@ -112,6 +112,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
      public void initAttributes() {
          this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(this.level().purpurConfig.drownedMaxHealth);
          this.getAttribute(Attributes.SCALE).setBaseValue(this.level().purpurConfig.drownedScale);
@@ -17,7 +17,7 @@ index 33c8a321da348680849bf1652ccd66dc55b596ce..ac86980324931871c985619fa01f7fec
  
      @Override
 diff --git a/net/minecraft/world/entity/monster/zombie/Husk.java b/net/minecraft/world/entity/monster/zombie/Husk.java
-index 753d5296fa1e49eb2629424fcf8cd7f533ffc32b..bc5dbe4a8649e8b0129ed7d393d9685ac5d8c948 100644
+index d6c6ddb19600220facff8c43a782e66a89070ac8..f18eaca97279114a3ceb697d92a85c874ded4cc6 100644
 --- a/net/minecraft/world/entity/monster/zombie/Husk.java
 +++ b/net/minecraft/world/entity/monster/zombie/Husk.java
 @@ -60,6 +60,7 @@ public class Husk extends Zombie {
@@ -29,10 +29,10 @@ index 753d5296fa1e49eb2629424fcf8cd7f533ffc32b..bc5dbe4a8649e8b0129ed7d393d9685a
  
      @Override
 diff --git a/net/minecraft/world/entity/monster/zombie/Zombie.java b/net/minecraft/world/entity/monster/zombie/Zombie.java
-index 8705b576dd95af7c34293762d7aaab584a03e06b..c35febe5271ca6a373f477abc71d9e07f2a3281c 100644
+index 6b2d71354cc4ec93fef7003081d3c1271e084a88..293fef4317d2098e4f07afb9fd2338f3e9bd2b42 100644
 --- a/net/minecraft/world/entity/monster/zombie/Zombie.java
 +++ b/net/minecraft/world/entity/monster/zombie/Zombie.java
-@@ -147,6 +147,7 @@ public class Zombie extends Monster {
+@@ -165,6 +165,7 @@ public class Zombie extends Monster {
      public void initAttributes() {
          this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(this.level().purpurConfig.zombieMaxHealth);
          this.getAttribute(Attributes.SCALE).setBaseValue(this.level().purpurConfig.zombieScale);
@@ -40,7 +40,7 @@ index 8705b576dd95af7c34293762d7aaab584a03e06b..c35febe5271ca6a373f477abc71d9e07
      }
      // Purpur end - Configurable entity base attributes
  
-@@ -222,7 +223,7 @@ public class Zombie extends Monster {
+@@ -240,7 +241,7 @@ public class Zombie extends Monster {
      public static AttributeSupplier.Builder createAttributes() {
          return Monster.createMonsterAttributes()
              .add(Attributes.FOLLOW_RANGE, 35.0)
@@ -50,7 +50,7 @@ index 8705b576dd95af7c34293762d7aaab584a03e06b..c35febe5271ca6a373f477abc71d9e07
              .add(Attributes.ARMOR, 2.0)
              .add(Attributes.SPAWN_REINFORCEMENTS_CHANCE);
 diff --git a/net/minecraft/world/entity/monster/zombie/ZombieVillager.java b/net/minecraft/world/entity/monster/zombie/ZombieVillager.java
-index 7fdc4657cf111712d9b67cb3b3c2f9c396f61540..aa019d9bded6641427ee030357ef5d29e6875b0f 100644
+index d38bf618e01ea63e5af5bd14276201e6bee70a50..a95d8df7aa0ec80f4b98b963db62361903d61639 100644
 --- a/net/minecraft/world/entity/monster/zombie/ZombieVillager.java
 +++ b/net/minecraft/world/entity/monster/zombie/ZombieVillager.java
 @@ -107,6 +107,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
@@ -62,7 +62,7 @@ index 7fdc4657cf111712d9b67cb3b3c2f9c396f61540..aa019d9bded6641427ee030357ef5d29
  
      @Override
 diff --git a/net/minecraft/world/entity/monster/zombie/ZombifiedPiglin.java b/net/minecraft/world/entity/monster/zombie/ZombifiedPiglin.java
-index 8245dcf59c17d98a01ee509350bd79efca2b1bb3..842351864df5d0dab692edb166ec166259cb6511 100644
+index d0abff8f70987fb354432bbfc98027cb5d24998f..e3607efd6c3a912bbd21b08be2bd37fca96837a4 100644
 --- a/net/minecraft/world/entity/monster/zombie/ZombifiedPiglin.java
 +++ b/net/minecraft/world/entity/monster/zombie/ZombifiedPiglin.java
 @@ -90,6 +90,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {

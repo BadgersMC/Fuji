@@ -91,7 +91,7 @@ public final class NatureSpawnChunkMap {
             buildBfs(index);
         }
         buildKdTree(world.purpurConfig.mobSpawningIgnoreCreativePlayers, players);
-        collectSpawningChunks(world.getChunkSource().fullChunksNonSync, this.set, out);
+        collectSpawningChunks(world.getChunkSource().fullChunks, this.set, out); // Moonrise authoritative concurrent FULL chunk cache
         this.ready = true;
     }
 
@@ -169,20 +169,20 @@ public final class NatureSpawnChunkMap {
         this.tree.build(new double[][]{pxl, pyl, pzl}, new int[i]);
     }
 
-    private static void collectSpawningChunks(final ChunkCache<LevelChunk> chunks,
+    private static void collectSpawningChunks(final ca.spottedleaf.concurrentutil.map.concurrent.longs.ConcurrentChainedLong2ReferenceHashTable<LevelChunk> chunks,
                                               final LongSet set,
                                               final List<LevelChunk> out) {
         long[] key = set.key();
         int n = set.n();
         if (set.containsNull()) {
-            LevelChunk chunk = chunks.getMiss(key[n]);
+            LevelChunk chunk = chunks.get(key[n]);
             if (chunk != null && chunk.moonrise$getChunkHolder().getChunkStatus().isOrAfter(FullChunkStatus.ENTITY_TICKING)) {
                 out.add(chunk);
             }
         }
         for (int pos = n; pos-- != 0; ) {
             if ((key[pos]) != 0L) {
-                LevelChunk chunk = chunks.getMiss(key[pos]);
+                LevelChunk chunk = chunks.get(key[pos]);
                 if (chunk != null && chunk.moonrise$getChunkHolder().getChunkStatus().isOrAfter(FullChunkStatus.ENTITY_TICKING)) {
                     out.add(chunk);
                 }

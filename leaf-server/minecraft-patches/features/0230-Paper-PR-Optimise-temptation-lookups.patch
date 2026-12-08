@@ -113,10 +113,10 @@ index 0000000000000000000000000000000000000000..c3339b22929cb4e3b216aadf1069daa1
 +    }
 +}
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 9616562fb438f1a6c171c4afe1c7b60da2330b84..edd493c43e426cc1218503953aa90f69aa4e412c 100644
+index 6ba02350fbd3eb1317beec7074b67249ca3598c6..af7b9569f1b99c8b067c4be6ede6320a396da33b 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1072,6 +1072,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1078,6 +1078,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
  
              io.papermc.paper.entity.activation.ActivationRange.activateEntities(this); // Paper - EAR
              boolean didDespawn = tickRateManager.runsNormally() && despawnMap.tick(this, this.entityTickList); // Leaf - optimize despawn
@@ -124,7 +124,7 @@ index 9616562fb438f1a6c171c4afe1c7b60da2330b84..edd493c43e426cc1218503953aa90f69
              this.entityTickList
                  .forEach(
                      entity -> {
-@@ -3544,4 +3545,11 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -3519,4 +3520,11 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          return (System.nanoTime() - MinecraftServer.SERVER_INIT) / (java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(50L));
      }
      // Paper end - lag compensation
@@ -307,10 +307,10 @@ index 70e5ffafdf8e78efb36c4480c0abe515dc35c62f..b69b35999ed4ed7b5b1d00e1b0d19dcc
              org.bukkit.event.entity.EntityTargetLivingEntityEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.callEntityTargetLivingEvent(
                  body, player, org.bukkit.event.entity.EntityTargetEvent.TargetReason.TEMPT
 diff --git a/net/minecraft/world/entity/animal/armadillo/Armadillo.java b/net/minecraft/world/entity/animal/armadillo/Armadillo.java
-index 9f5c072903651aa5f869525157db93aeb63557a2..9f0d4e12b258f01282a5f1a8e12d0b457a376263 100644
+index fbab813e3ef4123e5fe83b58b0dc9d3a26d9170a..03d29522d651a0bfa61c1023b08c294de569ac70 100644
 --- a/net/minecraft/world/entity/animal/armadillo/Armadillo.java
 +++ b/net/minecraft/world/entity/animal/armadillo/Armadillo.java
-@@ -64,7 +64,7 @@ public class Armadillo extends Animal {
+@@ -62,7 +62,7 @@ public class Armadillo extends Animal {
      private static final EntityDimensions BABY_DIMENSIONS = EntityTypes.ARMADILLO.getDimensions().scale(0.6F).withEyeHeight(0.21875F);
      private static final Brain.Provider<Armadillo> BRAIN_PROVIDER = Brain.provider(
          List.of(
@@ -320,10 +320,10 @@ index 9f5c072903651aa5f869525157db93aeb63557a2..9f0d4e12b258f01282a5f1a8e12d0b45
          var0 -> ArmadilloAi.getActivities()
      );
 diff --git a/net/minecraft/world/entity/animal/axolotl/Axolotl.java b/net/minecraft/world/entity/animal/axolotl/Axolotl.java
-index 2a0f4648d50581cc9fd58a772cb672eb99f26765..265d6c58e38e1c520d9ef63c2d4e2b8f9f556e7b 100644
+index 0293e08a47cd2fa2cdc8b1bce0c06b1f13ffcac1..b07b2627173ecae9d67feb7476fe560fb41c19a5 100644
 --- a/net/minecraft/world/entity/animal/axolotl/Axolotl.java
 +++ b/net/minecraft/world/entity/animal/axolotl/Axolotl.java
-@@ -77,7 +77,7 @@ public class Axolotl extends Animal implements Bucketable {
+@@ -74,7 +74,7 @@ public class Axolotl extends Animal implements Bucketable {
      public static final int TOTAL_PLAYDEAD_TIME = 200;
      private static final int POSE_ANIMATION_TICKS = 10;
      private static final Brain.Provider<Axolotl> BRAIN_PROVIDER = Brain.provider(
@@ -333,7 +333,7 @@ index 2a0f4648d50581cc9fd58a772cb672eb99f26765..265d6c58e38e1c520d9ef63c2d4e2b8f
      );
      private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(Axolotl.class, EntityDataSerializers.INT);
 diff --git a/net/minecraft/world/entity/animal/bee/Bee.java b/net/minecraft/world/entity/animal/bee/Bee.java
-index 65a3cfb469fe3a33316aac41680ba216a57a9a3c..4c52d5450d7abc38e3f716652aac23207e34d0b1 100644
+index e01e2f7d1142c7312194df99d02a8e5e4d0817d6..4a011f6e5f2fa123a1fbe729408789f6196d290b 100644
 --- a/net/minecraft/world/entity/animal/bee/Bee.java
 +++ b/net/minecraft/world/entity/animal/bee/Bee.java
 @@ -259,7 +259,7 @@ public class Bee extends Animal implements NeutralMob {
@@ -346,10 +346,10 @@ index 65a3cfb469fe3a33316aac41680ba216a57a9a3c..4c52d5450d7abc38e3f716652aac2320
          this.goalSelector.addGoal(3, new Bee.ValidateFlowerGoal());
          this.beePollinateGoal = new Bee.BeePollinateGoal();
 diff --git a/net/minecraft/world/entity/animal/camel/Camel.java b/net/minecraft/world/entity/animal/camel/Camel.java
-index d6ee82e52487912b131265014d44d78e2625da5b..6d67efaa12d8a1440b7ba265a730c2e0fc4886eb 100644
+index 5fbe51a62dd872138bc6bde954b2e0fe31c71f9c..ce2654e7b89391c73125d0e14ca4a84f89cd58f1 100644
 --- a/net/minecraft/world/entity/animal/camel/Camel.java
 +++ b/net/minecraft/world/entity/animal/camel/Camel.java
-@@ -73,7 +73,7 @@ public class Camel extends AbstractHorse {
+@@ -70,7 +70,7 @@ public class Camel extends AbstractHorse {
      private static final float SITTING_HEIGHT_DIFFERENCE = 1.43F;
      private static final long DEFAULT_LAST_POSE_CHANGE_TICK = 0L;
      private static final Brain.Provider<Camel> BRAIN_PROVIDER = Brain.provider(
@@ -359,10 +359,10 @@ index d6ee82e52487912b131265014d44d78e2625da5b..6d67efaa12d8a1440b7ba265a730c2e0
      public static final EntityDataAccessor<Boolean> DASH = SynchedEntityData.defineId(Camel.class, EntityDataSerializers.BOOLEAN);
      public static final EntityDataAccessor<Long> LAST_POSE_CHANGE_TICK = SynchedEntityData.defineId(Camel.class, EntityDataSerializers.LONG);
 diff --git a/net/minecraft/world/entity/animal/chicken/Chicken.java b/net/minecraft/world/entity/animal/chicken/Chicken.java
-index 051be366707f34d4ec58e42e8717c97f308c0ac9..6a82f35b0e3de83f4448e0e22a903291050f048d 100644
+index e465e15a700a62444f939827e2eb0b3904341500..c62621fd458f5c379cd6b4e4eaa31d5f87358c1a 100644
 --- a/net/minecraft/world/entity/animal/chicken/Chicken.java
 +++ b/net/minecraft/world/entity/animal/chicken/Chicken.java
-@@ -155,7 +155,7 @@ public class Chicken extends Animal {
+@@ -154,7 +154,7 @@ public class Chicken extends Animal {
          this.goalSelector.addGoal(0, new org.purpurmc.purpur.entity.ai.HasRider(this)); // Purpur - Ridables
          //this.goalSelector.addGoal(1, new PanicGoal(this, 1.4)); // Purpur - Chickens can retaliate - moved down
          this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
@@ -372,10 +372,10 @@ index 051be366707f34d4ec58e42e8717c97f308c0ac9..6a82f35b0e3de83f4448e0e22a903291
          this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
          this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
 diff --git a/net/minecraft/world/entity/animal/cow/AbstractCow.java b/net/minecraft/world/entity/animal/cow/AbstractCow.java
-index f53e44dcb737a8a9fd1c33f158717a11ae399acd..c0bf417e8f84d4995d9a64e25e3f731d267dbb83 100644
+index 360554bb6fca67feb9a383ccf7a868add9e778c3..182262010f3c87d6d3fe323d42f9ed74f6cecd4a 100644
 --- a/net/minecraft/world/entity/animal/cow/AbstractCow.java
 +++ b/net/minecraft/world/entity/animal/cow/AbstractCow.java
-@@ -42,7 +42,7 @@ public abstract class AbstractCow extends Animal {
+@@ -44,7 +44,7 @@ public abstract class AbstractCow extends Animal {
          this.goalSelector.addGoal(0, new org.purpurmc.purpur.entity.ai.HasRider(this)); // Purpur - Ridables
          this.goalSelector.addGoal(1, new PanicGoal(this, 2.0));
          this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
@@ -385,10 +385,10 @@ index f53e44dcb737a8a9fd1c33f158717a11ae399acd..c0bf417e8f84d4995d9a64e25e3f731d
          this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
          this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
 diff --git a/net/minecraft/world/entity/animal/equine/AbstractHorse.java b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
-index 069f970c36a72ff57eb0cf03cf79b1922776061f..beb2b2da1818e7aa9514efe6fc9f927a10c0a497 100644
+index fd770ae1e0db2a99162c0f586bbbb0ab766ed1da..d614a210d32aec0b5b4a2617ab7ae5f249f16d91 100644
 --- a/net/minecraft/world/entity/animal/equine/AbstractHorse.java
 +++ b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
-@@ -200,7 +200,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
+@@ -202,7 +202,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
      protected void addBehaviourGoals() {
          this.goalSelector.addGoal(0, new FloatGoal(this));
          this.goalSelector.addGoal(1, new AbstractHorse.MountPanicGoal(1.2));
@@ -398,10 +398,10 @@ index 069f970c36a72ff57eb0cf03cf79b1922776061f..beb2b2da1818e7aa9514efe6fc9f927a
  
      @Override
 diff --git a/net/minecraft/world/entity/animal/equine/Llama.java b/net/minecraft/world/entity/animal/equine/Llama.java
-index 0a9dcfcd4c200166b41ab48610f1dc0c7ca90dca..9e6058f5d902a4f11d0a777ece66134a30c764c7 100644
+index 7ab493bc681d91347cca67a9111b142959b159f1..754238ac89a467b6b023a3f1e30e4bf3cc8dfb53 100644
 --- a/net/minecraft/world/entity/animal/equine/Llama.java
 +++ b/net/minecraft/world/entity/animal/equine/Llama.java
-@@ -232,7 +232,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
+@@ -230,7 +230,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
          this.goalSelector.addGoal(3, new RangedAttackGoal(this, 1.25, 40, 20.0F));
          this.goalSelector.addGoal(3, new PanicGoal(this, 1.2));
          this.goalSelector.addGoal(4, new BreedGoal(this, 1.0));
@@ -411,10 +411,10 @@ index 0a9dcfcd4c200166b41ab48610f1dc0c7ca90dca..9e6058f5d902a4f11d0a777ece66134a
          this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.7));
          this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6.0F));
 diff --git a/net/minecraft/world/entity/animal/feline/Cat.java b/net/minecraft/world/entity/animal/feline/Cat.java
-index 3414d950bfaf1fbad9c37fb0f5f6fe080ca4294b..e56b902246ee0a81fc40bb52ece9f471fcc03a0c 100644
+index 93a1914acaf3ddceb57796a47a7c95f84d311200..82272a33c3c57e4078213fb2df1e5bed0f1696e4 100644
 --- a/net/minecraft/world/entity/animal/feline/Cat.java
 +++ b/net/minecraft/world/entity/animal/feline/Cat.java
-@@ -175,7 +175,7 @@ public class Cat extends TamableAnimal {
+@@ -177,7 +177,7 @@ public class Cat extends TamableAnimal {
  
      @Override
      protected void registerGoals() {
@@ -424,7 +424,7 @@ index 3414d950bfaf1fbad9c37fb0f5f6fe080ca4294b..e56b902246ee0a81fc40bb52ece9f471
          this.goalSelector.addGoal(1, new org.purpurmc.purpur.entity.ai.HasRider(this)); // Purpur - Ridables
          this.goalSelector.addGoal(1, new TamableAnimal.TamableAnimalPanicGoal(1.5));
 diff --git a/net/minecraft/world/entity/animal/feline/Ocelot.java b/net/minecraft/world/entity/animal/feline/Ocelot.java
-index 6f89312c7746057bc73fde32c95af348b651989f..4182438b905d4eac729436e30dbd4559844e7860 100644
+index f8510e2b33543e23087b701de5a274f705ee8ba5..5f6631d8cee75ac6feeeb095abd81cfcd76e4340 100644
 --- a/net/minecraft/world/entity/animal/feline/Ocelot.java
 +++ b/net/minecraft/world/entity/animal/feline/Ocelot.java
 @@ -165,7 +165,7 @@ public class Ocelot extends Animal {
@@ -437,7 +437,7 @@ index 6f89312c7746057bc73fde32c95af348b651989f..4182438b905d4eac729436e30dbd4559
          this.goalSelector.addGoal(1, new org.purpurmc.purpur.entity.ai.HasRider(this)); // Purpur - Ridables
          this.goalSelector.addGoal(3, this.temptGoal);
 diff --git a/net/minecraft/world/entity/animal/goat/Goat.java b/net/minecraft/world/entity/animal/goat/Goat.java
-index 30d9800bd4a0e4a0a6a2bd0e95151cbf3d6eaea5..1d54c17b1a7f90d5d5edcc151c7bb367cb579ea4 100644
+index da9b2716d4f10157cb1fe98ca72d412022988465..29d9b7e84cf7e50c6e9a189073bc7b2a20ba73ab 100644
 --- a/net/minecraft/world/entity/animal/goat/Goat.java
 +++ b/net/minecraft/world/entity/animal/goat/Goat.java
 @@ -72,7 +72,7 @@ public class Goat extends Animal {
@@ -450,7 +450,7 @@ index 30d9800bd4a0e4a0a6a2bd0e95151cbf3d6eaea5..1d54c17b1a7f90d5d5edcc151c7bb367
          var0 -> GoatAi.getActivities()
      );
 diff --git a/net/minecraft/world/entity/animal/happyghast/HappyGhast.java b/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
-index 471a6a764646cc40761d320a54ff540d565b35d3..54ad7be059b7981e10c40ad56fb0ecaac6f04d90 100644
+index 5069d37c13ebe30fc4265a60369f99ab764973bc..1d726d899c738fd8daf9fa566b707b5e2bff7725 100644
 --- a/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
 +++ b/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
 @@ -66,7 +66,7 @@ public class HappyGhast extends Animal {
@@ -463,7 +463,7 @@ index 471a6a764646cc40761d320a54ff540d565b35d3..54ad7be059b7981e10c40ad56fb0ecaa
          var0 -> HappyGhastAi.getActivities()
      );
 diff --git a/net/minecraft/world/entity/animal/panda/Panda.java b/net/minecraft/world/entity/animal/panda/Panda.java
-index 4b3e3b3647950e304a4d8ac685760f714548cd36..de85704fe6c2b7b787721ebda99995ed41455305 100644
+index 3c8e62ffaba97cc067fe9231d6da9b2294a1ebff..d69053fb29a225a0da241462094ea0262a257e63 100644
 --- a/net/minecraft/world/entity/animal/panda/Panda.java
 +++ b/net/minecraft/world/entity/animal/panda/Panda.java
 @@ -341,7 +341,7 @@ public class Panda extends Animal {
@@ -476,10 +476,10 @@ index 4b3e3b3647950e304a4d8ac685760f714548cd36..de85704fe6c2b7b787721ebda99995ed
          this.goalSelector.addGoal(6, new Panda.PandaAvoidGoal<>(this, Monster.class, 4.0F, 2.0, 2.0));
          this.goalSelector.addGoal(7, new Panda.PandaSitGoal());
 diff --git a/net/minecraft/world/entity/animal/pig/Pig.java b/net/minecraft/world/entity/animal/pig/Pig.java
-index fdb6b128bbc82ba36717afc48a06f2a9cd1ed78a..cb09000e6c778c0fb995377b6d6c14a94341b690 100644
+index 00170df8641776f2c1b97e82dde5ab12b4a19b7e..c392587d246f141b9c5dfa8523be0c248d3dc72a 100644
 --- a/net/minecraft/world/entity/animal/pig/Pig.java
 +++ b/net/minecraft/world/entity/animal/pig/Pig.java
-@@ -145,8 +145,8 @@ public class Pig extends Animal implements ItemSteerable {
+@@ -144,8 +144,8 @@ public class Pig extends Animal implements ItemSteerable {
          this.goalSelector.addGoal(0, new org.purpurmc.purpur.entity.ai.HasRider(this)); // Purpur - Ridables
          this.goalSelector.addGoal(1, new PanicGoal(this, 1.25));
          this.goalSelector.addGoal(3, new BreedGoal(this, 1.0));
@@ -491,10 +491,10 @@ index fdb6b128bbc82ba36717afc48a06f2a9cd1ed78a..cb09000e6c778c0fb995377b6d6c14a9
          this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
          this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
 diff --git a/net/minecraft/world/entity/animal/rabbit/Rabbit.java b/net/minecraft/world/entity/animal/rabbit/Rabbit.java
-index 6b487cb7c0bfaa882df6c7506350171a2d01d216..db5b6f673e4726ca6d88744d9348ee3679c9db17 100644
+index 5f67efaeec38e41164603f32ac7abc81ed638e3b..3ef5f2dd18c3b0e817cc91cbc7e120ce7faacb6d 100644
 --- a/net/minecraft/world/entity/animal/rabbit/Rabbit.java
 +++ b/net/minecraft/world/entity/animal/rabbit/Rabbit.java
-@@ -216,7 +216,7 @@ public class Rabbit extends Animal {
+@@ -213,7 +213,7 @@ public class Rabbit extends Animal {
          this.goalSelector.addGoal(1, new ClimbOnTopOfPowderSnowGoal(this, this.level()));
          this.goalSelector.addGoal(1, new Rabbit.RabbitPanicGoal(this, 2.2));
          this.goalSelector.addGoal(2, new BreedGoal(this, 0.8));
@@ -504,7 +504,7 @@ index 6b487cb7c0bfaa882df6c7506350171a2d01d216..db5b6f673e4726ca6d88744d9348ee36
          this.goalSelector.addGoal(4, new Rabbit.RabbitAvoidEntityGoal<>(this, Wolf.class, 10.0F, 2.2, 2.2));
          this.goalSelector.addGoal(4, new Rabbit.RabbitAvoidEntityGoal<>(this, Monster.class, 4.0F, 2.2, 2.2));
 diff --git a/net/minecraft/world/entity/animal/sheep/Sheep.java b/net/minecraft/world/entity/animal/sheep/Sheep.java
-index c062cff71a6d2ecc5bf9492715a6c9947b5129ea..9a2ecdd656fb9166dd94525ec57a7e4369a8a87a 100644
+index 09c46b91275b0f6558ee4f6d58269f148db83db4..3f64731ec0b2b42e10e04278a058ea60dc52c240 100644
 --- a/net/minecraft/world/entity/animal/sheep/Sheep.java
 +++ b/net/minecraft/world/entity/animal/sheep/Sheep.java
 @@ -141,7 +141,7 @@ public class Sheep extends Animal implements Shearable {
@@ -517,7 +517,7 @@ index c062cff71a6d2ecc5bf9492715a6c9947b5129ea..9a2ecdd656fb9166dd94525ec57a7e43
          this.goalSelector.addGoal(5, this.eatBlockGoal);
          this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 1.0));
 diff --git a/net/minecraft/world/entity/animal/sniffer/Sniffer.java b/net/minecraft/world/entity/animal/sniffer/Sniffer.java
-index 1780dac959aabadf6ae8ab05063da83faf99a71e..90884f7c6f4e16bc16b32532c5943032f9b54441 100644
+index 178b56b6c159dec0a70f8dc168662a7d3eb71d60..bf03277ae9adbc1e2aadc4753aeb995926b98f01 100644
 --- a/net/minecraft/world/entity/animal/sniffer/Sniffer.java
 +++ b/net/minecraft/world/entity/animal/sniffer/Sniffer.java
 @@ -64,7 +64,7 @@ import net.minecraft.world.phys.Vec3;
@@ -530,10 +530,10 @@ index 1780dac959aabadf6ae8ab05063da83faf99a71e..90884f7c6f4e16bc16b32532c5943032
      );
      private static final int DIGGING_PARTICLES_DELAY_TICKS = 1700;
 diff --git a/net/minecraft/world/entity/animal/turtle/Turtle.java b/net/minecraft/world/entity/animal/turtle/Turtle.java
-index d1edd97b879333a9fee4e4e9ea3f3f6af39006af..64d268d84d91579efb61b288bc520385a90009a9 100644
+index 938ac3d3621780620a853a2a705dda2071710b17..5cd5732fe7bb98e26101eba28255d25ea58c277c 100644
 --- a/net/minecraft/world/entity/animal/turtle/Turtle.java
 +++ b/net/minecraft/world/entity/animal/turtle/Turtle.java
-@@ -200,7 +200,7 @@ public class Turtle extends Animal {
+@@ -199,7 +199,7 @@ public class Turtle extends Animal {
          this.goalSelector.addGoal(0, new Turtle.TurtlePanicGoal(this, 1.2));
          this.goalSelector.addGoal(1, new Turtle.TurtleBreedGoal(this, 1.0));
          this.goalSelector.addGoal(1, new Turtle.TurtleLayEggGoal(this, 1.0));
@@ -543,10 +543,10 @@ index d1edd97b879333a9fee4e4e9ea3f3f6af39006af..64d268d84d91579efb61b288bc520385
          this.goalSelector.addGoal(4, new Turtle.TurtleGoHomeGoal(this, 1.0));
          this.goalSelector.addGoal(7, new Turtle.TurtleTravelGoal(this, 1.0));
 diff --git a/net/minecraft/world/entity/monster/Strider.java b/net/minecraft/world/entity/monster/Strider.java
-index d612b2fd802ba951ecfdfcf71b1c7cdf61fd9e66..22081ffb051315bacbf52454303df39ecfa355ef 100644
+index 607bfbc8b85e19ca75f0fefe764b16d655781948..3d56a093499a8f02a8122cd26f9a6e7afea2644c 100644
 --- a/net/minecraft/world/entity/monster/Strider.java
 +++ b/net/minecraft/world/entity/monster/Strider.java
-@@ -207,7 +207,7 @@ public class Strider extends Animal implements ItemSteerable {
+@@ -220,7 +220,7 @@ public class Strider extends Animal implements ItemSteerable {
          this.goalSelector.addGoal(1, new PanicGoal(this, 1.65));
          this.goalSelector.addGoal(0, new org.purpurmc.purpur.entity.ai.HasRider(this)); // Purpur - Ridables
          this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));

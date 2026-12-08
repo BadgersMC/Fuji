@@ -6,7 +6,7 @@ Subject: [PATCH] reduce enchantment allocations
 reduce allocation of creating entity loot contexts and unmodifiable set boxing
 
 diff --git a/net/minecraft/world/item/enchantment/Enchantment.java b/net/minecraft/world/item/enchantment/Enchantment.java
-index ebe405c0079081b67035f13979e500b15bd0e765..ca37ee9804020f1760bf7915a4471460fe6bfe36 100644
+index 530ef91dca5b6135ae5aa0a88c5eea132223f4a0..01d5079a9128fa627488fb637c7696b659d6680f 100644
 --- a/net/minecraft/world/item/enchantment/Enchantment.java
 +++ b/net/minecraft/world/item/enchantment/Enchantment.java
 @@ -198,9 +198,15 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
@@ -43,10 +43,10 @@ index ebe405c0079081b67035f13979e500b15bd0e765..ca37ee9804020f1760bf7915a4471460
              e -> e.apply(serverLevel, enchantmentLevel, item, entity, entity.position())
          );
 diff --git a/net/minecraft/world/item/enchantment/EnchantmentHelper.java b/net/minecraft/world/item/enchantment/EnchantmentHelper.java
-index 32daa598a75affc810463cc170ea155d992a569b..ff7ae9b5afaa79081e98fb63427d5e6a875779be 100644
+index c802ba41f6803216f1f1c56d5369f7ab713fd9c9..2e5a233b3477eef6f2c3a01068f54532a838425e 100644
 --- a/net/minecraft/world/item/enchantment/EnchantmentHelper.java
 +++ b/net/minecraft/world/item/enchantment/EnchantmentHelper.java
-@@ -132,7 +132,7 @@ public class EnchantmentHelper {
+@@ -131,7 +131,7 @@ public class EnchantmentHelper {
      private static void runIterationOnItem(final ItemStack piece, final EnchantmentHelper.EnchantmentVisitor method) {
          ItemEnchantments enchantments = piece.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
  
@@ -55,7 +55,7 @@ index 32daa598a75affc810463cc170ea155d992a569b..ff7ae9b5afaa79081e98fb63427d5e6a
              method.accept(entry.getKey(), entry.getIntValue());
          }
      }
-@@ -145,7 +145,7 @@ public class EnchantmentHelper {
+@@ -144,7 +144,7 @@ public class EnchantmentHelper {
              if (itemEnchantments != null && !itemEnchantments.isEmpty()) {
                  EnchantedItemInUse itemInUse = new EnchantedItemInUse(piece, slot, owner);
  

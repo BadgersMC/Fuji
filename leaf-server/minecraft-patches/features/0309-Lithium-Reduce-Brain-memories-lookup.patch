@@ -26,10 +26,10 @@ track:
 // SYNC SOURCE END
 
 diff --git a/net/minecraft/world/entity/ai/Brain.java b/net/minecraft/world/entity/ai/Brain.java
-index 5f84ab70a41c4f30276cd895745ea773e671bea6..f576a0a1956e426f7601dc73bd3c13fe3e9e992d 100644
+index 6acbe07db95e13afeab7cc37710b267fc89c85c5..75a80984cd9ace19fd0b5f831de16e3d82f495af 100644
 --- a/net/minecraft/world/entity/ai/Brain.java
 +++ b/net/minecraft/world/entity/ai/Brain.java
-@@ -35,8 +35,9 @@ import net.minecraft.world.entity.schedule.Activity;
+@@ -38,8 +38,9 @@ import net.minecraft.world.entity.schedule.Activity;
  import net.minecraft.world.phys.Vec3;
  import org.jspecify.annotations.Nullable;
  
@@ -40,7 +40,7 @@ index 5f84ab70a41c4f30276cd895745ea773e671bea6..f576a0a1956e426f7601dc73bd3c13fe
      // Leaf start - Replace brain maps with optimized collection
      private final Map<MemoryModuleType<?>, MemorySlot<?>> memories = new it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap<>();
      private final Map<SensorType<? extends Sensor<? super E>>, Sensor<? super E>> sensors = new it.unimi.dsi.fastutil.objects.Reference2ReferenceArrayMap<>();
-@@ -110,6 +111,7 @@ public class Brain<E extends LivingEntity> {
+@@ -113,6 +114,7 @@ public class Brain<E extends LivingEntity> {
  
      private void registerMemory(final MemoryModuleType<?> memoryType) {
          this.memories.putIfAbsent(memoryType, MemorySlot.create());
@@ -48,7 +48,7 @@ index 5f84ab70a41c4f30276cd895745ea773e671bea6..f576a0a1956e426f7601dc73bd3c13fe
      }
  
      public Brain() {
-@@ -162,11 +164,13 @@ public class Brain<E extends LivingEntity> {
+@@ -165,11 +167,13 @@ public class Brain<E extends LivingEntity> {
          this.memories.values().forEach(MemorySlot::clear);
          this.availableBehaviorsByPriorityArray = EMPTY_MAP_ARRAY; // Leaf - Replace brain maps with optimized collection
          this.activeBehaviors = EMPTY_BEHAVIOR_ARRAY; // Leaf - Replace brain maps with optimized collection
@@ -62,7 +62,7 @@ index 5f84ab70a41c4f30276cd895745ea773e671bea6..f576a0a1956e426f7601dc73bd3c13fe
              slot.clear();
          }
      }
-@@ -200,8 +204,10 @@ public class Brain<E extends LivingEntity> {
+@@ -203,8 +207,10 @@ public class Brain<E extends LivingEntity> {
              }
  
              if (value == null) {
@@ -73,7 +73,7 @@ index 5f84ab70a41c4f30276cd895745ea773e671bea6..f576a0a1956e426f7601dc73bd3c13fe
                  slot.set(value, tileToLive);
              }
          }
-@@ -215,8 +221,10 @@ public class Brain<E extends LivingEntity> {
+@@ -218,8 +224,10 @@ public class Brain<E extends LivingEntity> {
              }
  
              if (value == null) {
@@ -84,7 +84,7 @@ index 5f84ab70a41c4f30276cd895745ea773e671bea6..f576a0a1956e426f7601dc73bd3c13fe
                  slot.set(value);
              }
          }
-@@ -408,8 +416,30 @@ public class Brain<E extends LivingEntity> {
+@@ -411,8 +419,30 @@ public class Brain<E extends LivingEntity> {
      }
  
      private void forgetOutdatedMemories() {

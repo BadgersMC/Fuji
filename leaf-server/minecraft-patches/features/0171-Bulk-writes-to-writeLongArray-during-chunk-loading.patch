@@ -5,10 +5,10 @@ Subject: [PATCH] Bulk writes to writeLongArray during chunk loading
 
 
 diff --git a/net/minecraft/network/FriendlyByteBuf.java b/net/minecraft/network/FriendlyByteBuf.java
-index 4f2bd2e89f683bbc148e49cc8262c9b1f4544031..b5910c23bbd97b430812ef242698d0f3acdb3123 100644
+index 754009501b9d92ab25a6d3beec2a8d7a16821f80..d2a6f2e75960d60a945c8f203a7f8d7c3aba4a79 100644
 --- a/net/minecraft/network/FriendlyByteBuf.java
 +++ b/net/minecraft/network/FriendlyByteBuf.java
-@@ -252,7 +252,7 @@ public class FriendlyByteBuf extends ByteBuf {
+@@ -256,7 +256,7 @@ public class FriendlyByteBuf extends ByteBuf {
      }
  
      public FriendlyByteBuf writeLongArray(final long[] longs) {
@@ -17,7 +17,7 @@ index 4f2bd2e89f683bbc148e49cc8262c9b1f4544031..b5910c23bbd97b430812ef242698d0f3
          return this;
      }
  
-@@ -262,7 +262,7 @@ public class FriendlyByteBuf extends ByteBuf {
+@@ -266,7 +266,7 @@ public class FriendlyByteBuf extends ByteBuf {
      }
  
      public FriendlyByteBuf writeFixedSizeLongArray(final long[] longs) {
@@ -26,7 +26,7 @@ index 4f2bd2e89f683bbc148e49cc8262c9b1f4544031..b5910c23bbd97b430812ef242698d0f3
          return this;
      }
  
-@@ -272,6 +272,50 @@ public class FriendlyByteBuf extends ByteBuf {
+@@ -276,6 +276,50 @@ public class FriendlyByteBuf extends ByteBuf {
          }
      }
  

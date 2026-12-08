@@ -1,4 +1,4 @@
-From f35810d9622662eaa7b1b42ab3e194f37a297938 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Martijn Muijsers <martijnmuijsers@live.nl>
 Date: Fri, 13 Nov 2026 07:26:57 -0500
 Subject: [PATCH] Do not log setBlock in far chunks
@@ -39,10 +39,10 @@ SOFTWARE.
 26.4 Snapshot 8 adaptation: gate the current DevUtil far-chunk warning without changing the out-of-range block-write rejection.
 
 diff --git a/net/minecraft/server/level/WorldGenRegion.java b/net/minecraft/server/level/WorldGenRegion.java
-index ef38bc2338da1cfc90a6a5649100c8f13d04ce32..0e672ac3a2dcdc2fa5adf3d5fc4c6f8079fd2338 100644
+index 3f1184201297688f56cf6435425688520ad6b2a7..c7fac46e74c993ecec71cffa531dd0d4ea2bda5a 100644
 --- a/net/minecraft/server/level/WorldGenRegion.java
 +++ b/net/minecraft/server/level/WorldGenRegion.java
-@@ -313,7 +313,7 @@ public class WorldGenRegion implements WorldGenLevel {
+@@ -367,7 +367,7 @@ public class WorldGenRegion implements WorldGenLevel {
              int chunkX = SectionPos.blockToSectionCoord(pos.getX());
              int chunkZ = SectionPos.blockToSectionCoord(pos.getZ());
              // Paper start - Buffer OOB setBlock calls

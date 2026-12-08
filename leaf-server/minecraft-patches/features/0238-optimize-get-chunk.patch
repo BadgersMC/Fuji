@@ -5,10 +5,10 @@ Subject: [PATCH] optimize get chunk
 
 
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 5536f449181eadc956d1326187fc3e02f1d1ce88..54976d8123ff625f773ceb3aebda4f73f90e1151 100644
+index abd6b8b6113af8f14f6392a4c2de3ecbd420c9eb..369867334a344afbc48aa3ae34d12e43affbd3c1 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -1385,12 +1385,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1377,12 +1377,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
              }
          }
          // CraftBukkit end

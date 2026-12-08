@@ -10,7 +10,7 @@ Actually, we can also replace the Rhino with GraalJS to achieve better performan
 there are many people who will use this Purpur feature, we can do it if really needed.
 
 diff --git a/net/minecraft/world/entity/monster/Phantom.java b/net/minecraft/world/entity/monster/Phantom.java
-index 5da6b882a2f42330d7d912dd6edf76ab5f970acb..df9f7ea921601693130ea9d4bd7f6a9438945fa5 100644
+index c71d1a99a034f9fd9b02a3f37c51215cdc017f84..422006634812eb5a34551292f47d3d39bcc39aab 100644
 --- a/net/minecraft/world/entity/monster/Phantom.java
 +++ b/net/minecraft/world/entity/monster/Phantom.java
 @@ -182,10 +182,10 @@ public class Phantom extends Mob implements Enemy {
@@ -54,10 +54,10 @@ index 5da6b882a2f42330d7d912dd6edf76ab5f970acb..df9f7ea921601693130ea9d4bd7f6a94
      public void tick() {
          super.tick();
 diff --git a/net/minecraft/world/entity/monster/Shulker.java b/net/minecraft/world/entity/monster/Shulker.java
-index 4c578c6890b636eab674bb1f18100b14beb10d10..e135fc4985b8de14523b7cfa4d331c7ee55708ea 100644
+index e74cf4645fdfa88706e926f754bf2a29404bbd63..a05b98ddd8a0b6261ccbd012070123ffdb23a77a 100644
 --- a/net/minecraft/world/entity/monster/Shulker.java
 +++ b/net/minecraft/world/entity/monster/Shulker.java
-@@ -536,7 +536,7 @@ public class Shulker extends AbstractGolem implements Enemy {
+@@ -539,7 +539,7 @@ public class Shulker extends AbstractGolem implements Enemy {
              if (!this.level().purpurConfig.shulkerSpawnFromBulletNearbyEquation.isBlank()) {
                  int shulkerCount = this.level().getEntities(EntityTypes.SHULKER, oldAabb.inflate(this.level().purpurConfig.shulkerSpawnFromBulletNearbyRange), Entity::isAlive).size();
                  try {
@@ -67,7 +67,7 @@ index 4c578c6890b636eab674bb1f18100b14beb10d10..e135fc4985b8de14523b7cfa4d331c7e
                      e.printStackTrace();
                      failureChance -= (shulkerCount - 1) / 5.0F;
 diff --git a/net/minecraft/world/entity/monster/cubemob/Slime.java b/net/minecraft/world/entity/monster/cubemob/Slime.java
-index 2472fce146b9122098e9954757b0687b68122404..0e582eab13bfbfa3e973b8308eb01ba1ba1b00ab 100644
+index 9dbf2f66230d92596760ca5621f45c60b6c6d24b..20debae2e978ec56f3f86e8caf8172bd597309b0 100644
 --- a/net/minecraft/world/entity/monster/cubemob/Slime.java
 +++ b/net/minecraft/world/entity/monster/cubemob/Slime.java
 @@ -212,8 +212,26 @@ public class Slime extends AbstractCubeMob implements Enemy {
@@ -100,26 +100,26 @@ index 2472fce146b9122098e9954757b0687b68122404..0e582eab13bfbfa3e973b8308eb01ba1
 +    // Leaf end - Improve Purpur JS expression evaluation
  }
 diff --git a/net/minecraft/world/entity/monster/skeleton/AbstractSkeleton.java b/net/minecraft/world/entity/monster/skeleton/AbstractSkeleton.java
-index d236658c67feaf0563e47411ceab366a61346523..ea54b1d881abb45a166efb6a632027b1ff6c50b9 100644
+index cc3fa2f2c7118e3f67c7651cc8a1af9a101271f0..48c7d6e7e0bfd6247b12041e781a6727fc64c8f0 100644
 --- a/net/minecraft/world/entity/monster/skeleton/AbstractSkeleton.java
 +++ b/net/minecraft/world/entity/monster/skeleton/AbstractSkeleton.java
-@@ -187,7 +187,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
-         double distanceToTarget = Math.sqrt(xd * xd + zd * zd);
-         if (this.level() instanceof ServerLevel serverLevel) {
-             Projectile.Delayed<AbstractArrow> delayedEntity = Projectile.spawnProjectileUsingShootDelayed( // Paper - delayed
--                arrow, serverLevel, projectile, xd, yd + distanceToTarget * 0.2F, zd, 1.6F, serverLevel.purpurConfig.skeletonBowAccuracyMap.getOrDefault(serverLevel.getDifficulty().getId(), this.rangedAttackUncertainty(serverLevel))  // Purpur - skeleton bow accuracy option
-+                arrow, serverLevel, projectile, xd, yd + distanceToTarget * 0.2F, zd, 1.6F, this.leaf$getBowAccuracy(serverLevel) // Leaf - Improve Purpur JS expression evaluation
+@@ -194,7 +194,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
+                 yd + distanceToTarget * arrow.getTrajectoryCorrectionFactor(),
+                 zd,
+                 1.6F,
+-                serverLevel.purpurConfig.skeletonBowAccuracyMap.getOrDefault(serverLevel.getDifficulty().getId(), this.rangedAttackUncertainty(serverLevel)) // Purpur - configurable skeleton bow accuracy
++                this.leaf$getBowAccuracy(serverLevel) // Leaf - Improve Purpur JS expression evaluation
              );
  
              // Paper start - call EntityShootBowEvent
-@@ -206,6 +206,15 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
+@@ -213,6 +213,15 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
          this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
      }
  
 +    // Leaf start - Improve Purpur JS expression evaluation
 +    private float leaf$getBowAccuracy(final ServerLevel serverLevel) {
 +        if (serverLevel.purpurConfig.skeletonBowAccuracyEnabled) {
-+            return serverLevel.purpurConfig.skeletonBowAccuracyMap.getOrDefault(serverLevel.getDifficulty().getId(), this.rangedAttackUncertainty(serverLevel)); // Purpur - skeleton bow accuracy option
++            return serverLevel.purpurConfig.skeletonBowAccuracyMap.getOrDefault(serverLevel.getDifficulty().getId(), this.rangedAttackUncertainty(serverLevel));
 +        }
 +        return this.rangedAttackUncertainty(serverLevel);
 +    }
@@ -129,10 +129,10 @@ index d236658c67feaf0563e47411ceab366a61346523..ea54b1d881abb45a166efb6a632027b1
          return ProjectileUtil.getMobArrow(this, projectile, power, firingWeapon);
      }
 diff --git a/net/minecraft/world/entity/player/Player.java b/net/minecraft/world/entity/player/Player.java
-index db5b482c9eb4134a6575b0516318d588469dd427..e49adb92129b26937c6ae02309798825e2ead43c 100644
+index 2f29cc8ce74f3fbdf7b1f276f8ae5a27d0573fe0..38926fc5497c73cfbebe6b7786269ff09ed3f0f0 100644
 --- a/net/minecraft/world/entity/player/Player.java
 +++ b/net/minecraft/world/entity/player/Player.java
-@@ -1809,7 +1809,10 @@ public abstract class Player extends Avatar implements ContainerUser {
+@@ -1870,7 +1870,10 @@ public abstract class Player extends Avatar implements ContainerUser {
      protected int getBaseExperienceReward(final ServerLevel level) {
          // Purpur start - Add player death exp control options
          if (!level.getGameRules().get(GameRules.KEEP_INVENTORY) && !this.isSpectator()) {
@@ -144,7 +144,7 @@ index db5b482c9eb4134a6575b0516318d588469dd427..e49adb92129b26937c6ae02309798825
              try {
                  toDrop = Math.round(((Number) scriptEngine.eval("let expLevel = " + experienceLevel + "; " +
                      "let expTotal = " + totalExperience + "; " +
-@@ -1819,6 +1822,7 @@ public abstract class Player extends Avatar implements ContainerUser {
+@@ -1880,6 +1883,7 @@ public abstract class Player extends Avatar implements ContainerUser {
                  e.printStackTrace();
                  toDrop = experienceLevel * 7;
              }

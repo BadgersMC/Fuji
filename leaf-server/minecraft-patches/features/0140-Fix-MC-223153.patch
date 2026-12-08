@@ -6,10 +6,10 @@ Subject: [PATCH] Fix MC-223153
 Related MC issue: https://bugs.mojang.com/browse/MC/issues/MC-223153
 
 diff --git a/net/minecraft/world/level/block/Blocks.java b/net/minecraft/world/level/block/Blocks.java
-index 8ea56357240dd25b13f30dd036d4b59453971866..78ce09f82ba09e1897f5df6744d835a51dbe4627 100644
+index 21ae7b62ea1f9a0f71b614ccb8c2db949bae26f0..a407b87b6b72a67dc799015d8ea4c95f16bffdf9 100644
 --- a/net/minecraft/world/level/block/Blocks.java
 +++ b/net/minecraft/world/level/block/Blocks.java
-@@ -5614,6 +5614,7 @@ public class Blocks {
+@@ -5575,6 +5575,7 @@ public class Blocks {
              .mapColor(MapColor.COLOR_ORANGE)
              .instrument(NoteBlockInstrument.BASEDRUM)
              .requiresCorrectToolForDrops()

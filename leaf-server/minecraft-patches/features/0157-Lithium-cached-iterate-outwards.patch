@@ -10,10 +10,10 @@ Licensed under: LGPL-3.0-only (https://www.gnu.org/licenses/lgpl-3.0.html)
 Co-authored-by: MrlingXD <90316914+wling-art@users.noreply.github.com>
 
 diff --git a/net/minecraft/core/BlockPos.java b/net/minecraft/core/BlockPos.java
-index c183047c17386d78f04120b390abcc6f542c7615..8d176d34218d453eb44632e3ce9ef16733b2c271 100644
+index 6673f6939995f56f74638145d1eaccafee78484a..22d4f77a093b7cc9f474695eebac1ca54d95bf45 100644
 --- a/net/minecraft/core/BlockPos.java
 +++ b/net/minecraft/core/BlockPos.java
-@@ -320,6 +320,11 @@ public class BlockPos extends Vec3i {
+@@ -321,6 +321,11 @@ public class BlockPos extends Vec3i {
          };
      }
  
@@ -25,7 +25,7 @@ index c183047c17386d78f04120b390abcc6f542c7615..8d176d34218d453eb44632e3ce9ef167
      public static Iterable<BlockPos> withinManhattan(final BlockPos origin, final int reach) {
          return manhattanOrdered(origin, reach, reach, reach, reach);
      }
-@@ -329,6 +334,12 @@ public class BlockPos extends Vec3i {
+@@ -330,6 +335,12 @@ public class BlockPos extends Vec3i {
      }
  
      public static Iterable<BlockPos> withinBoxByManhattanDistance(final BlockPos origin, final int reachX, final int reachY, final int reachZ) {

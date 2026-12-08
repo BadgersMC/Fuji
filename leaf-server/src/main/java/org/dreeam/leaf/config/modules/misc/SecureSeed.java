@@ -19,6 +19,12 @@ public class SecureSeed extends ConfigModule {
             """
                 安全种子开启后, 所有矿物与结构都将使用1024位的种子进行生成, 无法被破解.""");
 
-        enabled = globalConfig.getBoolean(basePath() + ".enabled", enabled);
+        final boolean requested = globalConfig.getBoolean(basePath() + ".enabled", enabled);
+        // 26.4 removed persisted WorldOptions.featureSeed. Silently falling
+        // back to a 64-bit seed would permanently change generated terrain.
+        if (requested) {
+            throw new IllegalStateException("Fuji 26.4 secure-seed is not yet ported; disable '" + basePath() + ".enabled' to prevent world-generation corruption");
+        }
+        enabled = false;
     }
 }

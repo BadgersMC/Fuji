@@ -5,15 +5,15 @@ Subject: [PATCH] cache biome zoom seed
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index d985df530b7b38b986d5d5e02329f8c4716f300c..e5c402ad0c49e7c6412c4b3f1ddb93ffe8b1e5ea 100644
+index aa95aa168ed35865f5e6e75e5939ecc84ac7253d..7bcd541f061b06a626263078c3532f65a175c9e0 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -1276,7 +1276,7 @@ public final class CraftServer implements Server {
-             net.minecraft.server.Main.forceUpgrade(this.console.storageSource, DataFixers.getDataFixer(), this.console.options.has("eraseCache"), () -> true, contextRegistryAccess, this.console.options.has("recreateRegionFiles"));
+@@ -1196,7 +1196,7 @@ public final class CraftServer implements Server {
+                 loadedWorldData.levelOverrides()
+             );
          }
+-        final WorldGenSettings genSettingsFinal = worldGenSettings;
++        final WorldGenSettings genSettingsFinal = worldGenSettings; // Leaf - biome zoom seed caching belongs to WorldOptions/ServerLevel; Paper now passes WorldGenSettings directly.
  
--        long biomeZoomSeed = BiomeManager.obfuscateSeed(genSettingsFinal.options().seed());
-+        long biomeZoomSeed = genSettingsFinal.options().biomeZoomSeed(); // Leaf - cache biome zoom seed
-         LevelStem customStem = genSettingsFinal.dimensions().get(actualDimension).orElse(null);
-         if (customStem == null) {
-             customStem = levelStemRegistry.getValue(actualDimension);
+         levelStemRegistry = contextRegistryAccess.lookupOrThrow(Registries.LEVEL_STEM);
+ 

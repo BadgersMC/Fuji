@@ -9,10 +9,10 @@ Original project: https://github.com/CraftCanvasMC/Canvas
 It is recommended to enable these options, as the client displays most of these particles already, so the server-side particle logic is not needed
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 1e42a7c3f4e787f48e839caf9d64ce58e89387d1..e8e0b4c9671779a0d17afb18279d9c220e006374 100644
+index 5fb2063e9bff8053612f36241a156f727aa883ce..432e8cc0b82a5fa7c580437a5ac6ebef10f64ab0 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -1022,7 +1022,7 @@ public abstract class Entity
+@@ -1016,7 +1016,7 @@ public abstract class Entity
          }
  
          if (this instanceof ServerPlayer) this.handlePortal(); // CraftBukkit - Moved up to postTick
@@ -21,23 +21,23 @@ index 1e42a7c3f4e787f48e839caf9d64ce58e89387d1..e8e0b4c9671779a0d17afb18279d9c22
              this.spawnSprintParticle();
          }
  
-@@ -2442,6 +2442,7 @@ public abstract class Entity
- 
-         float yt = Mth.floor(this.getY());
+@@ -2469,6 +2469,7 @@ public abstract class Entity
+         BlockPos checkPos = fluidPos != null ? fluidPos : this.blockPosition;
+         float yt = Mth.floor(checkPos.getY()) + this.level.getFluidState(checkPos).getHeight(this.level, checkPos);
  
 +        if (!org.dreeam.leaf.config.modules.opt.ReduceUselessPackets.disableUselessParticles) { // Leaf - Disable Useless Particles
-         for (int i = 0; i < 1.0F + this.dimensions.width() * 20.0F; i++) {
-             double xo = (this.random.nextDouble() * 2.0 - 1.0) * this.dimensions.width();
-             double zo = (this.random.nextDouble() * 2.0 - 1.0) * this.dimensions.width();
-@@ -2456,6 +2457,7 @@ public abstract class Entity
-             double zo = (this.random.nextDouble() * 2.0 - 1.0) * this.dimensions.width();
-             this.level().addParticle(ParticleTypes.SPLASH, this.getX() + xo, yt + 1.0F, this.getZ() + zo, movement.x, movement.y, movement.z);
+         for (int i = 0; i < 1.0F + width * 20.0F; i++) {
+             double xo = (this.random.nextDouble() * 2.0 - 1.0) * width;
+             double zo = (this.random.nextDouble() * 2.0 - 1.0) * width;
+@@ -2481,6 +2482,7 @@ public abstract class Entity
+             double zo = (this.random.nextDouble() * 2.0 - 1.0) * width;
+             this.level().addParticle(ParticleTypes.SPLASH, this.getX() + xo, yt, this.getZ() + zo, movement.x, movement.y, movement.z);
          }
 +        } // Leaf - Disable Useless Particles
  
          this.gameEvent(GameEvent.SPLASH);
      }
-@@ -4228,6 +4230,7 @@ public abstract class Entity
+@@ -4254,6 +4256,7 @@ public abstract class Entity
      }
  
      protected static void sendBubbleColumnParticles(final Level level, final BlockPos pos) {
@@ -46,10 +46,10 @@ index 1e42a7c3f4e787f48e839caf9d64ce58e89387d1..e8e0b4c9671779a0d17afb18279d9c22
              RandomSource random = level.getRandom();
  
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 5d68653b5daddfa989ba4dd3ddc0a43e9208def6..7d9c9b2b9d94a94f8bc775bc2aa0a3cd9c5ae456 100644
+index bd8a18d4d13609a267b895363c1db9909fac48b5..658957cc5d528c01414d002f4a2bfd51d7930b34 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -999,7 +999,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -990,7 +990,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              }
  
              List<ParticleOptions> particles = this.entityData.get(DATA_EFFECT_PARTICLES);
@@ -58,7 +58,7 @@ index 5d68653b5daddfa989ba4dd3ddc0a43e9208def6..7d9c9b2b9d94a94f8bc775bc2aa0a3cd
                  boolean isAmbient = this.entityData.get(DATA_EFFECT_AMBIENCE_ID);
                  int bound = this.isInvisible() ? 15 : 4;
                  int ambientFactor = isAmbient ? 5 : 1;
-@@ -2840,7 +2840,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -2873,7 +2873,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                  this.swapHandItems();
                  break;
              case 60:

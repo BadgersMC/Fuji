@@ -23,10 +23,10 @@ track:
 // SYNC SOURCE END
 
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index a01f41527a5af361efeb136be82667caa3c5b700..349f7fd0058301cf45477a4ce40693a9fd17610f 100644
+index ea75fd74c0b4b29fa01fd33f70410dbf09bd2f69..d033b24f22917fa5c6e25f610b2b4938b5d44db3 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -439,10 +439,13 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -419,10 +419,13 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
          // Leaf end - optimize random tick
  
          Block newBlock = state.getBlock();
@@ -45,11 +45,11 @@ index a01f41527a5af361efeb136be82667caa3c5b700..349f7fd0058301cf45477a4ce40693a9
          if (wasEmpty != isEmpty) {
              this.level.getChunkSource().getLightEngine().updateSectionStatus(pos, isEmpty);
 diff --git a/net/minecraft/world/level/levelgen/Heightmap.java b/net/minecraft/world/level/levelgen/Heightmap.java
-index 22990ffcb40304279530462a72c489e8e1207e08..84a1455c153e2ecbfc3e128903dd83ee9a53e952 100644
+index dfcba9561ae3df04dbb16260233ea990629305f6..31a65f805194590f317d19df6b97596064707f09 100644
 --- a/net/minecraft/world/level/levelgen/Heightmap.java
 +++ b/net/minecraft/world/level/levelgen/Heightmap.java
-@@ -49,6 +49,12 @@ public class Heightmap {
-         this.data = new SimpleBitStorage(heightBits, 256);
+@@ -52,6 +52,12 @@ public class Heightmap {
+         chunk.setHeightmap(toType, from.getRawData());
      }
  
 +    // Leaf start - Lithium - combined heightmap update
@@ -61,7 +61,7 @@ index 22990ffcb40304279530462a72c489e8e1207e08..84a1455c153e2ecbfc3e128903dd83ee
      public static void primeHeightmaps(final ChunkAccess chunk, final Set<Heightmap.Types> types) {
          if (!types.isEmpty()) {
              int size = types.size();
-@@ -131,7 +137,7 @@ public class Heightmap {
+@@ -134,7 +140,7 @@ public class Heightmap {
          return (int)this.heightmapRaw[index] + this.chunk.getMinY(); // Paper - optimise heightmap access
      }
  

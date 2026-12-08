@@ -17,7 +17,7 @@ prominent legal notice accompanying the corresponding source:
 Original patch by HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
 
 diff --git a/net/minecraft/world/item/EnderEyeItem.java b/net/minecraft/world/item/EnderEyeItem.java
-index ab0239a9d32bd937fb8eef9696b8b7d32e89406c..c4142579c30d65baea9b6b249dc27f76077d39e8 100644
+index fd7f464446acd64201664b01a22b3f413e0db318..01736380e67557fc792b00fe62e8ec03c11070b3 100644
 --- a/net/minecraft/world/item/EnderEyeItem.java
 +++ b/net/minecraft/world/item/EnderEyeItem.java
 @@ -64,8 +64,11 @@ public class EnderEyeItem extends Item {
@@ -35,10 +35,10 @@ index ab0239a9d32bd937fb8eef9696b8b7d32e89406c..c4142579c30d65baea9b6b249dc27f76
              }
  
 diff --git a/net/minecraft/world/item/ItemStack.java b/net/minecraft/world/item/ItemStack.java
-index fd2fe6759dd6594a7b26ecfb973a2bb87247f030..f9a0e3fee0b234c9ef9fdcba35a0b64389d01e4b 100644
+index 3c8b8fbd9b0e1e3b37989b87bc06f9a22e2a05c9..93709dbbf62e1f19e2b23752349d1811aee0c22e 100644
 --- a/net/minecraft/world/item/ItemStack.java
 +++ b/net/minecraft/world/item/ItemStack.java
-@@ -387,7 +387,7 @@ public final class ItemStack implements DataComponentHolder, ItemInstance, net.c
+@@ -390,7 +390,7 @@ public final class ItemStack implements DataComponentHolder, ItemInstance, net.c
              ServerLevel level = (ServerLevel) context.getLevel();
              boolean isBonemeal = usedItem == Items.BONE_MEAL;
  
@@ -48,21 +48,32 @@ index fd2fe6759dd6594a7b26ecfb973a2bb87247f030..f9a0e3fee0b234c9ef9fdcba35a0b643
                  level.captureTreeGeneration = isBonemeal;
              }
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index fc2b9c9476f089c56aec3a6cf45f0b60ba16568d..5324975538dc94868a381b1c381c88faa40631b1 100644
+index 211e590c2f5b3bb28a6778953209fe5ee1bb28bc..8b9e4bfe0a21e3ddc539e33129741f77a5769104 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -1274,11 +1274,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1255,16 +1255,26 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          return this.setBlock(pos, fluidState.createLegacyBlock(), Block.UPDATE_ALL | (movedByPiston ? Block.UPDATE_MOVE_BY_PISTON : 0));
      }
  
 +    // Leaf start - propagate block destruction cancellation
      @Override
      public boolean destroyBlock(final BlockPos pos, boolean dropResources, final @Nullable Entity breaker, final int updateLimit) { // Paper - make dropResources non-final
+-        return this.destroyBlock(pos, dropResources, breaker, updateLimit, null); // Paper - Add BlockBreakBlockEvent
 +        return this.destroyBlockWithResult(pos, dropResources, breaker, updateLimit).isChanged();
+     }
+ 
+     @Override
+-    public boolean destroyBlock(final BlockPos pos, boolean dropResources, final @Nullable Entity breaker, final int updateLimit, final @Nullable BlockPos source) { // Paper - Add BlockBreakBlockEvent
++    public boolean destroyBlock(final BlockPos pos, final boolean dropResources, final @Nullable Entity breaker, final int updateLimit, final @Nullable BlockPos source) {
++        return this.destroyBlockWithResult(pos, dropResources, breaker, updateLimit, source).isChanged();
 +    }
 +
 +    @Override
-+    public LevelWriter.DestroyBlockResult destroyBlockWithResult(final BlockPos pos, boolean dropResources, final @Nullable Entity breaker, final int updateLimit) {
++    public LevelWriter.DestroyBlockResult destroyBlockWithResult(final BlockPos pos, final boolean dropResources, final @Nullable Entity breaker, final int updateLimit) {
++        return this.destroyBlockWithResult(pos, dropResources, breaker, updateLimit, null);
++    }
++
++    private LevelWriter.DestroyBlockResult destroyBlockWithResult(final BlockPos pos, boolean dropResources, final @Nullable Entity breaker, final int updateLimit, final @Nullable BlockPos source) {
          BlockState blockState = this.getBlockState(pos);
          if (blockState.isAir()) {
 -            return false;
@@ -70,7 +81,7 @@ index fc2b9c9476f089c56aec3a6cf45f0b60ba16568d..5324975538dc94868a381b1c381c88fa
          }
  
          // Paper start - BlockDestroyEvent; while the above removeBlock method looks very similar
-@@ -1291,7 +1297,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1277,7 +1287,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          if (com.destroystokyo.paper.event.block.BlockDestroyEvent.getHandlerList().getRegisteredListeners().length > 0) {
              com.destroystokyo.paper.event.block.BlockDestroyEvent event = new com.destroystokyo.paper.event.block.BlockDestroyEvent(org.bukkit.craftbukkit.block.CraftBlock.at(this, pos), fluidState.createLegacyBlock().asBlockData(), effectType.asBlockData(), xp, dropResources);
              if (!event.callEvent()) {
@@ -79,7 +90,7 @@ index fc2b9c9476f089c56aec3a6cf45f0b60ba16568d..5324975538dc94868a381b1c381c88fa
              }
              effectType = ((CraftBlockData) event.getEffectBlock()).getState();
              playEffect = event.playEffect();
-@@ -1315,8 +1321,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1307,8 +1317,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
              this.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(breaker, blockState));
          }
  
@@ -91,12 +102,12 @@ index fc2b9c9476f089c56aec3a6cf45f0b60ba16568d..5324975538dc94868a381b1c381c88fa
      public void addDestroyBlockEffect(final BlockPos pos, final BlockState blockState) {
      }
 diff --git a/net/minecraft/world/level/LevelWriter.java b/net/minecraft/world/level/LevelWriter.java
-index dd58383b5838230c918c5754a213a6c7fcb3cd5d..0fe109564ca16c346f16eacaf55cd46c2ebdda27 100644
+index d276cf279aa5bebdddec5af34019b06e6c99c241..65c1d8eccdbdefa0cb493c0a34ff95424d13bee1 100644
 --- a/net/minecraft/world/level/LevelWriter.java
 +++ b/net/minecraft/world/level/LevelWriter.java
-@@ -29,6 +29,26 @@ public interface LevelWriter {
- 
-     boolean destroyBlock(BlockPos pos, boolean dropResources, @Nullable Entity breaker, int updateLimit);
+@@ -35,6 +35,26 @@ public interface LevelWriter {
+     }
+     // Paper end - Add BlockBreakBlockEvent
  
 +    // Leaf start - propagate block destruction cancellation
 +    default DestroyBlockResult destroyBlockWithResult(final BlockPos pos, final boolean dropResources, final @Nullable Entity breaker, final int updateLimit) {

@@ -5,7 +5,7 @@ Subject: [PATCH] sakura paperApi File Patches
 
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index 7551fb654b45bcf88f67a3752314ec3929e617cb..caef8997dde4f58d175f978487ed8d3d2a7c2d82 100644
+index f0440b4f35e6ca602fa4eb7435e9a1733eb91cd5..14e9527d81d7283b05c015629e4a79dd2c05f7ff 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
 @@ -127,6 +127,20 @@ public final class Bukkit {
@@ -30,10 +30,10 @@ index 7551fb654b45bcf88f67a3752314ec3929e617cb..caef8997dde4f58d175f978487ed8d3d
       * Gets the name of this server implementation.
       *
 diff --git a/src/main/java/org/bukkit/World.java b/src/main/java/org/bukkit/World.java
-index e375da30511cb1f8180cfd0c75137c825510b558..35c9a71c6e9da13d4d5c0899d8fbe639f01edf14 100644
+index 5f5ffd65b4b6ff349953329753de7c6c409d1fb1..35843001dc0ca8ab9a0a9b18003a74bcd8bd6f7d 100644
 --- a/src/main/java/org/bukkit/World.java
 +++ b/src/main/java/org/bukkit/World.java
-@@ -4807,6 +4807,11 @@ public interface World extends RegionAccessor, WorldInfo, PluginMessageRecipient
+@@ -4870,6 +4870,11 @@ public interface World extends RegionAccessor, WorldInfo, PluginMessageRecipient
      void setSendViewDistance(int viewDistance);
      // Paper end - view distance api
  
@@ -46,10 +46,10 @@ index e375da30511cb1f8180cfd0c75137c825510b558..35c9a71c6e9da13d4d5c0899d8fbe639
       * Gets all generated structures that intersect the chunk at the given
       * coordinates. <br>
 diff --git a/src/main/java/org/bukkit/entity/Entity.java b/src/main/java/org/bukkit/entity/Entity.java
-index b421957fdcdf4b99e663d2f11468f273b91c3ddb..b9ac9f3c78c7ef70dfa962048751baa5d6199861 100644
+index 8e96e4b4ceb27e3e8edb1de447ef197f2ca5e4dd..03db382f961035bc2a6dce5792cc226caa5ac54c 100644
 --- a/src/main/java/org/bukkit/entity/Entity.java
 +++ b/src/main/java/org/bukkit/entity/Entity.java
-@@ -52,6 +52,22 @@ import org.jetbrains.annotations.UnmodifiableView;
+@@ -53,6 +53,22 @@ import org.jetbrains.annotations.UnmodifiableView;
   */
  public interface Entity extends Metadatable, CommandSender, Nameable, PersistentDataHolder, HoverEventSource<HoverEvent.ShowEntity>, net.kyori.adventure.sound.Sound.Emitter, net.kyori.adventure.sound.Sound.Source.Provider, DataComponentView {
  
@@ -103,10 +103,10 @@ index 341757ab54cf06af1d99e43764ffd4ac2676eb32..03dbe318a9c0bf824a40edac7da70cdc
      @Override
      default net.kyori.adventure.identity.Identity identity() {
 diff --git a/src/main/java/org/bukkit/entity/SulfurCube.java b/src/main/java/org/bukkit/entity/SulfurCube.java
-index 580b78082a080e339a5197d77b4ecc9415481736..d4be856f7cf2be3b2aac9ee22d2ba0e2f88e4232 100644
+index 98b917105eee7a09d422d14cc8fb706aa7af159f..5c2d6ba20455361d899ee80124a4810c8aa603bd 100644
 --- a/src/main/java/org/bukkit/entity/SulfurCube.java
 +++ b/src/main/java/org/bukkit/entity/SulfurCube.java
-@@ -18,7 +18,7 @@ import org.jspecify.annotations.NullMarked;
+@@ -20,7 +20,7 @@ import org.jspecify.annotations.NullMarked;
   * Represents a Sulfur Cube.
   */
  @NullMarked

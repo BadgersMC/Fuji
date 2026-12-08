@@ -16,10 +16,10 @@ As part of: Akarin (https://github.com/Akarin-project/Akarin)
 Licensed under: GPL-3.0-only (https://www.gnu.org/licenses/gpl-3.0.html)
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 691534912d2a09f4991fee84e086d83a7f6fcc89..b18410f8ebe1d3fe7cbea46bd303633522fa2f27 100644
+index a33b985c7a3c45a6239787033ba59ab693b23197..a50800f5ee3ca97d800a13c8ec6b3ee6cc5ec46d 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -2523,8 +2523,8 @@ public abstract class Entity
+@@ -2528,8 +2528,8 @@ public abstract class Entity
      }
  
      public void push(final Entity entity) {

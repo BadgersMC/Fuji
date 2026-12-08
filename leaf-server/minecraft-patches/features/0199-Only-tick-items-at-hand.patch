@@ -5,11 +5,11 @@ Subject: [PATCH] Only tick items at hand
 
 
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index aad3c8ae06b1c4fac2637737e8678257c9926cea..ee3682cdea31532dfc5855e8f52ad891e8f7374e 100644
+index 3ed6438d0dffd2f33ba949db5b39e937abcee1f1..ac4e75e35ed28a366807b73856a3216daff7a7cb 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -861,12 +861,19 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
-                 } // Gale - Hydrinity - increase time statistics in intervals
+@@ -911,12 +911,19 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+             // Paper end - Rework map holder tracking
              }
  
 +            // Leaf start - Only tick items at hand
@@ -29,10 +29,10 @@ index aad3c8ae06b1c4fac2637737e8678257c9926cea..ee3682cdea31532dfc5855e8f52ad891
              if (this.getHealth() != this.lastSentHealth
                  || this.lastSentFood != this.foodData.getFoodLevel()
 diff --git a/net/minecraft/world/entity/player/Player.java b/net/minecraft/world/entity/player/Player.java
-index 62041c206b2ae2a2f19230a2217a89cbdd9b0953..db5b482c9eb4134a6575b0516318d588469dd427 100644
+index ae0374624e0e1a8b4cbd8ef380f42c785bab8884..2f29cc8ce74f3fbdf7b1f276f8ae5a27d0573fe0 100644
 --- a/net/minecraft/world/entity/player/Player.java
 +++ b/net/minecraft/world/entity/player/Player.java
-@@ -528,7 +528,13 @@ public abstract class Player extends Avatar implements ContainerUser {
+@@ -543,7 +543,13 @@ public abstract class Player extends Avatar implements ContainerUser {
          }
  
          this.tickRegeneration();

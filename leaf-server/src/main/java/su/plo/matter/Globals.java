@@ -37,14 +37,12 @@ public class Globals {
     }
 
     public static void setupGlobals(ServerLevel world) {
-        if (!org.dreeam.leaf.config.modules.misc.SecureSeed.enabled) return;
-
-        long[] seed = world.getServer().getWorldGenSettings().options().featureSeed();
-        System.arraycopy(seed, 0, worldSeed, 0, WORLD_SEED_LONGS);
-        int worldIndex = Iterables.indexOf(world.getServer().levelKeys(), it -> it == world.dimension());
-        if (worldIndex == -1)
-            worldIndex = world.getServer().levelKeys().size(); // if we are in world construction it may not have been added to the map yet
-        dimension.set(worldIndex);
+        // Fail closed if a plugin bypasses the disabled Leaf config. A
+        // reconstructed 1024-bit seed would corrupt deterministic worldgen.
+        if (org.dreeam.leaf.config.modules.misc.SecureSeed.enabled) {
+            throw new IllegalStateException(
+                "Fuji 26.4 secure-seed generation is blocked until persisted WorldOptions support is restored");
+        }
     }
 
     public static long[] createRandomWorldSeed() {

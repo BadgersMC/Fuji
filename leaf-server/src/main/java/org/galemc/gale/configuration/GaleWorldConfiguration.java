@@ -8,7 +8,6 @@ import io.papermc.paper.configuration.ConfigurationPart;
 import io.papermc.paper.configuration.PaperConfigurations;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
-import org.spigotmc.SpigotWorldConfig;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 
 @SuppressWarnings({"FieldCanBeLocal", "FieldMayBeFinal", "InnerClassMayBeStatic"})
@@ -16,11 +15,9 @@ public class GaleWorldConfiguration extends ConfigurationPart {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int CURRENT_VERSION = 1;
 
-    private transient final SpigotWorldConfig spigotConfig;
     private transient final Identifier worldKey;
 
-    public GaleWorldConfiguration(SpigotWorldConfig spigotConfig, Identifier worldKey) {
-        this.spigotConfig = spigotConfig;
+    public GaleWorldConfiguration(Identifier worldKey) {
         this.worldKey = worldKey;
     }
 

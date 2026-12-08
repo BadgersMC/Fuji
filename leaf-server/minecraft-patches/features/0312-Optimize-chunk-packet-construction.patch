@@ -5,7 +5,7 @@ Subject: [PATCH] Optimize chunk packet construction
 
 
 diff --git a/net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData.java b/net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData.java
-index 06f0088b4bdbd86c5942d523889386a81764a240..18d8d65e8a1d128ce8e737650cb9452c4379773b 100644
+index a7eddce16fa0984db0ac98ef17b856ee2bfae7dc..32e16090885ef94ee12e879e87787931bfca0ce4 100644
 --- a/net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData.java
 +++ b/net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData.java
 @@ -68,10 +68,14 @@ public class ClientboundLevelChunkPacketData {
@@ -28,7 +28,7 @@ index 06f0088b4bdbd86c5942d523889386a81764a240..18d8d65e8a1d128ce8e737650cb9452c
          // Paper start - Anti-Xray - Add chunk packet info
          if (chunkPacketInfo != null) {
 @@ -81,17 +85,17 @@ public class ClientboundLevelChunkPacketData {
-         this.blockEntitiesData = Lists.newArrayList();
+         this.blockEntitiesData = new ArrayList<>();
          int totalTileEntities = 0; // Paper - Handle oversized block entities in chunks
  
 -        for (Entry<BlockPos, BlockEntity> entry : levelChunk.getBlockEntities().entrySet()) {

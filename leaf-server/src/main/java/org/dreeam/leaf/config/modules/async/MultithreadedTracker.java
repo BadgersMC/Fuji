@@ -1,6 +1,5 @@
 package org.dreeam.leaf.config.modules.async;
 
-import org.dreeam.leaf.async.tracker.AsyncTracker;
 import org.dreeam.leaf.config.ConfigModule;
 import org.dreeam.leaf.config.ConfigCategory;
 import org.dreeam.leaf.config.LeafConfig;
@@ -34,16 +33,21 @@ public class MultithreadedTracker extends ConfigModule {
         }
         asyncTrackerInitialized = true;
 
-        enabled = globalConfig.getBoolean(basePath() + ".enabled", false);
+        final boolean requested = globalConfig.getBoolean(basePath() + ".enabled", false);
+        // Moonrise owns synchronous nearby-player tracking until Leaf's
+        // asynchronous ServerEntity/TrackedEntity contracts are fully ported.
+        // A 26.3 tracker cannot safely run on 26.4 without those contracts.
+        if (requested) {
+            LeafConfig.LOGGER.warn("Fuji 26.4: async-entity-tracker is disabled until its Moonrise integration passes concurrency tests");
+        }
+        enabled = false;
         threads = globalConfig.getInt(basePath() + ".threads", 0);
         if (threads <= 0) {
             threads = Math.min(Runtime.getRuntime().availableProcessors() / 2, 4);
         }
         threads = Math.max(threads, 1);
 
-        if (enabled) {
-            LeafConfig.LOGGER.info("Using {} threads for Async Entity Tracker", threads);
-            AsyncTracker.init();
-        }
+        // No asynchronous tracker threads are created. The synchronous
+        // Moonrise tracker is authoritative and remains enabled.
     }
 }

@@ -5,10 +5,10 @@ Subject: [PATCH] thread unsafe chunk map
 
 
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
-index c94f43f8fe840c6186c7595c54fd91c89f4a1789..4c028e589a7c2034d18936e6fe24ef4ac65c2434 100644
+index f6491da4948060d587e208888a2ce1d8116a5c96..3e60cb10895a8d175112a66619936f8804b53764 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkHolderManager.java
-@@ -81,6 +81,7 @@ public final class ChunkHolderManager {
+@@ -82,6 +82,7 @@ public final class ChunkHolderManager {
      final ChunkUnloadQueue unloadQueue;
  
      private final ConcurrentChainedLong2ReferenceHashTable<NewChunkHolder> chunkHolders = ConcurrentChainedLong2ReferenceHashTable.createWithCapacity(ConcurrentChainedLong2ReferenceHashTable.defaultCapacity(), 0.25f);
@@ -16,30 +16,30 @@ index c94f43f8fe840c6186c7595c54fd91c89f4a1789..4c028e589a7c2034d18936e6fe24ef4a
      private final ServerLevel world;
      private final ChunkTaskScheduler taskScheduler;
      private long currentTick;
-@@ -116,6 +117,7 @@ public final class ChunkHolderManager {
+@@ -117,6 +118,7 @@ public final class ChunkHolderManager {
          this.taskScheduler = taskScheduler;
          this.ticketLockArea = new ReentrantAreaLock(taskScheduler.getChunkSystemLockShift());
          this.unloadQueue = new ChunkUnloadQueue(((ChunkSystemServerLevel)world).moonrise$getRegionChunkShift());
-+        this.chunkHoldersNoSync = new org.dreeam.leaf.world.ChunkCache<>(world.getChunkSource().mainThread); // Leaf - thread unsafe chunk map
++        this.chunkHoldersNoSync = new org.dreeam.leaf.world.ChunkCache<>(Thread.currentThread()); // Leaf - thread unsafe chunk map
      }
  
      public boolean processTicketUpdates(final int chunkX, final int chunkZ) {
-@@ -383,6 +385,7 @@ public final class ChunkHolderManager {
+@@ -384,6 +386,7 @@ public final class ChunkHolderManager {
                  if (current == null) {
                      // must create
                      current = ChunkHolderManager.this.createChunkHolder(key);
-+                    ChunkHolderManager.this.chunkHoldersNoSync.put(key, current); // Leaf - thread unsafe chunk map
++                    if (org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS) ChunkHolderManager.this.chunkHoldersNoSync.put(key, current); // Leaf - thread unsafe chunk map
                      ChunkHolderManager.this.chunkHolders.put(key, current);
                      current.updateTicketLevel(newLevel);
                  } else {
-@@ -926,11 +929,24 @@ public final class ChunkHolderManager {
+@@ -927,11 +930,24 @@ public final class ChunkHolderManager {
      }
  
      public NewChunkHolder getChunkHolder(final int chunkX, final int chunkZ) {
 -        return this.chunkHolders.get(CoordinateUtils.getChunkKey(chunkX, chunkZ));
 +        // Leaf start - thread unsafe chunk map
 +        final long position = CoordinateUtils.getChunkKey(chunkX, chunkZ);
-+        if (this.chunkHoldersNoSync.isSameThread()) {
++        if (org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS && this.chunkHoldersNoSync.isSameThread()) {
 +            return this.chunkHoldersNoSync.get(position);
 +        } else {
 +            return this.chunkHolders.get(position);
@@ -50,7 +50,7 @@ index c94f43f8fe840c6186c7595c54fd91c89f4a1789..4c028e589a7c2034d18936e6fe24ef4a
      public NewChunkHolder getChunkHolder(final long position) {
 -        return this.chunkHolders.get(position);
 +        // Leaf start - thread unsafe chunk map
-+        if (this.chunkHoldersNoSync.isSameThread()) {
++        if (org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS && this.chunkHoldersNoSync.isSameThread()) {
 +            return this.chunkHoldersNoSync.get(position);
 +        } else {
 +            return this.chunkHolders.get(position);
@@ -59,58 +59,60 @@ index c94f43f8fe840c6186c7595c54fd91c89f4a1789..4c028e589a7c2034d18936e6fe24ef4a
      }
  
      public void raisePriority(final int x, final int z, final Priority priority) {
-@@ -989,6 +1005,7 @@ public final class ChunkHolderManager {
+@@ -990,6 +1006,7 @@ public final class ChunkHolderManager {
          }
  
          current = this.createChunkHolder(position);
-+        this.chunkHoldersNoSync.put(position, current); // Leaf - thread unsafe chunk map
++        if (org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS) this.chunkHoldersNoSync.put(position, current); // Leaf - thread unsafe chunk map
          this.chunkHolders.put(position, current);
  
  
-@@ -1185,7 +1202,11 @@ public final class ChunkHolderManager {
+@@ -1186,7 +1203,11 @@ public final class ChunkHolderManager {
          this.autoSaveQueue.remove(holder);
          ((ChunkSystemServerChunkCache)this.world.getChunkSource()).moonrise$chunkHolderUnload(holder);
          PlatformHooks.get().onChunkHolderDelete(this.world, holder.vanillaChunkHolder);
 -        this.chunkHolders.remove(CoordinateUtils.getChunkKey(holder.chunkX, holder.chunkZ));
 +        // Leaf start - thread unsafe chunk map
 +        long position = CoordinateUtils.getChunkKey(holder.chunkX, holder.chunkZ);
-+        this.chunkHoldersNoSync.remove(position);
++        if (org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS) this.chunkHoldersNoSync.remove(position);
 +        this.chunkHolders.remove(position);
 +        // Leaf end - thread unsafe chunk map
      }
  
      // note: never call while inside the chunk system, this will absolutely break everything
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index dcd5fcbedf4bf73c0bfd99340bbdbebce45d666d..09d20c03ab1940e783d7aa9330fe9d40160adb14 100644
+index fad8e7614dcf5b047f2a3680f248080157e10f6b..36bd986130dafa4f25238c167d88058196d59c18 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1928,6 +1928,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1937,6 +1937,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                  serverLevelTickingSemaphore.acquire();
                  tasks.add(
                      level.tickExecutor.submit(() -> {
-+                        level.getChunkSource().fullChunksNonSync.setThread(); // Leaf - thread unsafe chunk map
-+                        level.moonrise$getChunkTaskScheduler().chunkHolderManager.chunkHoldersNoSync.setThread(); // Leaf - thread unsafe chunk map
++                        if (org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS) {
++                            level.getChunkSource().fullChunksNonSync.setThread();
++                            level.moonrise$getChunkTaskScheduler().chunkHolderManager.chunkHoldersNoSync.setThread();
++                        }
                          ca.spottedleaf.moonrise.common.util.TickThread.ServerLevelTickThread currentThread = (ca.spottedleaf.moonrise.common.util.TickThread.ServerLevelTickThread) Thread.currentThread();
                          currentThread.currentTickingServerLevel = level;
                          try {
-@@ -1945,8 +1947,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
-             profiler.pop();
+@@ -1955,7 +1959,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
              level.explosionDensityCache.clear(); // Paper - Optimize explosions
          }
--            while (!tasks.isEmpty()) {
+             while (tasks != null && !tasks.isEmpty()) { // Leaf - Avoid allocating world tick queue without PWT
 -                tasks.poll().get();
-+            while (tasks != null && !tasks.isEmpty()) { // Leaf - Avoid allocating world tick queue without PWT
-+                final ServerLevel serverLevel = tasks.poll().get(); // Leaf - thread unsafe chunk map
-+                serverLevel.getChunkSource().fullChunksNonSync.setThread(); // Leaf - thread unsafe chunk map
-+                serverLevel.moonrise$getChunkTaskScheduler().chunkHolderManager.chunkHoldersNoSync.setThread(); // Leaf - thread unsafe chunk map
++                final ServerLevel serverLevel = tasks.poll().get();
++                if (org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS) {
++                    serverLevel.getChunkSource().fullChunksNonSync.setThread();
++                    serverLevel.moonrise$getChunkTaskScheduler().chunkHolderManager.chunkHoldersNoSync.setThread();
++                }
              }
          } catch (java.lang.InterruptedException | java.util.concurrent.ExecutionException e) {
              throw new RuntimeException(e); // Propagate exception
 diff --git a/net/minecraft/server/level/ServerChunkCache.java b/net/minecraft/server/level/ServerChunkCache.java
-index 4a7931b500e8b7691a0bebf98e2b9e84c5185a94..1a2b83d61346fce3bc37a7a4bfd0cca4fd06c8ae 100644
+index f9af88b739d0d1d08e1026430c308d2f7e1a7343..4e743b62e5953f9ad60e9e7265e25d8ff014ba9b 100644
 --- a/net/minecraft/server/level/ServerChunkCache.java
 +++ b/net/minecraft/server/level/ServerChunkCache.java
-@@ -79,6 +79,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -82,6 +82,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
      private NaturalSpawner.@Nullable AsyncSpawnCostSampler asyncSpawnCostSampler; // Leaf - Pufferfish - async mob spawning
      // Paper start
      public final ca.spottedleaf.concurrentutil.map.concurrent.longs.ConcurrentChainedLong2ReferenceHashTable<net.minecraft.world.level.chunk.LevelChunk> fullChunks = ca.spottedleaf.concurrentutil.map.concurrent.longs.ConcurrentChainedLong2ReferenceHashTable.createWithCapacity(ca.spottedleaf.concurrentutil.map.concurrent.longs.ConcurrentChainedLong2ReferenceHashTable.defaultCapacity(), 0.25f);
@@ -118,16 +120,16 @@ index 4a7931b500e8b7691a0bebf98e2b9e84c5185a94..1a2b83d61346fce3bc37a7a4bfd0cca4
      public int getFullChunksCount() {
          return this.fullChunks.size();
      }
-@@ -89,16 +90,27 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -92,16 +93,27 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
      @Override
      public final void moonrise$setFullChunk(final int chunkX, final int chunkZ, final LevelChunk chunk) {
          final long key = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(chunkX, chunkZ);
 +        // Leaf start - thread unsafe chunk map
          if (chunk == null) {
-+            this.fullChunksNonSync.remove(key);
++            if (org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS) this.fullChunksNonSync.remove(key);
              this.fullChunks.remove(key);
          } else {
-+            this.fullChunksNonSync.put(key,chunk);
++            if (org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS) this.fullChunksNonSync.put(key,chunk);
              this.fullChunks.put(key, chunk);
          }
 +        // Leaf end - thread unsafe chunk map
@@ -138,7 +140,7 @@ index 4a7931b500e8b7691a0bebf98e2b9e84c5185a94..1a2b83d61346fce3bc37a7a4bfd0cca4
 -        return this.fullChunks.get(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(chunkX, chunkZ));
 +        // Leaf start - thread unsafe chunk map
 +        long key = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(chunkX, chunkZ);
-+        if (this.fullChunksNonSync.isSameThread()) {
++        if (org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS && this.fullChunksNonSync.isSameThread()) {
 +            return this.fullChunksNonSync.get(key);
 +        } else {
 +            return this.fullChunks.get(key);
@@ -147,7 +149,7 @@ index 4a7931b500e8b7691a0bebf98e2b9e84c5185a94..1a2b83d61346fce3bc37a7a4bfd0cca4
      }
  
      @Override
-@@ -207,6 +219,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -210,6 +222,7 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
          this.mainThreadProcessor = new ServerChunkCache.MainThreadExecutor(level);
          this.mainThread = Thread.currentThread();
          Path dataFolder = levelStorage.getDimensionPath(level.dimension()).resolve("data");
@@ -155,14 +157,14 @@ index 4a7931b500e8b7691a0bebf98e2b9e84c5185a94..1a2b83d61346fce3bc37a7a4bfd0cca4
  
          try {
              FileUtil.createDirectoriesSafe(dataFolder);
-@@ -284,7 +297,14 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -287,7 +300,14 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
  
      @Nullable
      public LevelChunk getChunkAtIfLoadedImmediately(int x, int z) {
 -        return this.fullChunks.get(ChunkPos.pack(x, z));
 +        // Leaf start - thread unsafe chunk map
 +        long key = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(x, z);
-+        if (this.fullChunksNonSync.isSameThread()) {
++        if (org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS && this.fullChunksNonSync.isSameThread()) {
 +            return this.fullChunksNonSync.get(key);
 +        } else {
 +            return this.fullChunks.get(key);
@@ -171,41 +173,41 @@ index 4a7931b500e8b7691a0bebf98e2b9e84c5185a94..1a2b83d61346fce3bc37a7a4bfd0cca4
      }
      // Paper end
  
-@@ -313,7 +333,8 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -316,7 +336,8 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
      public @Nullable ChunkAccess getChunk(final int x, final int z, final ChunkStatus targetStatus, final boolean loadOrGenerate) {
          // Paper start - rewrite chunk system
          if (targetStatus == ChunkStatus.FULL) {
 -            final LevelChunk ret = this.fullChunks.get(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(x, z));
 +            long key = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(x, z); // Leaf - thread unsafe chunk map
-+            final LevelChunk ret = this.fullChunksNonSync.isSameThread() ? this.fullChunksNonSync.get(key) : this.fullChunks.get(key); // Leaf - thread unsafe chunk map
++            final LevelChunk ret = org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS && this.fullChunksNonSync.isSameThread() ? this.fullChunksNonSync.get(key) : this.fullChunks.get(key); // Leaf - thread unsafe chunk map
  
              if (ret != null) {
                  return ret;
-@@ -329,7 +350,8 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -332,7 +353,8 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
      @Override
      public @Nullable LevelChunk getChunkNow(final int x, final int z) {
          // Paper start - rewrite chunk system
 -        final LevelChunk ret = this.fullChunks.get(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(x, z));
 +        long key = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(x, z); // Leaf - thread unsafe chunk map
-+        final LevelChunk ret = this.fullChunksNonSync.isSameThread() ? this.fullChunksNonSync.get(key) : this.fullChunks.get(key); // Leaf - thread unsafe chunk map
++        final LevelChunk ret = org.dreeam.leaf.world.ChunkCache.ENABLE_UNSYNCHRONIZED_LOOKUPS && this.fullChunksNonSync.isSameThread() ? this.fullChunksNonSync.get(key) : this.fullChunks.get(key); // Leaf - thread unsafe chunk map
          if (!ca.spottedleaf.moonrise.common.PlatformHooks.get().hasCurrentlyLoadingChunk()) {
              return ret;
          }
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 198794230393599126c166626168c3ca08630afa..5536f449181eadc956d1326187fc3e02f1d1ce88 100644
+index 3289436041153039ed6bc1a1c145c5c0a5d25271..abd6b8b6113af8f14f6392a4c2de3ecbd420c9eb 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -1040,6 +1040,16 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1025,6 +1025,16 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          // Paper end - Perf: make sure loaded chunks get the inlined variant of this function
      }
  
 +    // Leaf start - thread unsafe chunk map
 +    public final @Nullable LevelChunk getChunkAtIfLoadedUnchecked(final int x, final int z) {
-+        return ((ServerLevel) this).getChunkSource().fullChunksNonSync.get(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(x, z));
++        return this.getChunkIfLoaded(x, z); // Safe lookup until the unsynchronized cache is validated
 +    }
 +
 +    public final @Nullable BlockState getBlockStateIfLoadedUnchecked(final int x, final int y, final int z) {
-+        LevelChunk chunk = ((ServerLevel) this).getChunkSource().fullChunksNonSync.get(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(x >> 4, z >> 4));
++        LevelChunk chunk = this.getChunkAtIfLoadedUnchecked(x >> 4, z >> 4);
 +        return chunk == null ? null : chunk.getBlockStateFinal(x, y, z);
 +    }
 +    // Leaf end - thread unsafe chunk map

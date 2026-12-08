@@ -14,10 +14,10 @@ ThreadUnsafeRandom (Moonrise): 102,265,100 ns
 SimpleThreadUnsafeRandom (Moonrise): 97,054,600 ns
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/generator/CustomChunkGenerator.java b/src/main/java/org/bukkit/craftbukkit/generator/CustomChunkGenerator.java
-index 2ff2b0844e9a8d4cdd9c9ffb49b85d8643fd3776..025e51b6bd480f41e5e1e567fae56d01fb527c8b 100644
+index 69910b4b60d02f948471970a6dce142a66ab2b68..54dc7a47ca41cac3e396bcac051824b50eed0c9d 100644
 --- a/src/main/java/org/bukkit/craftbukkit/generator/CustomChunkGenerator.java
 +++ b/src/main/java/org/bukkit/craftbukkit/generator/CustomChunkGenerator.java
-@@ -107,7 +107,7 @@ public class CustomChunkGenerator extends InternalChunkGenerator {
+@@ -103,7 +103,7 @@ public class CustomChunkGenerator extends InternalChunkGenerator {
      }
  
      private static WorldgenRandom getSeededRandom() {

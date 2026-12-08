@@ -10,10 +10,10 @@ Leaf (After): ~628ms (-96%)
 This should help for massive hopper chains or hopper matrix.
 
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index abbc80acb7c086c6e1fd2b077cc1182bf623c39d..888dcbc1d88b4294cf8c1a523d2057bc372c71c6 100644
+index ccb999bb46a9675fd80c6a480c706e2e968c6bbd..3d82a1f3cfac0f5e56642868a209480b06bbb019 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -1062,15 +1062,28 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -1047,15 +1047,28 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
      private static class RebindableTickingBlockEntityWrapper implements TickingBlockEntity {
          private TickingBlockEntity ticker;
          private BlockPos cachedPos; // Leaf - Cache tile entity position
@@ -42,7 +42,7 @@ index abbc80acb7c086c6e1fd2b077cc1182bf623c39d..888dcbc1d88b4294cf8c1a523d2057bc
          }
  
          @Override
-@@ -1080,6 +1093,11 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -1065,6 +1078,11 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
  
          @Override
          public boolean isRemoved() {

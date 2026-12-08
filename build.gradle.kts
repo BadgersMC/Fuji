@@ -63,8 +63,8 @@ project(":leaf-server") {
 
 paperweight {
     upstreams.paper {
-        // Experimental 26.4 port: use Fain's Frontier Paper snapshot instead of upstream Paper.
-        repo = github("FainNeito", "Frontier-Paper-26.4")
+        // Experimental 26.4 RC2 port: use the official Paper alpha baseline.
+        repo = github("PaperMC", "Paper")
         ref = providers.gradleProperty("paperCommit")
 
         patchFile {

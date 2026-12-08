@@ -1,0 +1,286 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fuji Migration <fuji-migration@localhost>
+Date: Tue, 8 Dec 2026 17:24:45 -0500
+Subject: [PATCH] Adapt compiler-reported API changes to Paper 26.4
+
+
+diff --git a/net/minecraft/core/dispenser/EquipDispenseBehavior.java b/net/minecraft/core/dispenser/EquipDispenseBehavior.java
+index ee53e3045ce4e9c33712c7d2c6a2d03ba6e0fa64..71ef3cd0ed207222ce1a1eb334f13655d6d0ea72 100644
+--- a/net/minecraft/core/dispenser/EquipDispenseBehavior.java
++++ b/net/minecraft/core/dispenser/EquipDispenseBehavior.java
+@@ -26,7 +26,7 @@ public class EquipDispenseBehavior implements DispenseBehavior {
+         }
+ 
+         LivingEntity target = entities.getFirst();
+-        EquipmentSlot slot = source.level().purpurConfig.dispenserApplyCursedArmor ? target.getEquipmentSlotForItem(dispensed) : target.getEquipmentSlotForDispenserItem(dispensed); if (slot == null) return false; // Purpur - Dispenser curse of binding protection
++        EquipmentSlot slot = source.level().purpurConfig.dispenserApplyCursedArmor ? target.getEquipmentSlotForItem(dispensed) : target.getEquipmentSlotForDispenserItem(dispensed); if (slot == null) return DispenseResult.failure(); // Purpur - Dispenser curse of binding protection
+         ItemStack equip = dispensed.copyWithCount(1); // Paper - shrink below and single item in event
+         // CraftBukkit start
+         net.minecraft.world.level.Level world = source.level();
+diff --git a/net/minecraft/gametest/framework/TestCommand.java b/net/minecraft/gametest/framework/TestCommand.java
+index bda341e07dd818028a8ae3af1369d30a72488079..bd7543a234c31b03729fa90fdede78402c0609e5 100644
+--- a/net/minecraft/gametest/framework/TestCommand.java
++++ b/net/minecraft/gametest/framework/TestCommand.java
+@@ -489,7 +489,7 @@ public class TestCommand {
+                             )
+                     )
+             );
+-        if (DevUtil.IS_RUNNING_IN_IDE || org.purpurmc.purpur.PurpurConfig.registerMinecraftDebugCommands || SharedConstants.IS_RUNNING_IN_IDE) { // Purpur - configurable debug commands
++        if (DevUtil.IS_RUNNING_IN_IDE || org.purpurmc.purpur.PurpurConfig.registerMinecraftDebugCommands) { // Purpur - configurable debug commands
+             testCommand = testCommand.then(
+                     Commands.literal("export")
+                         .then(
+diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
+index c739a4b948a643b4740729618f106157b24b17a8..b8a7cdbd590b7acde7cb3c72daef0190971a724a 100644
+--- a/net/minecraft/server/MinecraftServer.java
++++ b/net/minecraft/server/MinecraftServer.java
+@@ -1396,7 +1396,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+                 LOGGER.info("Purpur: Running startup commands specified in purpur.yml.");
+                 for (final String startupCommand : org.purpurmc.purpur.PurpurConfig.startupCommands) {
+                     LOGGER.info("Purpur: Running the following command: \"{}\"", startupCommand);
+-                    ((net.minecraft.server.dedicated.DedicatedServer) this).handleConsoleInput(startupCommand, this.createCommandSourceStack());
++                    ((net.minecraft.server.dedicated.DedicatedServer) this).handleConsoleInput(startupCommand);
+                 }
+             }
+             // Purpur end - config for startup commands
+diff --git a/net/minecraft/world/entity/animal/equine/AbstractHorse.java b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
+index d614a210d32aec0b5b4a2617ab7ae5f249f16d91..4380e219e6aa5f558263440ce702c530878d9958 100644
+--- a/net/minecraft/world/entity/animal/equine/AbstractHorse.java
++++ b/net/minecraft/world/entity/animal/equine/AbstractHorse.java
+@@ -131,7 +131,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
+     protected AbstractHorse(final EntityType<? extends AbstractHorse> type, final Level level) {
+         super(type, level);
+         this.moveControl = new net.minecraft.world.entity.ai.control.MoveControl(this); // Purpur - use vanilla controller
+-        this.lookControl = new net.minecraft.world.entity.ai.control.LookControl(this); // Purpur - use vanilla controller
++        this.lookControl = new net.minecraft.world.entity.ai.control.StandardLookControl(this); // Purpur - use vanilla controller
+         this.createInventory();
+     }
+ 
+diff --git a/net/minecraft/world/entity/animal/golem/SnowGolem.java b/net/minecraft/world/entity/animal/golem/SnowGolem.java
+index 183cafa895287559ed77421331b96412f7104189..b5fe10eb391ce86e6005aef6e10fd28a336c34b1 100644
+--- a/net/minecraft/world/entity/animal/golem/SnowGolem.java
++++ b/net/minecraft/world/entity/animal/golem/SnowGolem.java
+@@ -97,7 +97,7 @@ public class SnowGolem extends AbstractGolem implements RangedAttackMob, Shearab
+     @Override
+     protected void registerGoals() {
+         this.goalSelector.addGoal(0, new org.purpurmc.purpur.entity.ai.HasRider(this)); // Purpur - Ridables
+-        this.goalSelector.addGoal(1, new RangedAttackGoal(this, level().purpurConfig.snowGolemAttackDistance, level().purpurConfig.snowGolemSnowBallMin, level().purpurConfig.snowGolemSnowBallMax, level().purpurConfig.snowGolemSnowBallModifier)); // Purpur - Snow Golem rate of fire config
++        this.goalSelector.addGoal(1, new RangedAttackGoal(this, level().purpurConfig.snowGolemAttackDistance, () -> level().purpurConfig.snowGolemSnowBallMin, () -> level().purpurConfig.snowGolemSnowBallMax, level().purpurConfig.snowGolemSnowBallModifier)); // Purpur - Snow Golem rate of fire config
+         this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 1.0D, 1.0000001E-5F));
+         this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 6.0F));
+         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
+diff --git a/net/minecraft/world/entity/animal/squid/Squid.java b/net/minecraft/world/entity/animal/squid/Squid.java
+index fa49700924e96e89a887628a241e6c043726d30f..feb54d889ff7561b13431ffa0ce3b24c4edac38c 100644
+--- a/net/minecraft/world/entity/animal/squid/Squid.java
++++ b/net/minecraft/world/entity/animal/squid/Squid.java
+@@ -70,7 +70,7 @@ public class Squid extends AgeableWaterCreature {
+ 
+     @Override
+     public boolean isInWater() {
+-        return this.wasTouchingWater || canFly();
++        return this.isInWater() || canFly();
+     }
+     // Purpur end - Flying squids! Oh my!
+ 
+@@ -195,7 +195,7 @@ public class Squid extends AgeableWaterCreature {
+         }
+ 
+         if (this.isInWater()) {
+-            if (canFly()) setNoGravity(!wasTouchingWater); // Purpur - Flying squids! Oh my!
++            if (canFly()) setNoGravity(!this.isInWater()); // Purpur - Flying squids! Oh my!
+             if (this.tentacleMovement < Mth.PI) {
+                 float tentacleScale = this.tentacleMovement / Mth.PI;
+                 this.tentacleAngle = Mth.sin(tentacleScale * tentacleScale * Mth.PI) * Mth.PI * 0.25F;
+diff --git a/net/minecraft/world/entity/npc/villager/Villager.java b/net/minecraft/world/entity/npc/villager/Villager.java
+index f98fca2146abb9c34c371666d3c663a7d4ddad5b..4110e546d8f311a5073f665d65eea2d773cc8ca7 100644
+--- a/net/minecraft/world/entity/npc/villager/Villager.java
++++ b/net/minecraft/world/entity/npc/villager/Villager.java
+@@ -83,6 +83,7 @@ import net.minecraft.world.food.VillagerFood;
+ import net.minecraft.world.inventory.MerchantMenu;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.Items;
+ import net.minecraft.world.item.trading.MerchantOffer;
+ import net.minecraft.world.item.trading.MerchantOffers;
+ import net.minecraft.world.item.trading.TradeSet;
+@@ -450,7 +451,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
+                 return tryRide(player, hand, InteractionResult.CONSUME); // Purpur - Ridables
+             }
+ 
+-            if (level().purpurConfig.villagerRidable && itemStack.isEmpty()) return tryRide(player, hand); // Purpur - Ridables
++            if (level().purpurConfig.villagerRidable && player.getItemInHand(hand).isEmpty()) return tryRide(player, hand); // Purpur - Ridables
+ 
+             if (this.level().purpurConfig.villagerAllowTrading) // Purpur - Add config for villager trading
+             this.startTrading(player);
+diff --git a/net/minecraft/world/entity/npc/wanderingtrader/WanderingTrader.java b/net/minecraft/world/entity/npc/wanderingtrader/WanderingTrader.java
+index 83d7dd6c42539cf03ecc35734a58c861ff297fd3..65fdc917e89bfb8389685ca395365edca0d71c3d 100644
+--- a/net/minecraft/world/entity/npc/wanderingtrader/WanderingTrader.java
++++ b/net/minecraft/world/entity/npc/wanderingtrader/WanderingTrader.java
+@@ -172,7 +172,7 @@ public class WanderingTrader extends AbstractVillager {
+                 if (this.getOffers().isEmpty()) {
+                     return tryRide(player, hand, InteractionResult.CONSUME); // Purpur - Ridables
+                 }
+-                if (level().purpurConfig.wanderingTraderRidable && itemStack.isEmpty()) return tryRide(player, hand); // Purpur - Ridables
++                if (level().purpurConfig.wanderingTraderRidable && player.getItemInHand(hand).isEmpty()) return tryRide(player, hand); // Purpur - Ridables
+ 
+                 if (this.level().purpurConfig.wanderingTraderAllowTrading) { // Purpur - Add config for villager trading
+                 this.setTradingPlayer(player);
+diff --git a/net/minecraft/world/level/NaturalSpawner.java b/net/minecraft/world/level/NaturalSpawner.java
+index 365ab002bb37386d87413ae8fc43e5f4db53d034..fd62761dd01e4b041add53679f8689246a33bc66 100644
+--- a/net/minecraft/world/level/NaturalSpawner.java
++++ b/net/minecraft/world/level/NaturalSpawner.java
+@@ -858,7 +858,7 @@ public final class NaturalSpawner {
+             BlockState blockState = chunk.coordinateKey == ChunkPos.pack(pos) ? chunk.getBlockStateFinal(pos.getX(), pos.getY() - 1, pos.getZ()) : level.getBlockState(pos.below());
+             if (!blockState.is(Blocks.NETHER_BRICKS)) return false;
+             Structure fortress = structureManager.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(BuiltinStructures.FORTRESS);
+-            return fortress != null && structureManager.getStructureAt(pos, fortress).isValid();
++            return fortress != null && structureManager.getStructureAt(pos, fortress) != null;
+         } else {
+             return false;
+         }
+diff --git a/net/minecraft/world/level/ServerExplosion.java b/net/minecraft/world/level/ServerExplosion.java
+index 93adf911a8cea50d1d8c10b4fba27a58fcb06b95..a0e822c5fcdb2baa3251ad6f67bd34081094949f 100644
+--- a/net/minecraft/world/level/ServerExplosion.java
++++ b/net/minecraft/world/level/ServerExplosion.java
+@@ -24,6 +24,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
+ import net.minecraft.world.entity.item.ItemEntity;
+ import net.minecraft.world.entity.item.PrimedTnt;
+ import net.minecraft.world.entity.projectile.Projectile;
++import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.block.BaseFireBlock;
+ import net.minecraft.world.level.block.Block;
+diff --git a/net/minecraft/world/level/block/Blocks.java b/net/minecraft/world/level/block/Blocks.java
+index 1c27677423fbdd0a1201912383bab6b6ad2c0d08..54fc363cbb6cbccb8a7a54a89649f290b809f72b 100644
+--- a/net/minecraft/world/level/block/Blocks.java
++++ b/net/minecraft/world/level/block/Blocks.java
+@@ -5575,7 +5575,7 @@ public class Blocks {
+             .mapColor(MapColor.COLOR_ORANGE)
+             .instrument(NoteBlockInstrument.BASEDRUM)
+             .requiresCorrectToolForDrops()
+-            .sound(SoundType.COPPER) // Leaf - Fix MC-223153
++            .sound(BlockSoundSets.COPPER) // Leaf - Fix MC-223153
+             .strength(5.0F, 6.0F)
+     );
+     public static final Block RAW_GOLD_BLOCK = register(
+diff --git a/net/minecraft/world/level/block/CactusBlock.java b/net/minecraft/world/level/block/CactusBlock.java
+index aa49c8cb7877641d030b7f61474385c1f9b26718..f51d60427462638c52131d96429cb9853bc75abd 100644
+--- a/net/minecraft/world/level/block/CactusBlock.java
++++ b/net/minecraft/world/level/block/CactusBlock.java
+@@ -48,7 +48,7 @@ public class CactusBlock extends Block implements BonemealableBlock { // Purpur
+         // Sakura start - use random chance for crop growth
+         BlockState agedState = state;
+         if (level.sakuraConfig().environment.crops.useRandomChanceToGrow) {
+-            final int modifier = level.spigotConfig.cactusModifier;
++            final int modifier = level.paperConfig().growthModifiers.cactus;
+             if (random.nextFloat() >= modifier / (100.0f * 8)) {
+                 return;
+             }
+@@ -94,7 +94,7 @@ public class CactusBlock extends Block implements BonemealableBlock { // Purpur
+                 if (org.dreeam.leaf.config.modules.opt.CheckSurvivalBeforeGrowth.cactusCheckSurvivalBeforeGrowth && !canSurvive(level, above = pos.above())) { // Pluto - Decrease chunk/block lookups
+                     level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, above, Block.getId(state));
+                     // We're going to fake the block breaking to match vanilla standards.
+-                    for (net.minecraft.world.item.ItemStack drop : Block.getDrops(state, level, pos, null)) { // Use base cactus since we don't place a block
++                    for (net.minecraft.world.item.ItemStack drop : Block.getDrops(state, level, pos, null, null, net.minecraft.world.item.ItemStack.EMPTY)) { // Use base cactus since we don't place a block
+                         Block.popResource(level, above, drop);
+                     }
+                     level.setBlock(pos, state.setValue(CactusBlock.AGE, 0), Block.UPDATE_NONE);
+diff --git a/net/minecraft/world/level/block/SugarCaneBlock.java b/net/minecraft/world/level/block/SugarCaneBlock.java
+index 37819f1f5e7dccf41abca85c9c713018c32e4068..febc25b8721ef9891fcf1eb88cc08ba9512b1037 100644
+--- a/net/minecraft/world/level/block/SugarCaneBlock.java
++++ b/net/minecraft/world/level/block/SugarCaneBlock.java
+@@ -44,7 +44,7 @@ public class SugarCaneBlock extends Block implements BonemealableBlock { // Purp
+         // Sakura start - use random chance for crop growth
+         BlockState agedState = state;
+         if (level.sakuraConfig().environment.crops.useRandomChanceToGrow) {
+-            final int modifier = level.spigotConfig.caneModifier;
++            final int modifier = level.paperConfig().growthModifiers.cane;
+             if (random.nextFloat() >= modifier / (100.0f * 16)) {
+                 return;
+             }
+diff --git a/net/minecraft/world/level/block/VegetationBlock.java b/net/minecraft/world/level/block/VegetationBlock.java
+index 5132b6d4785cef466bdc7f96311f2b747e757fde..dbd5caf060c82b366b1efca61c69d5eccc34581d 100644
+--- a/net/minecraft/world/level/block/VegetationBlock.java
++++ b/net/minecraft/world/level/block/VegetationBlock.java
+@@ -74,7 +74,7 @@ public abstract class VegetationBlock extends Block {
+             Block.popResource(world, pos, itemToDrop);
+         }
+ 
+-        state.spawnAfterBreak((net.minecraft.server.level.ServerLevel) world, pos, itemInHand, true);
++        state.spawnAfterBreak((net.minecraft.server.level.ServerLevel) world, pos, itemInHand, true, player);
+     }
+     // Purpur end - Ability for hoe to replant crops
+ }
+diff --git a/net/minecraft/world/level/block/entity/SignBlockEntity.java b/net/minecraft/world/level/block/entity/SignBlockEntity.java
+index 81c785313f868ad11691e10b89d5397affb1e4cb..06c0214aa0e0373285afd430ad66f32a3a24d3a8 100644
+--- a/net/minecraft/world/level/block/entity/SignBlockEntity.java
++++ b/net/minecraft/world/level/block/entity/SignBlockEntity.java
+@@ -155,7 +155,7 @@ public class SignBlockEntity extends BlockEntity {
+ 
+     // Purpur - player-permission-dependent legacy sign colors
+     private static Component translateColors(final Player player, String line, final Style style) {
+-        final org.bukkit.entity.Player bukkitPlayer = player.getBukkitEntity();
++        final org.bukkit.entity.HumanEntity bukkitPlayer = player.getBukkitEntity();
+         if (!player.level().purpurConfig.signAllowColors) {
+             return Component.literal(line).setStyle(style);
+         }
+diff --git a/net/minecraft/world/level/chunk/ChunkGenerator.java b/net/minecraft/world/level/chunk/ChunkGenerator.java
+index 9ac9049622aa1494d4e13cc9d11c26264a7245f4..41b5c530e3e9eaab24547d94417b77c97cdefe05 100644
+--- a/net/minecraft/world/level/chunk/ChunkGenerator.java
++++ b/net/minecraft/world/level/chunk/ChunkGenerator.java
+@@ -647,7 +647,7 @@ public abstract class ChunkGenerator {
+                     StructureStart start = structureManager.getStartForStructure(
+                         structure, structureManager.level.getChunk(ChunkPos.getX(key), ChunkPos.getZ(key), ChunkStatus.STRUCTURE_STARTS)
+                     );
+-                    if (start != null && start.isValid()) {
++                    if (start != null && !start.getPieces().isEmpty()) {
+                         if (override.boundingBox() == StructureSpawnOverride.BoundingBoxType.PIECE
+                             ? structureManager.structureHasPieceAt(pos, start)
+                             : start.getBoundingBox().isInside(pos)) {
+@@ -679,7 +679,7 @@ public abstract class ChunkGenerator {
+                     StructureStart start = structureManager.getStartForStructure(
+                         structure, access
+                     );
+-                    if (start != null && start.isValid()) {
++                    if (start != null && !start.getPieces().isEmpty()) {
+                         if (override.boundingBox() == StructureSpawnOverride.BoundingBoxType.PIECE
+                             ? structureManager.structureHasPieceAt(pos, start)
+                             : start.getBoundingBox().isInside(pos)) {
+diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
+index 519151817babff237d799851acb364fa53f9cb6b..5cf70c60d4703abe371be2f1041a3c402a3f1896 100644
+--- a/net/minecraft/world/level/chunk/LevelChunk.java
++++ b/net/minecraft/world/level/chunk/LevelChunk.java
+@@ -193,7 +193,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+     ) {
+         super(pos, upgradeData, level, PalettedContainerFactory.create(net.minecraft.server.MinecraftServer.getServer().registryAccess()), inhabitedTime, sections, blendingData); // Paper - Anti-Xray - The world isn't ready yet, use server singleton for registry
+         this.level = (ServerLevel) level; // CraftBukkit - type
+-        this.lightningTick = this.level.simpleRandom.nextInt(100000) << 1; // Gale / Airplane - initial lightning tick
++        this.lightningTick = level.simpleRandom.nextInt(100000) << 1; // Gale / Airplane - initial lightning tick
+         this.gameEventListenerRegistrySections = new GameEventListenerRegistry[getGameEventSectionLength(this.getSectionsCount())]; // Leaf - petal - reduce work done by game event system
+ 
+         for (Heightmap.Types type : Heightmap.Types.values()) {
+diff --git a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
+index ff3bd7f72849c40d60cc583295fd88efc44ed63a..43d1a84ddce1ae82ea18290a3e64a40831ee84cf 100644
+--- a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
++++ b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
+@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Mob;
+ import net.minecraft.world.level.BlockGetter;
+ import net.minecraft.world.level.PathNavigationRegion;
+ import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.DoorBlock;
+ import net.minecraft.world.level.block.FenceGateBlock;
+ import net.minecraft.world.level.block.state.BlockState;
+diff --git a/org/purpurmc/purpur/entity/ai/HasRider.java b/org/purpurmc/purpur/entity/ai/HasRider.java
+index 8babdaddd8b33278aea0369dbbeeb445abe45016..ba2c91c357eeecce889829c66bb528473fe73b4d 100644
+--- a/org/purpurmc/purpur/entity/ai/HasRider.java
++++ b/org/purpurmc/purpur/entity/ai/HasRider.java
+@@ -10,7 +10,7 @@ public class HasRider extends Goal {
+ 
+     public HasRider(Mob entity) {
+         this.entity = entity;
+-        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.TARGET, Flag.UNKNOWN_BEHAVIOR));
++        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.TARGET));
+     }
+ 
+     @Override

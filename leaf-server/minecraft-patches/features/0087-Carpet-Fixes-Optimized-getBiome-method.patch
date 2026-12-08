@@ -20,22 +20,22 @@ This is a fully vanilla optimization.
 Co-authored-by: HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
 
 diff --git a/net/minecraft/world/level/biome/BiomeManager.java b/net/minecraft/world/level/biome/BiomeManager.java
-index 65ac39fd0e481b83cb9fad00b6482051dce20759..7b3c72f50ef1b7d71a1a007f634808b2cd972bc4 100644
+index dfaace833e789398b60da79b65a0790200e74b32..ad5708c1ed1e707bc1cf5ccf4969beb613447259 100644
 --- a/net/minecraft/world/level/biome/BiomeManager.java
 +++ b/net/minecraft/world/level/biome/BiomeManager.java
-@@ -14,6 +14,8 @@ public class BiomeManager {
-     private static final int ZOOM_MASK = 3;
-     private final BiomeResolver noiseBiomeSource;
+@@ -9,6 +9,8 @@ public class BiomeManager implements BiomeResolver, NoiseBiomeResolver {
+     public static final int HALF_QUART = 2;
+     private final NoiseBiomeResolver noiseBiomeSource;
      private final long biomeZoomSeed;
 +    private static final double MAX_OFFSET = 0.4500000001D; // Leaf - Carpet-Fixes - Optimized getBiome method
 +    private static final double[] QUART_OFFSETS = new double[]{0.0, 0.25, 0.5, 0.75}; // Leaf - Optimized getBiome method - eliminate divisions
  
-     public BiomeManager(final BiomeResolver noiseBiomeSource, final long seed) {
+     public BiomeManager(final NoiseBiomeResolver noiseBiomeSource, final long seed) {
          this.noiseBiomeSource = noiseBiomeSource;
-@@ -32,40 +34,72 @@ public class BiomeManager {
-         return this.getBiome(pos.getX(), pos.getY(), pos.getZ());
+@@ -20,40 +22,72 @@ public class BiomeManager implements BiomeResolver, NoiseBiomeResolver {
      }
  
+     @Override
 -    public Holder<Biome> getBiome(final int x, final int y, final int z) {
 -        int absX = x - 2;
 -        int absY = y - 2;
@@ -93,7 +93,7 @@ index 65ac39fd0e481b83cb9fad00b6482051dce20759..7b3c72f50ef1b7d71a1a007f634808b2
 +                minQuartYY = Mth.square(Math.max(Math.abs(quartYY) - MAX_OFFSET, 0.0));
 +                minQuartZZ = Mth.square(Math.max(Math.abs(quartZZ) - MAX_OFFSET, 0.0));
 +                double minQuartXX = Mth.square(Math.max(Math.abs(quartXX) - MAX_OFFSET, 0.0));
-+                if (smallestDist < minQuartXX + minQuartYY + minQuartZZ) continue;
++                if (smallestDist + 1e-12 < minQuartXX + minQuartYY + minQuartZZ) continue;
              }
 -        }
 +            int xx = everyOtherQuad ? x : x + 1;
@@ -109,14 +109,14 @@ index 65ac39fd0e481b83cb9fad00b6482051dce20759..7b3c72f50ef1b7d71a1a007f634808b2
 +            seed = LinearCongruentialGenerator.next(seed, zz);
 +            double offsetX = getFiddle(seed);
 +            double sqrX = Mth.square(quartXX + offsetX);
-+            if (biomeX != 0 && smallestDist < sqrX + minQuartYY + minQuartZZ) continue; //skip the rest of the loop
++            if (biomeX != 0 && smallestDist + 1e-12 < sqrX + minQuartYY + minQuartZZ) continue; //skip the rest of the loop
 +            seed = LinearCongruentialGenerator.next(seed, this.biomeZoomSeed);
 +            double offsetY = getFiddle(seed);
 +            double sqrY = Mth.square(quartYY + offsetY);
-+            if (biomeX != 0 && smallestDist < sqrX + sqrY + minQuartZZ) continue; // skip the rest of the loop
++            if (biomeX != 0 && smallestDist + 1e-12 < sqrX + sqrY + minQuartZZ) continue; // skip the rest of the loop
 +            seed = LinearCongruentialGenerator.next(seed, this.biomeZoomSeed);
 +            double offsetZ = getFiddle(seed);
-+            double biomeDist = sqrX + sqrY + Mth.square(quartZZ + offsetZ);
++            double biomeDist = Mth.square(quartZZ + offsetZ) + sqrY + sqrX;
  
 -        int biomeX = (minI & 4) == 0 ? parentX : parentX + 1;
 -        int biomeY = (minI & 2) == 0 ? parentY : parentY + 1;
@@ -135,4 +135,4 @@ index 65ac39fd0e481b83cb9fad00b6482051dce20759..7b3c72f50ef1b7d71a1a007f634808b2
 +        // Leaf end - Carpet-Fixes - Optimized getBiome method
      }
  
-     public Holder<Biome> getNoiseBiomeAtPosition(final double x, final double y, final double z) {
+     @Override

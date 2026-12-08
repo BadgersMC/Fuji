@@ -7,24 +7,48 @@ Build the packet on the async command sending pool to avoid
 enumerateNodes()/createEntries() lag on login with many plugin commands.
 
 diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
-index 63851a65b9215f60efa68fcc584e03b63d382b8e..54463658e325d5c07d43c85fbad7a8f0e98a54dc 100644
+index 253b69ddc8d4b10c1ae02cf00e8aea6aa39d4bbd..384b9109f650aeeb3ff403a5126102c7c6e50950 100644
 --- a/net/minecraft/commands/Commands.java
 +++ b/net/minecraft/commands/Commands.java
-@@ -528,7 +528,16 @@ public class Commands {
-         }
-         // CraftBukkit end
-         } // Gale - Purpur - skip PlayerCommandSendEvent if there are no listeners
--        player.connection.send(new ClientboundCommandsPacket(root, COMMAND_NODE_INSPECTOR));
-+        // Leaf start - Move ClientboundCommandsPacket creation off the main thread
-+        final net.minecraft.server.MinecraftServer server = net.minecraft.server.MinecraftServer.getServer();
-+        final net.minecraft.server.network.ServerGamePacketListenerImpl connection = player.connection;
-+        COMMAND_SENDING_POOL.execute(() -> {
-+            ClientboundCommandsPacket packet = new ClientboundCommandsPacket(root, COMMAND_NODE_INSPECTOR);
-+            if (!server.isStopped()) {
-+                server.execute(() -> connection.send(packet));
-+            }
-+        });
-+        // Leaf end - Move ClientboundCommandsPacket creation off the main thread
-     }
+@@ -493,6 +493,7 @@ public class Commands {
+     // Paper end - Perf: Async command map building
  
-     private static <S> void fillUsableCommands(
+     public void sendCommands(final ServerPlayer player) {
++        final long generation = player.leaf$commandTreeGeneration.incrementAndGet(); // Leaf - discard obsolete async command trees
+         // Paper start - Send empty commands if tab completion is disabled
+         if (!io.papermc.paper.configuration.GlobalConfiguration.get().commands.tabCompletion) {
+             player.connection.send(new net.minecraft.network.protocol.game.ClientboundCommandsPacket(new com.mojang.brigadier.tree.RootCommandNode<>(), SuggestionBox.COMMAND_NODE_INSPECTOR));
+@@ -524,7 +525,20 @@ public class Commands {
+                     }
+                 }
+ 
+-                player.connection.send(new net.minecraft.network.protocol.game.ClientboundCommandsPacket(usableCommandRoot, SuggestionBox.COMMAND_NODE_INSPECTOR));
++                // Leaf start - Move ClientboundCommandsPacket creation off the main thread
++                final net.minecraft.server.MinecraftServer server = net.minecraft.server.MinecraftServer.getServer();
++                final var connection = player.connection;
++                COMMAND_SENDING_POOL.execute(() -> {
++                    if (server.isStopped() || player.leaf$commandTreeGeneration.get() != generation) return;
++                    final var packet = new net.minecraft.network.protocol.game.ClientboundCommandsPacket(usableCommandRoot, SuggestionBox.COMMAND_NODE_INSPECTOR);
++                    if (!server.isStopped()) {
++                        server.execute(() -> {
++                            if (!server.isStopped() && player.connection == connection && connection.isAcceptingMessages()
++                                && player.leaf$commandTreeGeneration.get() == generation) connection.send(packet);
++                        });
++                    }
++                });
++                // Leaf end - Move ClientboundCommandsPacket creation off the main thread
+             });
+         });
+         // Paper end - Perf: Async command map building
+diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
+index 7155ffde1cc5556f0395be08a28d2ba067d82b9b..337189494a8e848214eddd2b2b1182e90fe96892 100644
+--- a/net/minecraft/server/level/ServerPlayer.java
++++ b/net/minecraft/server/level/ServerPlayer.java
+@@ -240,6 +240,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+     private static final boolean DEFAULT_SEEN_CREDITS = false;
+     private static final boolean DEFAULT_SPAWN_EXTRA_PARTICLES_ON_FALL = false;
+     public ServerGamePacketListenerImpl connection;
++    public final java.util.concurrent.atomic.AtomicLong leaf$commandTreeGeneration = new java.util.concurrent.atomic.AtomicLong(); // Leaf - async command packet ordering
+     private final MinecraftServer server;
+     public ServerPlayerGameMode gameMode;
+     private final PlayerAdvancements advancements;

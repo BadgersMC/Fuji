@@ -5,10 +5,10 @@ Subject: [PATCH] Configurable vanilla username check
 
 
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index ea2d18c5f0a941e8af52e301855231968ae10b9f..9d0ccf42e69b41a47affafdf823909238b1f5d25 100644
+index 255f1dbe55952d9b4e4f31fdc158babd3b790198..c035800124d5b4d6f65c84fa0f34276e0f50a627 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -2698,7 +2698,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -2759,7 +2759,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
          if (this.level().purpurConfig.idleTimeoutUpdateTabList) {
              String scoreboardName = getScoreboardName();
              String playerListName = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().serialize(getBukkitEntity().playerListName());
@@ -18,10 +18,10 @@ index ea2d18c5f0a941e8af52e301855231968ae10b9f..9d0ccf42e69b41a47affafdf82390923
              String suffix = (split.length > 1 ? split[1] : "").replace(org.purpurmc.purpur.PurpurConfig.afkTabListSuffix, "");
              if (afk) {
 diff --git a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
-index b2b6e85497a495da2c3d33f601d7add2b1318aca..e50ed0fc29826eacf5aa03c05ea6a401fb1420d6 100644
+index d7480675aeb1bc5bf78d1cd51b9c1e7c3d2a973f..a9c5d12238e697dd64498d09d2e0f1c3ca08cb8c 100644
 --- a/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerLoginPacketListenerImpl.java
-@@ -171,11 +171,20 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
+@@ -184,11 +184,23 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
      public void handleHello(final ServerboundHelloPacket packet) {
          Validate.validState(this.state == ServerLoginPacketListenerImpl.State.HELLO, "Unexpected hello packet");
          // Paper start - Validate usernames
@@ -34,7 +34,10 @@ index b2b6e85497a495da2c3d33f601d7add2b1318aca..e50ed0fc29826eacf5aa03c05ea6a401
              && !this.iKnowThisMayNotBeTheBestIdeaButPleaseDisableUsernameValidation) {
 -            Validate.validState(StringUtil.isReasonablePlayerName(packet.name()), "Invalid characters in username");
 +            allPrevChecksPassed = true;
-+            if (!org.dreeam.leaf.config.modules.misc.VanillaUsernameCheck.allowOldPlayersJoin) {
++            if (!org.dreeam.leaf.config.modules.misc.VanillaUsernameCheck.allowOldPlayersJoin
++                || this.server.usesAuthentication() || this.connection.isMemoryConnection()
++                || io.papermc.paper.configuration.GlobalConfiguration.get().proxies.velocity.enabled
++                || this.server.getSingleplayerProfile() != null) {
 +                Validate.validState(StringUtil.isReasonablePlayerName(packet.name()), "Invalid characters in username");
 +            }
 +        } else {
@@ -44,14 +47,14 @@ index b2b6e85497a495da2c3d33f601d7add2b1318aca..e50ed0fc29826eacf5aa03c05ea6a401
          this.requestedUuid = packet.profileId();
          // Paper end - Validate usernames
          this.requestedUsername = packet.name();
-@@ -201,6 +210,15 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
+@@ -220,6 +232,15 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
                  authenticatorPool.execute(() -> {
                      try {
-                         GameProfile gameprofile = ServerLoginPacketListenerImpl.this.createOfflineProfile(ServerLoginPacketListenerImpl.this.requestedUsername); // Spigot
+                         GameProfile gameprofile = ServerLoginPacketListenerImpl.this.createOfflineProfile(this.requestedUsername);
 +                        // Leaf start - Configurable vanilla username check
 +                        if (org.dreeam.leaf.config.modules.misc.VanillaUsernameCheck.allowOldPlayersJoin) {
-+                            if (server.playerDataStorage.load(new net.minecraft.server.players.NameAndId(gameprofile)).orElse(null) != null) {
-+                                server.getPlayerList().playedPlayers.add(packet.name());
++                            if (this.server.playerDataStorage.load(new net.minecraft.server.players.NameAndId(gameprofile)).isPresent()) {
++                                this.server.getPlayerList().playedPlayers.addIfAbsent(packet.name());
 +                            } else if (allPrevChecksPassed) {
 +                                Validate.validState(StringUtil.isReasonablePlayerName(packet.name()), "Invalid characters in username");
 +                            }
@@ -60,7 +63,7 @@ index b2b6e85497a495da2c3d33f601d7add2b1318aca..e50ed0fc29826eacf5aa03c05ea6a401
  
                          gameprofile = ServerLoginPacketListenerImpl.this.callPlayerPreLoginEvents(gameprofile); // Paper - Add more fields to AsyncPlayerPreLoginEvent
                          ServerLoginPacketListenerImpl.LOGGER.info("UUID of player {} is {}", gameprofile.name(), gameprofile.id());
-@@ -347,7 +365,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
+@@ -365,7 +386,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
          server.getPluginManager().callEvent(asyncEvent);
          profile = asyncEvent.getPlayerProfile();
          profile.complete(true); // Paper - setPlayerProfileAPI
@@ -70,10 +73,10 @@ index b2b6e85497a495da2c3d33f601d7add2b1318aca..e50ed0fc29826eacf5aa03c05ea6a401
          uniqueId = gameprofile.id();
          // Paper end - Add more fields to AsyncPlayerPreLoginEvent
 diff --git a/net/minecraft/server/players/CachedUserNameToIdResolver.java b/net/minecraft/server/players/CachedUserNameToIdResolver.java
-index 7443744e3f256983e52a1cefcaf66082e4a46a7b..b7553611723f7120c66e1f3e51d89df28bd2756b 100644
+index c531d9fcc720010986ce7e97d4d6bb4801040a1d..7bf0f4d7426b326e46c4bcb58968445cb4e90d50 100644
 --- a/net/minecraft/server/players/CachedUserNameToIdResolver.java
 +++ b/net/minecraft/server/players/CachedUserNameToIdResolver.java
-@@ -67,7 +67,7 @@ public class CachedUserNameToIdResolver implements UserNameToIdResolver {
+@@ -68,7 +68,7 @@ public class CachedUserNameToIdResolver implements UserNameToIdResolver {
      }
  
      private Optional<NameAndId> lookupGameProfile(final GameProfileRepository profileRepository, final String name) {
@@ -83,25 +86,25 @@ index 7443744e3f256983e52a1cefcaf66082e4a46a7b..b7553611723f7120c66e1f3e51d89df2
          }
  
 diff --git a/net/minecraft/server/players/PlayerList.java b/net/minecraft/server/players/PlayerList.java
-index 7f1a0b26477d68b9b9994c51e7507f236b38260f..2d6fa3f00fb583030c2b7105cf20aa48f5aa8f16 100644
+index 8fa5c89e2e65ec459989523669aa05b81c00a14e..4b20ad69a8e6a769173ecbfb9bc603b33fb0ea1c 100644
 --- a/net/minecraft/server/players/PlayerList.java
 +++ b/net/minecraft/server/players/PlayerList.java
-@@ -137,6 +137,7 @@ public abstract class PlayerList {
+@@ -136,6 +136,7 @@ public abstract class PlayerList {
      private org.bukkit.craftbukkit.CraftServer cserver;
      private final Map<String,ServerPlayer> playersByName = new java.util.HashMap<>();
      public @Nullable String collideRuleTeamName; // Paper - Configurable player collision
-+    public final List<String> playedPlayers = new java.util.concurrent.CopyOnWriteArrayList<>(); // Leaf - Configurable vanilla username check
++    public final java.util.concurrent.CopyOnWriteArrayList<String> playedPlayers = new java.util.concurrent.CopyOnWriteArrayList<>(); // Leaf - Configurable vanilla username check
  
      public PlayerList(
          final MinecraftServer server,
 @@ -519,6 +520,7 @@ public abstract class PlayerList {
-         player.getAdvancements().clearTriggers();
          this.players.remove(player);
-         this.playersByName.remove(player.getScoreboardName().toLowerCase(java.util.Locale.ROOT)); // Spigot
-+        if (org.dreeam.leaf.config.modules.misc.VanillaUsernameCheck.allowOldPlayersJoin) this.playedPlayers.remove(player.getGameProfile().name()); // Leaf - Configurable vanilla username check
          this.removeFromSendAllPlayerInfoBuckets(player); // Gale - Purpur - spread out sending all player info
+         this.playersByName.remove(player.getScoreboardName().toLowerCase(java.util.Locale.ROOT)); // Spigot
++        this.playedPlayers.remove(player.getGameProfile().name()); // Leaf - Configurable vanilla username check
          this.server.getCustomBossEvents().onPlayerDisconnect(player);
          UUID uuid = player.getUUID();
+         ServerPlayer serverPlayer = this.playersByUUID.get(uuid);
 diff --git a/net/minecraft/util/StringUtil.java b/net/minecraft/util/StringUtil.java
 index 0cad0f113cc7ff487b793d0c96cd56ac07c5b552..3d0b306ee747988cc329bc8327f43bc8fe067678 100644
 --- a/net/minecraft/util/StringUtil.java

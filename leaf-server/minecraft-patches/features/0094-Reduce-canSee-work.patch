@@ -7,10 +7,10 @@ Co-authored by: Martijn Muijsers <martijnmuijsers@live.nl>
 Co-authored by: MachineBreaker <machinebreaker>
 
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 00821ef93fa0a297dabee108a5faddafbeb9abc5..5787119fbbcd5dfb3e5c9e1d5bd811e3e24055b3 100644
+index 82df74c8b614cbe60495b2b9523702debc51da66..bb9faf0fea662b13b9897ce15d62b34a3bd27fc3 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -955,17 +955,19 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -940,17 +940,19 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          for (int i = 0, len = entities.size(); i < len; ++i) {
              Entity entity = entities.get(i);
  

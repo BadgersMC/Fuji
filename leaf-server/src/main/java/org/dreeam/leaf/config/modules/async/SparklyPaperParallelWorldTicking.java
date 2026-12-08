@@ -31,7 +31,14 @@ public class SparklyPaperParallelWorldTicking extends ConfigModule {
                 **实验性功能**
                 启用并行世界处理以提高多核 CPU 使用率.""");
 
-        enabled = globalConfig.getBoolean(basePath() + ".enabled", enabled);
+        final boolean requested = globalConfig.getBoolean(basePath() + ".enabled", enabled);
+        // Moonrise 26.4 currently treats every TickThread as owning every
+        // world; parallel ticking would violate this check and risk corruption.
+        // Fail closed until world-scoped ownership checks are independently ported.
+        if (requested) {
+            LeafConfig.LOGGER.warn("Fuji 26.4: parallel-world-ticking is disabled until Moonrise thread ownership is validated");
+        }
+        enabled = false;
         threads = globalConfig.getInt(basePath() + ".threads", threads);
         if (enabled) {
             if (threads <= 0) threads = 8;

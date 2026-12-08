@@ -39,10 +39,10 @@ https://github.com/CaffeineMC/lithium/commit/ba08831d0254076cba1e8aba3db6c42f26d
 https://github.com/CaffeineMC/lithium/commit/ba089f52be5b26e6590402211581e05e467a8e2d
 
 diff --git a/net/minecraft/world/level/block/CalibratedSculkSensorBlock.java b/net/minecraft/world/level/block/CalibratedSculkSensorBlock.java
-index 37fb609443b418baf72c2207b01b4c5daf7721d7..67dcd975b9f0fff076a366e10ab93513b356139f 100644
+index 48bfa65109ded3f68c519d853117deaf5f89b663..52bebe51641e273ef508d764f335dd0258ef3285 100644
 --- a/net/minecraft/world/level/block/CalibratedSculkSensorBlock.java
 +++ b/net/minecraft/world/level/block/CalibratedSculkSensorBlock.java
-@@ -38,7 +38,17 @@ public class CalibratedSculkSensorBlock extends SculkSensorBlock {
+@@ -39,7 +39,17 @@ public class CalibratedSculkSensorBlock extends SculkSensorBlock {
              ? createTickerHelper(
                  type,
                  BlockEntityTypes.CALIBRATED_SCULK_SENSOR,
@@ -62,10 +62,10 @@ index 37fb609443b418baf72c2207b01b4c5daf7721d7..67dcd975b9f0fff076a366e10ab93513
              : null;
      }
 diff --git a/net/minecraft/world/level/block/SculkSensorBlock.java b/net/minecraft/world/level/block/SculkSensorBlock.java
-index 78145c3c30e818a60a4d5ae920b14ed0075a7f90..b35528c00aecdbb30c597f39c1c1815ace34f1d2 100644
+index c2d2afa4d43990d9372422421eeaf98831e441b1..2512d07c0c90eff5c990d1461244dde2e34587d2 100644
 --- a/net/minecraft/world/level/block/SculkSensorBlock.java
 +++ b/net/minecraft/world/level/block/SculkSensorBlock.java
-@@ -165,7 +165,17 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
+@@ -164,7 +164,17 @@ public class SculkSensorBlock extends DropExperienceEntityBlock implements Simpl
              ? createTickerHelper(
                  type,
                  BlockEntityTypes.SCULK_SENSOR,
@@ -85,10 +85,10 @@ index 78145c3c30e818a60a4d5ae920b14ed0075a7f90..b35528c00aecdbb30c597f39c1c1815a
              : null;
      }
 diff --git a/net/minecraft/world/level/block/SculkShriekerBlock.java b/net/minecraft/world/level/block/SculkShriekerBlock.java
-index f5fd4c3ac3d82607e11fa48651897ab279b804d1..2398b660e8b3bc2565b0dbb4ab8ae634c3c0ce70 100644
+index b4207a4459fe8c8383fffeb4ff33e5502542286d..93d00f9d10e68294592ea84ae740bd402fdf805f 100644
 --- a/net/minecraft/world/level/block/SculkShriekerBlock.java
 +++ b/net/minecraft/world/level/block/SculkShriekerBlock.java
-@@ -139,7 +139,17 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
+@@ -125,7 +125,17 @@ public class SculkShriekerBlock extends DropExperienceEntityBlock implements Sim
              ? BaseEntityBlock.createTickerHelper(
                  type,
                  BlockEntityTypes.SCULK_SHRIEKER,
@@ -108,10 +108,10 @@ index f5fd4c3ac3d82607e11fa48651897ab279b804d1..2398b660e8b3bc2565b0dbb4ab8ae634
              : null;
      }
 diff --git a/net/minecraft/world/level/block/SculkSpreader.java b/net/minecraft/world/level/block/SculkSpreader.java
-index e702c5cd0cda6f5ac7121121c8ae90e368ee5d65..3f35c4581348461112a82b05e109924829dca555 100644
+index 2751e9f40b6a34c9a70be0135ca5816fe188a8ba..8ef7773fd98351a11ecb254d602e243976f0ea3a 100644
 --- a/net/minecraft/world/level/block/SculkSpreader.java
 +++ b/net/minecraft/world/level/block/SculkSpreader.java
-@@ -34,7 +34,7 @@ import net.minecraft.world.level.storage.ValueInput;
+@@ -33,7 +33,7 @@ import net.minecraft.world.level.storage.ValueInput;
  import net.minecraft.world.level.storage.ValueOutput;
  import org.jspecify.annotations.Nullable;
  
@@ -120,7 +120,7 @@ index e702c5cd0cda6f5ac7121121c8ae90e368ee5d65..3f35c4581348461112a82b05e1099248
      public static final int MAX_GROWTH_RATE_RADIUS = 24;
      public static final int MAX_CHARGE = 1000;
      public static final float MAX_DECAY_FACTOR = 0.5F;
-@@ -147,6 +147,11 @@ public class SculkSpreader {
+@@ -168,6 +168,11 @@ public class SculkSpreader {
              }
              // CraftBukkit end
              this.cursors.add(cursor);
@@ -132,7 +132,7 @@ index e702c5cd0cda6f5ac7121121c8ae90e368ee5d65..3f35c4581348461112a82b05e1099248
          }
      }
  
-@@ -196,6 +201,15 @@ public class SculkSpreader {
+@@ -217,6 +222,15 @@ public class SculkSpreader {
          }
      }
  
@@ -149,7 +149,7 @@ index e702c5cd0cda6f5ac7121121c8ae90e368ee5d65..3f35c4581348461112a82b05e1099248
          private static final ObjectArrayList<Vec3i> NON_CORNER_NEIGHBOURS = Util.make(
              new ObjectArrayList<>(18),
 diff --git a/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java b/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
-index fc673f960122efecc03b1e2e7cabad6cfc55e03b..dff68e0acbf99961991ef19028c8cbb31dc977cd 100644
+index e1781ebd24e6c5d50b328260287258ec60521f2c..07d74d4da4f0181b8421635ec83b7bb89a13ac23 100644
 --- a/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.java
 @@ -449,6 +449,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
@@ -161,10 +161,10 @@ index fc673f960122efecc03b1e2e7cabad6cfc55e03b..dff68e0acbf99961991ef19028c8cbb3
  
      @Override
 diff --git a/net/minecraft/world/level/block/entity/ChestBlockEntity.java b/net/minecraft/world/level/block/entity/ChestBlockEntity.java
-index baa1ab3823a2ce5fe728661c3aec87e109b28b64..31a7622e9a6f8439362ffa5a1d2e5cec92fe1968 100644
+index bb55efbab202019347bdf2e9d68e0c550b02a286..8c21e87066a55688a8b38edfed7ca5d71b8c6476 100644
 --- a/net/minecraft/world/level/block/entity/ChestBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/ChestBlockEntity.java
-@@ -256,6 +256,7 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
+@@ -260,6 +260,7 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
      @Override
      public void lithium$setTickWrapper(final net.minecraft.world.level.chunk.LevelChunk.RebindableTickingBlockEntityWrapper tickWrapper) {
          this.tickWrapper = tickWrapper;
@@ -185,7 +185,7 @@ index bd7ada4f6123213aeae286fbc3a48ed9ab593ace..a8b1e8f9d01ea1ca1f66c9fee12c9a61
  
      @Override
 diff --git a/net/minecraft/world/level/block/entity/HopperBlockEntity.java b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
-index 369f2750c5401d4bdf3752ad45ebc4f38ae5d3cc..b7567a0e2d2606d3e6993a2a64b38d559b929a22 100644
+index 24ce8f46c84de7d9afceb76a43088cf2f9f20635..fb2f2802f4f83160065230548e0a3a442fe0742f 100644
 --- a/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/HopperBlockEntity.java
 @@ -906,10 +906,17 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
@@ -312,17 +312,18 @@ index 369f2750c5401d4bdf3752ad45ebc4f38ae5d3cc..b7567a0e2d2606d3e6993a2a64b38d55
 +                if (isSlotDisallowed(disallowedSlots, i)) continue; // Paper - Add PrepareHopperTransferEvent
                  ItemStack transferStack = hopperStackList.get(i);
                  if (!transferStack.isEmpty()) {
-                     if (!skipPushModeEventFire && canTakeItemFromContainer(insertInventory, hopperBlockEntity, transferStack, i, Direction.DOWN)) {
-@@ -1558,7 +1569,9 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
+                     if (!skipPushModeEventFire && canTakeItemFromContainer(insertInventory, hopperBlockEntity, transferStack, i, Direction.DOWN)) { // Leaf - SparklyPaper - parallel world ticking - per world hopper flags
+@@ -1558,8 +1569,10 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
  
          int[] availableSlots = from instanceof WorldlyContainer ? ((WorldlyContainer) from).getSlotsForFace(Direction.DOWN) : null;
          int fromSize = availableSlots != null ? availableSlots.length : from.getContainerSize();
 +        final long disallowedSlots = callPrepareTransferEvent(world, from, to, false); // Paper - Add PrepareHopperTransferEvent
          for (int i = 0; i < fromSize; i++) {
-+            if (isSlotDisallowed(disallowedSlots, i)) continue; // Paper - Add PrepareHopperTransferEvent
              int fromSlot = availableSlots != null ? availableSlots[i] : i;
++            if (isSlotDisallowed(disallowedSlots, fromSlot)) continue; // Paper - Add PrepareHopperTransferEvent
              ItemStack itemStack = fromStackList.get(fromSlot);
              if (!itemStack.isEmpty() && canTakeItemFromContainer(to, from, itemStack, fromSlot, Direction.DOWN)) {
+                 if (!skipPullModeEventFire) { // Leaf - SparklyPaper - parallel world ticking - per world hopper flags
 diff --git a/net/minecraft/world/level/block/entity/SculkCatalystBlockEntity.java b/net/minecraft/world/level/block/entity/SculkCatalystBlockEntity.java
 index 6dc800b91a78ca52c264450d7b6489a0f98ba0c1..c5544f10c640e1c7745671bf699b87e6db430db8 100644
 --- a/net/minecraft/world/level/block/entity/SculkCatalystBlockEntity.java
@@ -465,10 +466,10 @@ index 7903289b01c652226b58d1f22f25cfabcbb10274..9b853009f4e059a7694181364f58ad53
          public static final int LISTENER_RANGE = 8;
          protected final BlockPos blockPos;
 diff --git a/net/minecraft/world/level/block/entity/SculkShriekerBlockEntity.java b/net/minecraft/world/level/block/entity/SculkShriekerBlockEntity.java
-index 3adfffd3f0a7e6b4867248f6483a36ca9f5f1ee3..5835d54c3e855085383f22424f3c36fbc74a7721 100644
+index d3a425780867320614e3c2d7bb45f25aed57336e..fd7e173e962bcf2d62416f8f47009a8ab3927a25 100644
 --- a/net/minecraft/world/level/block/entity/SculkShriekerBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/SculkShriekerBlockEntity.java
-@@ -40,7 +40,7 @@ import net.minecraft.world.level.storage.ValueOutput;
+@@ -42,7 +42,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  import net.minecraft.world.phys.Vec3;
  import org.jspecify.annotations.Nullable;
  
@@ -477,7 +478,7 @@ index 3adfffd3f0a7e6b4867248f6483a36ca9f5f1ee3..5835d54c3e855085383f22424f3c36fb
      private static final int WARNING_SOUND_RADIUS = 10;
      private static final int WARDEN_SPAWN_ATTEMPTS = 20;
      private static final int WARDEN_SPAWN_RANGE_XZ = 5;
-@@ -61,6 +61,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
+@@ -63,6 +63,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
  
      public SculkShriekerBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
          super(BlockEntityTypes.SCULK_SHRIEKER, worldPosition, blockState);
@@ -485,7 +486,7 @@ index 3adfffd3f0a7e6b4867248f6483a36ca9f5f1ee3..5835d54c3e855085383f22424f3c36fb
      }
  
      @Override
-@@ -78,6 +79,11 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
+@@ -80,6 +81,11 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
          super.loadAdditional(input);
          this.warningLevel = input.getIntOr("warning_level", 0);
          this.vibrationData = input.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
@@ -497,7 +498,7 @@ index 3adfffd3f0a7e6b4867248f6483a36ca9f5f1ee3..5835d54c3e855085383f22424f3c36fb
      }
  
      @Override
-@@ -193,6 +199,32 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
+@@ -195,6 +201,32 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
          return this.vibrationListener;
      }
  
@@ -531,7 +532,7 @@ index 3adfffd3f0a7e6b4867248f6483a36ca9f5f1ee3..5835d54c3e855085383f22424f3c36fb
          private static final int LISTENER_RADIUS = 8;
          private final PositionSource positionSource = new BlockPositionSource(SculkShriekerBlockEntity.this.worldPosition);
 diff --git a/net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity.java b/net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity.java
-index 73016e8ca69fb8d880fa181850f77366efc19768..42f8261fe23861301221c53f65d4f19280a06394 100644
+index b67a8afe0478e1b264140a1c55d80513411700e0..29e7709a76834db40d6031262c55d3f39dda60df 100644
 --- a/net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/ShulkerBoxBlockEntity.java
 @@ -319,17 +319,18 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl

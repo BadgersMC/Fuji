@@ -5,10 +5,10 @@ Subject: [PATCH] optimize fluid state access
 
 
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 8ba52fc1dfbfe1304e7715b182e4db4fc6b706a7..0131032a88bace2bbe4b3c1d9447e1443891b99a 100644
+index eb1e73578cf2bd5a71c2d29ee4dedf7384f6304b..16d94893be4c47a62c358e7224708a96430914f0 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -1408,6 +1408,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -1400,6 +1400,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          return chunk.getFluidState(pos);
      }
  
@@ -23,10 +23,10 @@ index 8ba52fc1dfbfe1304e7715b182e4db4fc6b706a7..0131032a88bace2bbe4b3c1d9447e144
          return !this.dimensionType().hasFixedTime() && this.skyDarken < 4;
      }
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index ddec29df088cbdf0a2a9f944db7de8867ee13f60..bcfe2dcfe88aba5eb4987efa36abe6afad6fc5c3 100644
+index 59a26b765143c5b0a90b3910bd04d7835279cca0..9d076864d1572df2e7a65ff265e47fb6575ba57f 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -343,6 +343,21 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -335,6 +335,21 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
          // Leaf end - optimize LevelChunk#getBlockStateFinal
      }
  
@@ -49,7 +49,7 @@ index ddec29df088cbdf0a2a9f944db7de8867ee13f60..bcfe2dcfe88aba5eb4987efa36abe6af
      public BlockState getBlockState(final BlockPos pos) {
          if (true) {
 diff --git a/net/minecraft/world/level/chunk/LevelChunkSection.java b/net/minecraft/world/level/chunk/LevelChunkSection.java
-index 4e1359f85d66185c57a27302fd4672cd7e265874..bfdf30d94c842f77a44922b87c1f4c67d2f9668b 100644
+index c7791b704bb9e293edfa23c323ddd0bcdf60393b..fe96c10d0f2fed1a055a22932b22d96ac65d52d8 100644
 --- a/net/minecraft/world/level/chunk/LevelChunkSection.java
 +++ b/net/minecraft/world/level/chunk/LevelChunkSection.java
 @@ -11,7 +11,7 @@ import net.minecraft.world.level.material.FluidState;

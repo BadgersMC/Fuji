@@ -6,10 +6,10 @@ Subject: [PATCH] Skip inactive entity for execute
 Co-authored-by: <90316914+wling-art@users.noreply.github.com>
 
 diff --git a/net/minecraft/commands/arguments/EntityArgument.java b/net/minecraft/commands/arguments/EntityArgument.java
-index 2d20317d50c9b5602ab547ab1217a5fe3c26b381..5c5c8ce05b11cb24b66ffeec4d269a7de3a10236 100644
+index 5ca4d99414b7c6087d84627dc0bd8678cf88a6ec..fe9ac5c7efe3302f1712875b837ead9c32ae6073 100644
 --- a/net/minecraft/commands/arguments/EntityArgument.java
 +++ b/net/minecraft/commands/arguments/EntityArgument.java
-@@ -67,7 +67,10 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
+@@ -103,7 +103,10 @@ public class EntityArgument implements SerializableArgument<EntitySelector> {
      }
  
      public static Collection<? extends Entity> getOptionalEntities(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
@@ -22,10 +22,10 @@ index 2d20317d50c9b5602ab547ab1217a5fe3c26b381..5c5c8ce05b11cb24b66ffeec4d269a7d
  
      public static Collection<ServerPlayer> getOptionalPlayers(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
 diff --git a/net/minecraft/commands/arguments/selector/EntitySelector.java b/net/minecraft/commands/arguments/selector/EntitySelector.java
-index d5559c82f52532bfc8c6aea7c9b1a769c1e532c4..1325dd2c8467d147fd45b2874e6040b7391e0e78 100644
+index 85f32644a43f7261233ec96009cd1ca2598b0e10..ee91946f48ba2075e3776890e122909ffc77a343 100644
 --- a/net/minecraft/commands/arguments/selector/EntitySelector.java
 +++ b/net/minecraft/commands/arguments/selector/EntitySelector.java
-@@ -181,6 +181,54 @@ public class EntitySelector {
+@@ -239,6 +239,54 @@ public class EntitySelector {
          }
      }
  
@@ -80,7 +80,7 @@ index d5559c82f52532bfc8c6aea7c9b1a769c1e532c4..1325dd2c8467d147fd45b2874e6040b7
      private void addEntities(final List<Entity> result, final ServerLevel level, final @Nullable AABB absoluteAABB, final Predicate<Entity> predicate) {
          int limit = this.getResultLimit();
          if (result.size() < limit) {
-@@ -279,6 +327,39 @@ public class EntitySelector {
+@@ -338,6 +386,39 @@ public class EntitySelector {
          return Util.allOf(completePredicates);
      }
  

@@ -18,26 +18,23 @@ prominent legal notice accompanying the corresponding source:
 Original patch by HaHaWTH <102713261+HaHaWTH@users.noreply.github.com>
 
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 3d7e7d5b028a855a70d6513367a06933acad8f76..51286b96024af5d0530eb6b0463e05aa875a778f 100644
+index 413545f4f7e897aa05dff930087df3c711adb6f4..edaaa56d5a9f70f4d84a1101548def8aeb0ba47f 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -246,6 +246,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
      private final alternate.current.wire.WireHandler wireHandler = new alternate.current.wire.WireHandler(this); // Paper - optimize redstone (Alternate Current)
-     public boolean hasRidableMoveEvent = false; // Purpur - Ridables
+     public boolean hasRidableMoveEvent = false; // Purpur - Ridables; 26.4 Paper handles alternate-current separately
      public final org.dreeam.leaf.async.tracker.AsyncTracker leaf$asyncTracker = new org.dreeam.leaf.async.tracker.AsyncTracker(); // Leaf - Multithreaded tracker
-+    private @Nullable WorldBorder worldBorder; // Leaf - Cache world border
++    private volatile @Nullable WorldBorder worldBorder; // Leaf - Cache world border
  
      @Override
      public @Nullable LevelChunk getChunkIfLoaded(int x, int z) {
-@@ -2844,8 +2845,14 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -2849,8 +2850,11 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
  
      @Override
      public WorldBorder getWorldBorder() {
-+        // Leaf start - Cache world border
-+        if (this.worldBorder != null) {
-+            return this.worldBorder;
-+        }
-+        // Leaf end - Cache world border
++        WorldBorder cached = this.worldBorder; // Leaf - Cache world border
++        if (cached != null) return cached;
          WorldBorder worldBorder = this.getDataStorage().computeIfAbsent(WorldBorder.TYPE);
          worldBorder.applyInitialSettings(this.levelData.getGameTime());
 +        this.worldBorder = worldBorder; // Leaf - Cache world border

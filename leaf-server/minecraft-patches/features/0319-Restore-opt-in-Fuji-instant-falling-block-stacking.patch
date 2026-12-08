@@ -5,20 +5,20 @@ Subject: [PATCH] Restore opt-in Fuji instant falling block stacking
 
 
 diff --git a/net/minecraft/world/entity/item/FallingBlockEntity.java b/net/minecraft/world/entity/item/FallingBlockEntity.java
-index 3920c744718facb7adb48d633fba4acda80e738e..8efbe562bc6257d1f2d3ef6ea58e81838d72f043 100644
+index 331ff62d9978b1e12c91904ec66bc1039961106f..d3bedbcfb5463de21e64d7b92780bdf61be2bcf2 100644
 --- a/net/minecraft/world/entity/item/FallingBlockEntity.java
 +++ b/net/minecraft/world/entity/item/FallingBlockEntity.java
-@@ -246,6 +246,9 @@ public class FallingBlockEntity extends Entity implements me.samsuik.sakura.enti
+@@ -236,6 +236,9 @@ public class FallingBlockEntity extends Entity implements me.samsuik.sakura.enti
+         if (instantBlockFallingLimit > 1 && level.fallingBlockColumnLimits.count(pos) >= instantBlockFallingLimit && level instanceof ServerLevel serverLevel) {
              serverLevel.getBlockTicks().clearArea(new net.minecraft.world.level.levelgen.structure.BoundingBox(pos.above()));
          }
-         // Sakura end - limit instant block falling
 +        if (org.dreeam.leaf.config.modules.gameplay.InstantFallingBlocks.enabled && fuji$attemptInstantStack(level, pos, state)) {
 +            return entity;
 +        }
-         // Sakura start - configure server mechanics
          if (entity.mechanicsTarget.atLeast(me.samsuik.sakura.mechanics.MechanicVersion.v1_18_2)) {
              level.setBlockAndUpdate(pos, state.getFluidState().createLegacyBlock());
-@@ -255,6 +258,48 @@ public class FallingBlockEntity extends Entity implements me.samsuik.sakura.enti
+         }
+@@ -244,6 +247,48 @@ public class FallingBlockEntity extends Entity implements me.samsuik.sakura.enti
          return entity;
      }
  

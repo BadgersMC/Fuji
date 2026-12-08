@@ -516,7 +516,7 @@ index ba32d58c33c65b1384baa7616da64f7a4a1f0d1d..da8dc6d62bb6071da150378c1daf384a
 +    // Gale end - branding changes - version fetcher
  }
 diff --git a/src/main/java/com/destroystokyo/paper/console/PaperConsole.java b/src/main/java/com/destroystokyo/paper/console/PaperConsole.java
-index 4dec88d3445b4de22d686a1c8f3ad19c038ee640..ab963079ed13c6af9c7207e61e3c78b81ce6717f 100644
+index 7bd3c2dd6034616d1d794b2da642546d12ce7d91..bec4246a37cd47a2457f05e56b6c1a53ee5769cf 100644
 --- a/src/main/java/com/destroystokyo/paper/console/PaperConsole.java
 +++ b/src/main/java/com/destroystokyo/paper/console/PaperConsole.java
 @@ -27,7 +27,7 @@ public final class PaperConsole extends SimpleTerminalConsole {
@@ -529,10 +529,10 @@ index 4dec88d3445b4de22d686a1c8f3ad19c038ee640..ab963079ed13c6af9c7207e61e3c78b8
                  .completer(new ConsoleCommandCompleter(this.server))
                  .option(LineReader.Option.COMPLETE_IN_WORD, true);
 diff --git a/src/main/java/io/papermc/paper/PaperServerInternalAPIBridge.java b/src/main/java/io/papermc/paper/PaperServerInternalAPIBridge.java
-index 1f0ad3f6855adbc65a2f975e83846d0a3fd271c6..d4b06f17f53f00f8284f439d04b77efec3cc2186 100644
+index 62db62b354a1134ae74940be67f6074e5d375b8c..ff3269acd6a31e022ed55ee85fbb3393f09ccfa9 100644
 --- a/src/main/java/io/papermc/paper/PaperServerInternalAPIBridge.java
 +++ b/src/main/java/io/papermc/paper/PaperServerInternalAPIBridge.java
-@@ -203,7 +203,7 @@ public class PaperServerInternalAPIBridge implements InternalAPIBridge {
+@@ -205,7 +205,7 @@ public class PaperServerInternalAPIBridge implements InternalAPIBridge {
  
      @Override
      public VersionFetcher getVersionFetcher() {
@@ -599,7 +599,7 @@ index 7ffb7a210bf840009158d5e4364dad78221ded6c..c3713b6653bcd595c0a40788cd4ffa12
                  // (async tasks must live with race-conditions if they attempt to cancel between these few lines of code)
              }
 diff --git a/src/main/java/org/spigotmc/WatchdogThread.java b/src/main/java/org/spigotmc/WatchdogThread.java
-index ab6c553f0f5c228e65c95538fc2deef07d9cd077..cbd8630035060115c291c403d9b84dc33e843d94 100644
+index d74f51a232286033308ae3ced932232f07e730f2..3af9679d9c485f07fc0fea8e6b3a246c096fc435 100644
 --- a/src/main/java/org/spigotmc/WatchdogThread.java
 +++ b/src/main/java/org/spigotmc/WatchdogThread.java
 @@ -25,7 +25,7 @@ public class WatchdogThread extends ca.spottedleaf.moonrise.common.util.TickThre
@@ -626,7 +626,7 @@ index ab6c553f0f5c228e65c95538fc2deef07d9cd077..cbd8630035060115c291c403d9b84dc3
                      logger.log(Level.SEVERE, "If you see a plugin in the Server thread dump below, then please report it to that author");
                      logger.log(Level.SEVERE, "\t *Especially* if it looks like HTTP or MySQL operations are occurring");
                      logger.log(Level.SEVERE, "If you see a world save or edit, then it means you did far more than your server can handle at once");
-                     logger.log(Level.SEVERE, "\t If this is the case, consider increasing timeout-time in spigot.yml but note that this will replace the crash with LARGE lag spikes");
+                     logger.log(Level.SEVERE, "\t If this is the case, consider increasing watchdog.timeout-seconds in paper-global.yml but note that this will replace the crash with LARGE lag spikes");
 -                    logger.log(Level.SEVERE, "If you are unsure or still think this is a Paper bug, please report this to https://github.com/PaperMC/Paper/issues");
 +                    logger.log(Level.SEVERE, "If you are unsure or think this is a Leaf bug, please report this to https://github.com/Winds-Studio/Leaf/issues - and if you think this is a Paper bug, please report this to https://github.com/PaperMC/Paper/issues"); // Gale - branding changes // Leaf - Rebrand
                      logger.log(Level.SEVERE, "Be sure to include ALL relevant console errors and Minecraft crash reports");

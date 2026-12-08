@@ -13,10 +13,10 @@ As part of: Slice (https://github.com/Cryptite/Slice)
 Licensed under: MIT (https://opensource.org/licenses/MIT)
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index a7bfa1c8137c2740d181fa90dacbaddeeef91b3e..8c4c6be054dee5444ad51525a394dc4e09561b6c 100644
+index 2f66832c2a85b7e352a5b61b6c5128358905ae1d..a33b985c7a3c45a6239787033ba59ab693b23197 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -990,7 +990,13 @@ public abstract class Entity
+@@ -977,7 +977,13 @@ public abstract class Entity
  
          this.checkBelowWorld();
          if (!this.level().isClientSide()) {

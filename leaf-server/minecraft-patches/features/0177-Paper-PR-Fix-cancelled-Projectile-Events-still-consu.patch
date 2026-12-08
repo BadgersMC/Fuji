@@ -245,13 +245,13 @@ index 039fc3ced4e06a97346264b52375ddd298fb8422..8619679be2e983c92129e8121d9628c8
              player.getInventory().removeItem(projectile);
          }
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 8a5861189ba24b02fcac7d935468a9f7ecbcb8ea..5ec94fb4a81f464eece209cdd014b2cb66c9cd18 100644
+index 03835b795e8cdee97ddad598df34ae6f9f55c476..e37b4a0bfbb7c3150a29cf2ae612c2d92ca47928 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -183,6 +183,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+@@ -179,6 +179,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      public final Map<ServerExplosion.CacheKey, Float> explosionDensityCache = new java.util.HashMap<>(); // Paper - Optimize explosions
      public java.util.ArrayDeque<net.minecraft.world.level.block.RedstoneTorchBlock.Toggle> redstoneUpdateInfos; // Paper - Faster redstone torch rapid clock removal; Move from Map in BlockRedstoneTorch to here
-     public final net.minecraft.world.level.levelgen.BitRandomSource simpleRandom = org.dreeam.leaf.config.modules.opt.FastRNG.enabled ? new org.dreeam.leaf.util.math.random.FasterRandomSource(net.minecraft.world.level.levelgen.RandomSupport.generateUniqueSeed()) : new ca.spottedleaf.moonrise.common.util.SimpleThreadUnsafeRandom(net.minecraft.world.level.levelgen.RandomSupport.generateUniqueSeed()); // Gale - Pufferfish - move random tick random // Leaf - Faster random generator
+     public final net.minecraft.util.RandomSource simpleRandom = net.minecraft.util.RandomSource.create(); // Gale / Pufferfish - per-world RNG for fast chunk tick scheduling
 +    public boolean shouldConsumeArrow = true; // Paper PR - prevent item consumption for cancelled shot events
  
      // Purpur start - Add adjustable breeding cooldown to config

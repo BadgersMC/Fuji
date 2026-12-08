@@ -5,10 +5,10 @@ Subject: [PATCH] cache getBiome
 
 
 diff --git a/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java b/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java
-index f4c9f8fcc1dd0899186f7d940f4b68329c289b57..1dbbfa51226c69e61564d40a804a82c184d6f3ef 100644
+index 43468acd96c12ff9df08f7fd6bf47a7e0586d6e6..858b8ddef38934c5ec1374e13409fbcf925d304c 100644
 --- a/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java
 +++ b/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java
-@@ -265,6 +265,13 @@ public abstract class DelegatedLevelAccessor implements WorldGenLevel {
+@@ -260,6 +260,13 @@ public abstract class DelegatedLevelAccessor implements WorldGenLevel {
          return this.delegate.getBiome(pos);
      }
  

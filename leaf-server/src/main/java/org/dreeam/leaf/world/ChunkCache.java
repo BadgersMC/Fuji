@@ -17,6 +17,8 @@ import java.util.concurrent.Future;
 ///
 /// @see it.unimi.dsi.fastutil.longs.Long2ReferenceOpenHashMap
 public final class ChunkCache<V> {
+    // 26.4 ticket propagation can create holders off-thread. Keep authoritative concurrent maps until ownership is audited.
+    public static final boolean ENABLE_UNSYNCHRONIZED_LOOKUPS = false;
     private static final long EMPTY_KEY = Long.MIN_VALUE;
     private static final float FACTOR = 0.5F;
     private static final int MIN_N = HashCommon.arraySize(1024, FACTOR);

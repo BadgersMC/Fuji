@@ -9,18 +9,21 @@ Minecraft uses 3D movement control for turtles to move in water, which makes the
 This direct manipulation of deltaMovement bypasses the standard move logic where the NoGravity tag is checked and applied.
 
 diff --git a/net/minecraft/world/entity/animal/turtle/Turtle.java b/net/minecraft/world/entity/animal/turtle/Turtle.java
-index 0c56ca0ea4692fdbf2d1311a8bf8651bf0d561af..d1edd97b879333a9fee4e4e9ea3f3f6af39006af 100644
+index 8dab658a707042c5afc2ee64545e3d1c02bdcb87..938ac3d3621780620a853a2a705dda2071710b17 100644
 --- a/net/minecraft/world/entity/animal/turtle/Turtle.java
 +++ b/net/minecraft/world/entity/animal/turtle/Turtle.java
-@@ -574,9 +574,15 @@ public class Turtle extends Animal {
-                     float yRotD = (float)(Mth.atan2(zd, xd) * 180.0F / (float)Math.PI) - 90.0F;
+@@ -576,9 +576,15 @@ public class Turtle extends Animal {
+                     float yRotD = (float)(Mth.atan2(zd, xd) * (180.0F / (float)Math.PI)) - 90.0F;
                      this.mob.setYRot(this.rotlerp(this.mob.getYRot(), yRotD, 90.0F));
                      this.mob.yBodyRot = this.mob.getYRot();
+-                    float targetSpeed = (float)(this.getSpeedModifier() * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)); // Purpur - Ridables
+-                    this.mob.setSpeed(Mth.lerp(0.125F, this.mob.getSpeed(), targetSpeed));
+-                    this.mob.addDeltaMovement(0.0, this.mob.getSpeed() * yd * 0.1, 0.0);
 +                    // Leaf start - Fix MC-299642
 +                    if (!this.mob.isNoGravity() || this.mob.isInWater()) {
-                     float targetSpeed = (float)(this.getSpeedModifier() * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)); // Purpur - Ridables
-                     this.mob.setSpeed(Mth.lerp(0.125F, this.mob.getSpeed(), targetSpeed));
-                     this.mob.setDeltaMovement(this.mob.getDeltaMovement().add(0.0, this.mob.getSpeed() * yd * 0.1, 0.0));
++                        float targetSpeed = (float)(this.getSpeedModifier() * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)); // Purpur - Ridables
++                        this.mob.setSpeed(Mth.lerp(0.125F, this.mob.getSpeed(), targetSpeed));
++                        this.mob.addDeltaMovement(0.0, this.mob.getSpeed() * yd * 0.1, 0.0);
 +                    } else {
 +                        this.mob.setSpeed(0.0F);
 +                    }

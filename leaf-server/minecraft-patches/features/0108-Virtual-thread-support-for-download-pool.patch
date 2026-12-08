@@ -5,10 +5,10 @@ Subject: [PATCH] Virtual thread support for download pool
 
 
 diff --git a/net/minecraft/util/Util.java b/net/minecraft/util/Util.java
-index 5b56955f925590ae10f11ebcd6c78292e8c8aacf..685ba7f2030e080f109a2b3d2351ae23a72faa26 100644
+index 463bb994a2b84174f4120983e484ac8325803ff4..7ac264084529cefda26fe096c52f306d58e0d983 100644
 --- a/net/minecraft/util/Util.java
 +++ b/net/minecraft/util/Util.java
-@@ -106,22 +106,7 @@ public class Util {
+@@ -102,22 +102,7 @@ public class Util {
      private static final TracingExecutor BACKGROUND_EXECUTOR = makeExecutor("Main", -1); // Paper - Perf: add priority
      private static final TracingExecutor IO_POOL = makeIoExecutor("IO-Worker-", false);
      public static final TracingExecutor DIMENSION_DATA_IO_POOL = makeExtraIoExecutor("Dimension-Data-IO-Worker-"); // Paper - Separate dimension data IO pool

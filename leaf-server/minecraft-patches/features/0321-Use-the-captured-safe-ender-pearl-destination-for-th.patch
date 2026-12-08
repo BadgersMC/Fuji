@@ -5,10 +5,10 @@ Subject: [PATCH] Use the captured safe ender pearl destination for the sound
 
 
 diff --git a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
-index 96162889ddcaeb0eb667a8148599efe709b0ebda..d3472fddb8f293bacdfb0508aca7c5ac2d0772bd 100644
+index 23f05d48326587afa21442c87d8708345c4e9121..0d2c5f3d9d8b475669acd54a0199dd0d70088804 100644
 --- a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
 +++ b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
-@@ -188,7 +188,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
+@@ -189,7 +189,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                              newOwner.hurtServer(taskPlayer.level(), this.damageSources().enderPearl().eventEntityDamager(this), this.level().purpurConfig.enderPearlDamage); // CraftBukkit // Paper - fix DamageSource API // Purpur - Configurable Ender Pearl damage
                          }
  

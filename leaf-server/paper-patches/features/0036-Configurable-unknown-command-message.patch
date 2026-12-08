@@ -4,23 +4,15 @@ Date: Wed, 7 Aug 2024 18:54:01 +0800
 Subject: [PATCH] Configurable unknown command message
 
 
-diff --git a/src/main/java/org/spigotmc/SpigotConfig.java b/src/main/java/org/spigotmc/SpigotConfig.java
-index 025ec3f3e84a3367b4d709c8c3ecd98f6dfecab4..2fb235c0dd463fe9bad3c08ed5077a61c854fab8 100644
---- a/src/main/java/org/spigotmc/SpigotConfig.java
-+++ b/src/main/java/org/spigotmc/SpigotConfig.java
-@@ -152,7 +152,6 @@ public class SpigotConfig {
+diff --git a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
+index 0bebfe86e32b54946e5cdd7beaa1a2ced940a677..3c97f285ea06552d2d3bbb8a1e6699e66203f3f7 100644
+--- a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
++++ b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
+@@ -138,6 +138,7 @@ public class GlobalConfiguration extends ConfigurationPart {
+         public Component noPermission = Component.text("I'm sorry, but you do not have permission to perform this command. Please contact the server administrators if you believe that this is in error.", NamedTextColor.RED);
+         @Comment("Whether the server should use the player's display name (set by plugins) or actual name in quit messages.")
+         public boolean useDisplayNameInQuitMessage = false;
++        // Leaf - Configurable unknown command message: Paper now owns the former Spigot message enable/disable flag.
+         public boolean sendCommandParseFailureMessage = true;
      }
  
-     public static String whitelistMessage;
--    public static String unknownCommandMessage;
-     public static String serverFullMessage;
-     public static String outdatedClientMessage = "Outdated client! Please use {0}";
-     public static String outdatedServerMessage = "Outdated server! I'm still on {0}";
-@@ -168,7 +167,6 @@ public class SpigotConfig {
-         }
- 
-         SpigotConfig.whitelistMessage = SpigotConfig.transform(SpigotConfig.getString("messages.whitelist", "You are not whitelisted on this server!"));
--        SpigotConfig.unknownCommandMessage = SpigotConfig.transform(SpigotConfig.getString("messages.unknown-command", "Unknown command. Type \"/help\" for help."));
-         SpigotConfig.serverFullMessage = SpigotConfig.transform(SpigotConfig.getString("messages.server-full", "The server is full!"));
-         SpigotConfig.outdatedClientMessage = SpigotConfig.transform(SpigotConfig.getString("messages.outdated-client", SpigotConfig.outdatedClientMessage));
-         SpigotConfig.outdatedServerMessage = SpigotConfig.transform(SpigotConfig.getString("messages.outdated-server", SpigotConfig.outdatedServerMessage));

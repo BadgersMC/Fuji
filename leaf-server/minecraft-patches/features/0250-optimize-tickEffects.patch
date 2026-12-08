@@ -5,10 +5,10 @@ Subject: [PATCH] optimize tickEffects
 
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 48dd18bbf0b014aed394a10a18e9771c105ddd16..88aca57063b9dee8857a6e3ae94c730bc406c23b 100644
+index c40a8f8172385538eb140f48fcf262ae9ec571cc..cba4dbb210209737657b1c81639d59c70f4e0abe 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -962,6 +962,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -953,6 +953,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
      protected void tickEffects() {
          if (this.level() instanceof ServerLevel serverLevel) {
@@ -16,7 +16,7 @@ index 48dd18bbf0b014aed394a10a18e9771c105ddd16..88aca57063b9dee8857a6e3ae94c730b
              Iterator<Holder<MobEffect>> iterator = this.activeEffects.keySet().iterator();
  
              this.tickingEffects = true; // CraftBukkit
-@@ -986,6 +987,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -977,6 +978,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              }
              // CraftBukkit start
              this.tickingEffects = false;

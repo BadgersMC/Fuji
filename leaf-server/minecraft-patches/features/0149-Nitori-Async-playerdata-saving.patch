@@ -7,15 +7,38 @@ Original license: GPL-3.0-only
 Original project: https://github.com/Gensokyo-Reimagined/Nitori
 
 diff --git a/net/minecraft/world/level/storage/LevelStorageSource.java b/net/minecraft/world/level/storage/LevelStorageSource.java
-index 4bcec74c0b0301c4dd8475a04494c4fcdbe2ed70..3fa69608fbc348df64d4e08baf60b7a2d455a392 100644
+index 1984f4ebdbb418f6eaff6989d4d32adffde9aa22..9f73e4a13edb7ce4df7d7f08c0301759d406e71c 100644
 --- a/net/minecraft/world/level/storage/LevelStorageSource.java
 +++ b/net/minecraft/world/level/storage/LevelStorageSource.java
-@@ -625,15 +625,26 @@ public class LevelStorageSource {
-         private void saveLevelData(final CompoundTag root) {
-             Path worldDir = this.levelDirectory.path();
+@@ -480,6 +480,7 @@ public class LevelStorageSource {
+         private final LevelStorageSource.LevelDirectory levelDirectory;
+         private final String levelId;
+         private final Map<LevelResource, Path> resources = new HashMap<>();
++        private java.util.concurrent.@Nullable Future<?> pendingLevelDataSave; // Leaf - Async playerdata saving
  
+         private LevelStorageAccess(final String levelId, final Path path) throws IOException {
+             this.levelId = levelId;
+@@ -586,7 +587,8 @@ public class LevelStorageSource {
+             return unfixedDataTag;
+         }
+ 
+-        public Dynamic<?> getUnfixedDataTag(final boolean useFallback) throws IOException {
++        public synchronized Dynamic<?> getUnfixedDataTag(final boolean useFallback) throws IOException {
++            this.awaitLevelDataSave(); // Leaf - Async playerdata saving
+             this.checkLock();
+             Path dataFile = this.getDataFile(useFallback);
+             CompoundTag root = LevelStorageSource.readLevelDataTagRaw(dataFile);
+@@ -615,17 +617,36 @@ public class LevelStorageSource {
+             this.saveLevelData(root);
+         }
+ 
+-        private void saveLevelData(final CompoundTag root) {
++        private synchronized void saveLevelData(final CompoundTag root) {
 +            // Leaf start - Async playerdata saving
-+            // Save level.dat asynchronously
++            this.checkLock();
++            this.awaitLevelDataSave();
+             Path worldDir = this.levelDirectory.path();
+-
 +            var nbtBytes = new it.unimi.dsi.fastutil.io.FastByteArrayOutputStream(65536);
              try {
 -                Path dataFile = Files.createTempFile(worldDir, "level", ".dat");
@@ -27,8 +50,9 @@ index 4bcec74c0b0301c4dd8475a04494c4fcdbe2ed70..3fa69608fbc348df64d4e08baf60b7a2
              } catch (Exception e) {
 -                LevelStorageSource.LOGGER.error("Failed to save level {}", worldDir, e);
 +                LevelStorageSource.LOGGER.error("Failed to encode level {}", worldDir, e);
-             }
-+            org.dreeam.leaf.async.AsyncPlayerDataSaving.submit(() -> {
++                return;
++            }
++            this.pendingLevelDataSave = org.dreeam.leaf.async.AsyncPlayerDataSaving.submit(() -> {
 +                try {
 +                    Path dataFile = Files.createTempFile(worldDir, "level", ".dat");
 +                    org.apache.commons.io.FileUtils.writeByteArrayToFile(dataFile.toFile(), nbtBytes.array, 0, nbtBytes.length, false);
@@ -38,28 +62,94 @@ index 4bcec74c0b0301c4dd8475a04494c4fcdbe2ed70..3fa69608fbc348df64d4e08baf60b7a2
 +                } catch (Exception e) {
 +                    LevelStorageSource.LOGGER.error("Failed to save level {}", worldDir, e);
 +                }
-+            });
++            }).orElse(null);
 +            // Leaf end - Async playerdata saving
++        }
++
++        private synchronized void awaitLevelDataSave() {
++            if (this.pendingLevelDataSave != null) {
++                org.dreeam.leaf.async.AsyncPlayerDataSaving.await(this.pendingLevelDataSave);
++                this.pendingLevelDataSave = null;
+             }
          }
  
-         public Optional<Path> getIconFile() {
+@@ -633,7 +654,8 @@ public class LevelStorageSource {
+             return !this.lock.isValid() ? Optional.empty() : Optional.of(this.levelDirectory.iconFile());
+         }
+ 
+-        public void deleteLevel() throws IOException {
++        public synchronized void deleteLevel() throws IOException {
++            this.awaitLevelDataSave(); // Leaf - Async playerdata saving
+             this.checkLock();
+             final Path lockPath = this.levelDirectory.lockFile();
+             LevelStorageSource.LOGGER.info("Deleting level {}", this.levelId);
+@@ -695,14 +717,16 @@ public class LevelStorageSource {
+             });
+         }
+ 
+-        private void modifyLevelDataWithoutDatafix(final Consumer<CompoundTag> updater) throws IOException {
++        private synchronized void modifyLevelDataWithoutDatafix(final Consumer<CompoundTag> updater) throws IOException {
++            this.awaitLevelDataSave(); // Leaf - Async playerdata saving
+             this.checkLock();
+             CompoundTag root = LevelStorageSource.readLevelDataTagRaw(this.levelDirectory.dataFile());
+             updater.accept(root.getCompoundOrEmpty("Data"));
+             this.saveLevelData(root);
+         }
+ 
+-        public long makeWorldBackup() throws IOException {
++        public synchronized long makeWorldBackup() throws IOException {
++            this.awaitLevelDataSave(); // Leaf - Async playerdata saving
+             this.checkLock();
+             String zipFilePrefix = FileNameDateFormatter.FORMATTER.format(ZonedDateTime.now()) + "_" + this.levelId;
+             Path root = LevelStorageSource.this.getBackupPath();
+@@ -737,22 +761,27 @@ public class LevelStorageSource {
+             return Files.size(zipFilePath);
+         }
+ 
+-        public boolean hasWorldData() {
++        public synchronized boolean hasWorldData() {
++            this.awaitLevelDataSave(); // Leaf - Async playerdata saving
+             return Files.exists(this.levelDirectory.dataFile()) || Files.exists(this.levelDirectory.oldDataFile());
+         }
+ 
+         @Override
+-        public void close() throws IOException {
++        public synchronized void close() throws IOException {
++            this.awaitLevelDataSave(); // Leaf - Async playerdata saving
++            org.dreeam.leaf.async.AsyncPlayerDataSaving.flush(); // Leaf - finish pending player writes before releasing the directory lock
+             this.lock.close();
+         }
+ 
+-        public boolean restoreLevelDataFromOld() {
++        public synchronized boolean restoreLevelDataFromOld() {
++            this.awaitLevelDataSave(); // Leaf - Async playerdata saving
+             return Util.safeReplaceOrMoveFile(
+                 this.levelDirectory.dataFile(), this.levelDirectory.oldDataFile(), this.levelDirectory.corruptedDataFile(ZonedDateTime.now()), true
+             );
+         }
+ 
+-        public @Nullable Instant getFileModificationTime(final boolean fallback) {
++        public synchronized @Nullable Instant getFileModificationTime(final boolean fallback) {
++            this.awaitLevelDataSave(); // Leaf - Async playerdata saving
+             return LevelStorageSource.getFileModificationTime(this.getDataFile(fallback));
+         }
+     }
 diff --git a/net/minecraft/world/level/storage/PlayerDataStorage.java b/net/minecraft/world/level/storage/PlayerDataStorage.java
-index 142a34eb046c87f16b73023c83218d8752922fbe..1c1117f3e674ddd009fb1e580670e0140a22b1c0 100644
+index 90a4ec046c527453006479017f2ae3f5802111b2..9c52dc1511d2c69a84bf66e17e4a43f44ae37f73 100644
 --- a/net/minecraft/world/level/storage/PlayerDataStorage.java
 +++ b/net/minecraft/world/level/storage/PlayerDataStorage.java
 @@ -23,6 +23,7 @@ public class PlayerDataStorage {
      private static final Logger LOGGER = LogUtils.getLogger();
      private final File playerDir;
      protected final DataFixer fixerUpper;
-+    private final java.util.Map<java.util.UUID, java.util.concurrent.Future<?>> savingLocks = new it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap<>(); // Leaf - Async playerdata saving
++    private final java.util.concurrent.ConcurrentMap<java.util.UUID, java.util.concurrent.CompletableFuture<Void>> savingLocks = new java.util.concurrent.ConcurrentHashMap<>(); // Leaf - Async playerdata saving
  
      public PlayerDataStorage(final LevelStorageSource.LevelStorageAccess levelAccess, final DataFixer fixerUpper) {
          this.fixerUpper = fixerUpper;
-@@ -32,21 +33,84 @@ public class PlayerDataStorage {
+@@ -32,21 +33,70 @@ public class PlayerDataStorage {
  
      public void save(final Player player) {
-         if (org.spigotmc.SpigotConfig.disablePlayerDataSaving) return; // Spigot
-+        // Leaf start - Async playerdata saving
+         if (io.papermc.paper.configuration.GlobalConfiguration.get().players.disableSaving) return; // Spigot
 +        CompoundTag dataToStore;
          try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(player.problemPath(), LOGGER)) {
              TagValueOutput output = TagValueOutput.createWithContext(reporter, player.registryAccess());
@@ -79,19 +169,21 @@ index 142a34eb046c87f16b73023c83218d8752922fbe..1c1117f3e674ddd009fb1e580670e014
 +            return;
          }
 +        save(player.getScoreboardName(), player.getUUID(), player.getStringUUID(), dataToStore);
-+        // Leaf end - Async playerdata saving
      }
  
 +    // Leaf start - Async playerdata saving
-+    public void save(final String playerName, final java.util.UUID uniqueId, final String stringId, final CompoundTag compoundTag) {
++    public synchronized void save(final String playerName, final java.util.UUID uniqueId, final String stringId, final CompoundTag compoundTag) {
 +        var nbtBytes = new it.unimi.dsi.fastutil.io.FastByteArrayOutputStream(65536);
 +        try {
 +            NbtIo.writeCompressed(compoundTag, nbtBytes);
 +        } catch (Exception exception) {
-+            LOGGER.warn("Failed to encode player data for {}", stringId, exception);
++            LOGGER.warn("Failed to encode player data for {}", playerName, exception);
++            return; // Never replace a valid player file with a partially encoded buffer.
 +        }
 +        lockFor(uniqueId, playerName);
-+        synchronized (PlayerDataStorage.this) {
++        var completion = new java.util.concurrent.CompletableFuture<Void>();
++        savingLocks.put(uniqueId, completion);
++        try {
 +            org.dreeam.leaf.async.AsyncPlayerDataSaving.submit(() -> {
 +                try {
 +                    Path playerDirPath = this.playerDir.toPath();
@@ -100,60 +192,50 @@ index 142a34eb046c87f16b73023c83218d8752922fbe..1c1117f3e674ddd009fb1e580670e014
 +                    Path realFile = playerDirPath.resolve(stringId + ".dat");
 +                    Path oldFile = playerDirPath.resolve(stringId + ".dat_old");
 +                    Util.safeReplaceFile(realFile, tmpFile, oldFile);
-+                } catch (Exception var7) {
-+                    LOGGER.warn("Failed to save player data for {}", playerName, var7);
++                    completion.complete(null);
++                } catch (Exception exception) {
++                    LOGGER.warn("Failed to save player data for {}", playerName, exception);
++                    completion.completeExceptionally(exception);
++                } catch (Error error) {
++                    completion.completeExceptionally(error);
++                    throw error;
 +                } finally {
-+                    synchronized (PlayerDataStorage.this) {
-+                        savingLocks.remove(uniqueId);
-+                    }
++                    savingLocks.remove(uniqueId, completion);
 +                }
-+            }).ifPresent(future -> savingLocks.put(uniqueId, future));
++            });
++        } catch (RuntimeException exception) {
++            completion.completeExceptionally(exception);
++            savingLocks.remove(uniqueId, completion);
++            LOGGER.error("Failed to submit player data save for {}", playerName, exception);
 +        }
 +    }
 +
 +    private void lockFor(final java.util.UUID uniqueId, final String playerName) {
-+        java.util.concurrent.Future<?> fut;
-+        synchronized (this) {
-+            fut = savingLocks.get(uniqueId);
-+        }
-+        if (fut == null) {
-+            return;
-+        }
-+        while (true) {
-+            try {
-+                fut.get(10_000L, java.util.concurrent.TimeUnit.MILLISECONDS);
-+                break;
-+            } catch (InterruptedException ignored) {
-+            } catch (java.util.concurrent.ExecutionException
-+                     | java.util.concurrent.TimeoutException exception) {
-+                LOGGER.warn("Failed to save player data for {}", playerName, exception);
-+
-+                String threadDump = "";
-+                var threadMXBean = java.lang.management.ManagementFactory.getThreadMXBean();
-+                for (var threadInfo : threadMXBean.dumpAllThreads(true, true)) {
-+                    if (threadInfo.getThreadName().equals("Leaf IO Thread")) { // TODO: We should use instanceOf here
-+                        threadDump = threadInfo.toString();
-+                        break;
-+                    }
-+                }
-+                LOGGER.warn(threadDump);
-+                fut.cancel(true);
-+                break;
-+            } finally {
-+                savingLocks.remove(uniqueId);
-+            }
++        var future = savingLocks.get(uniqueId);
++        if (future == null) return;
++        try {
++            // Do not cancel a running write: interruption cannot guarantee it has stopped.
++            future.join();
++        } catch (java.util.concurrent.CompletionException exception) {
++            LOGGER.warn("Previous player data save failed for {}", playerName, exception);
 +        }
 +    }
 +    // Leaf end - Async playerdata saving
 +
++
      private void backup(final NameAndId nameAndId, final String suffix) {
          Path playerDirPath = this.playerDir.toPath();
          String idString = nameAndId.id().toString();
-@@ -62,6 +126,7 @@ public class PlayerDataStorage {
+@@ -90,7 +140,11 @@ public class PlayerDataStorage {
+         return Optional.empty();
      }
  
-     private Optional<CompoundTag> load(final NameAndId nameAndId, final String suffix) {
-+        lockFor(nameAndId.id(), nameAndId.name()); // Leaf - Async playerdata saving
-         File realFile = new File(this.playerDir, nameAndId.id() + suffix);
-         // Spigot start
-         boolean usingWrongFile = false;
+-    public Optional<CompoundTag> load(final NameAndId nameAndId) {
++    public synchronized Optional<CompoundTag> load(final NameAndId nameAndId) {
++        this.lockFor(nameAndId.id(), nameAndId.name()); // Leaf - Async playerdata saving
++        if (org.bukkit.Bukkit.getOnlineMode()) {
++            this.lockFor(net.minecraft.core.UUIDUtil.createOfflinePlayerUUID(nameAndId.name()), nameAndId.name());
++        }
+         Optional<CompoundTag> optTag = this.load(nameAndId, ".dat");
+         if (optTag.isEmpty()) {
+             this.backup(nameAndId, ".dat");

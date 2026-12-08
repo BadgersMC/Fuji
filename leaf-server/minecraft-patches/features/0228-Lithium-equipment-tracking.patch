@@ -37,7 +37,7 @@ track:
 // SYNC SOURCE END
 
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
-index c75c5b405863541498a277b80d9e97894d1a5d1f..465169fd8bbfabbb2a22772d101519583dc2b470 100644
+index 2712a80c54e1740f46309a05ab8629e3db7a09b9..bbb925b9c6421ea30dc9fda1b17eff322ab35e25 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/EntityLookup.java
 @@ -1013,7 +1013,7 @@ public abstract class EntityLookup implements LevelEntityGetter<Entity> {
@@ -102,7 +102,7 @@ index 4b77109e8bc5eb1ad7da9ec5684e7d61b5358565..1201435ef48c7cfffdf5e9ec34b68a16
      public boolean equals(final Object obj) {
          return this == obj || obj instanceof PatchedDataComponentMap otherMap && this.prototype.equals(otherMap.prototype) && this.patch.equals(otherMap.patch);
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 11f3b9439f1ec5b1534039427db5f27ec14fa255..9d8837b9106fa975df8db211b793a8587f56766b 100644
+index 19401cbb2153de80b982f2609dd331c54ca277fc..d1d69b660b1a79d78f0c507cf90002aa9b6900ac 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
 @@ -166,7 +166,7 @@ public abstract class Entity
@@ -114,7 +114,7 @@ index 11f3b9439f1ec5b1534039427db5f27ec14fa255..9d8837b9106fa975df8db211b793a858
      public static javax.script.ScriptEngine scriptEngine = new javax.script.ScriptEngineManager().getEngineByName("rhino"); // Purpur - Configurable entity base attributes
      // CraftBukkit start
      private static final int CURRENT_LEVEL = 2;
-@@ -5544,6 +5544,13 @@ public abstract class Entity
+@@ -5605,6 +5605,13 @@ public abstract class Entity
      @Override
      public void setLevelCallback(final EntityInLevelCallback levelCallback) {
          this.levelCallback = levelCallback;
@@ -128,7 +128,7 @@ index 11f3b9439f1ec5b1534039427db5f27ec14fa255..9d8837b9106fa975df8db211b793a858
      }
  
      @Override
-@@ -5817,6 +5824,14 @@ public abstract class Entity
+@@ -5869,6 +5876,14 @@ public abstract class Entity
      }
      // Purpur end - Ridables
  
@@ -351,10 +351,10 @@ index 1aa888376784dfc9ddd9c4e2493031ff2a564b59..222268f81d96712cc14355135e70456d
 +    // Leaf end - Lithium - equipment tracking
  }
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 89c6f193a5732255e136b1ee2b2d479b5803c034..48dd18bbf0b014aed394a10a18e9771c105ddd16 100644
+index 24f826d309adc2c00c36743bfad71517c78c6484..c40a8f8172385538eb140f48fcf262ae9ec571cc 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -154,7 +154,7 @@ import org.bukkit.event.entity.EntityRegainHealthEvent;
+@@ -155,7 +155,7 @@ import org.bukkit.event.entity.EntityRegainHealthEvent;
  import org.bukkit.event.entity.EntityResurrectEvent;
  // CraftBukkit end
  
@@ -363,7 +363,7 @@ index 89c6f193a5732255e136b1ee2b2d479b5803c034..48dd18bbf0b014aed394a10a18e9771c
      private static final Logger LOGGER = LogUtils.getLogger();
      private static final String TAG_ACTIVE_EFFECTS = "active_effects";
      public static final String TAG_ATTRIBUTES = "attributes";
-@@ -456,7 +456,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -447,7 +447,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              });
          }
  
@@ -372,7 +372,7 @@ index 89c6f193a5732255e136b1ee2b2d479b5803c034..48dd18bbf0b014aed394a10a18e9771c
              EnchantmentHelper.tickEffects(serverLevel, this);
          }
  
-@@ -3670,6 +3670,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3690,6 +3690,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
      public void detectEquipmentUpdates() {
          Map<EquipmentSlot, ItemStack> changedItems = this.collectEquipmentChanges(this.lastEquipmentItems);
          if (changedItems != null) {
@@ -380,7 +380,7 @@ index 89c6f193a5732255e136b1ee2b2d479b5803c034..48dd18bbf0b014aed394a10a18e9771c
              this.handleHandSwap(changedItems);
              if (!changedItems.isEmpty()) {
                  this.handleEquipmentChanges(changedItems);
-@@ -3678,6 +3679,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -3698,6 +3699,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
      }
  
      protected @Nullable Map<EquipmentSlot, ItemStack> collectEquipmentChanges(final Map<EquipmentSlot, ItemStack> lastEquipmentItems) {
@@ -391,7 +391,7 @@ index 89c6f193a5732255e136b1ee2b2d479b5803c034..48dd18bbf0b014aed394a10a18e9771c
          Map<EquipmentSlot, ItemStack> changedItems = null;
          // Paper start - EntityEquipmentChangedEvent
          record EquipmentChangeImpl(org.bukkit.inventory.ItemStack oldItem, org.bukkit.inventory.ItemStack newItem) implements io.papermc.paper.event.entity.EntityEquipmentChangedEvent.EquipmentChange {
-@@ -5243,4 +5248,16 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -5249,4 +5254,16 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              return this.currentSwing != null;
          }
      }
@@ -409,10 +409,10 @@ index 89c6f193a5732255e136b1ee2b2d479b5803c034..48dd18bbf0b014aed394a10a18e9771c
 +    // Leaf end - Lithium - equipment tracking
  }
 diff --git a/net/minecraft/world/entity/decoration/ArmorStand.java b/net/minecraft/world/entity/decoration/ArmorStand.java
-index b13b3cc80d0916560b3547cfc4e7818dc801da26..54ae748eaf098bef52ee9f608121b2b6bd8045fd 100644
+index 0ba9a0784c86fed7d7a024b6c82c19f10dbc1328..8e8fcb59d6ebacd5aa110da6e45fcd1f7a762b91 100644
 --- a/net/minecraft/world/entity/decoration/ArmorStand.java
 +++ b/net/minecraft/world/entity/decoration/ArmorStand.java
-@@ -557,8 +557,9 @@ public class ArmorStand extends LivingEntity {
+@@ -567,8 +567,9 @@ public class ArmorStand extends LivingEntity {
          maxUpStep = level().purpurConfig.armorstandStepHeight; // Purpur - Add option to set armorstand step height
          if (!this.canTick) {
              if (this.noTickEquipmentDirty) {
@@ -424,10 +424,10 @@ index b13b3cc80d0916560b3547cfc4e7818dc801da26..54ae748eaf098bef52ee9f608121b2b6
  
              // Still tick for death, otherwise leaves permanent entities
 diff --git a/net/minecraft/world/item/ItemStack.java b/net/minecraft/world/item/ItemStack.java
-index 03aacc0c940a79164095537294490e167b754637..53946c36538eab1333f16f8bd7a1c2bd434d8a59 100644
+index 6341fc5c2fc92a726e86e2d478b35722d1ecdfcd..b2b56ffd9edd5d6b7943dc94d8a2bb06fabde233 100644
 --- a/net/minecraft/world/item/ItemStack.java
 +++ b/net/minecraft/world/item/ItemStack.java
-@@ -100,7 +100,7 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
+@@ -99,7 +99,7 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;
  
@@ -436,7 +436,7 @@ index 03aacc0c940a79164095537294490e167b754637..53946c36538eab1333f16f8bd7a1c2bd
      private static final List<Component> OP_NBT_WARNING = List.of(
          Component.translatable("item.op_warning.line1").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
          Component.translatable("item.op_warning.line2").withStyle(ChatFormatting.RED),
-@@ -157,6 +157,10 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
+@@ -156,6 +156,10 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
      @Deprecated
      private @Nullable Holder<Item> item;
      private PatchedDataComponentMap components;
@@ -447,7 +447,7 @@ index 03aacc0c940a79164095537294490e167b754637..53946c36538eab1333f16f8bd7a1c2bd
  
      public static DataResult<ItemStack> validateStrict(final ItemStack itemStack) {
          DataResult<?> result = validateComponents(itemStack.getComponents());
-@@ -1280,10 +1284,17 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
+@@ -1287,10 +1291,17 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
      // CraftBukkit start
      @Deprecated
      public void setItem(Item item) {
@@ -465,7 +465,7 @@ index 03aacc0c940a79164095537294490e167b754637..53946c36538eab1333f16f8bd7a1c2bd
          this.applyComponents(patch);
          // Paper end - change base component prototype
      }
-@@ -1339,6 +1350,21 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
+@@ -1346,6 +1357,21 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
      }
  
      public void setCount(final int count) {
@@ -487,7 +487,7 @@ index 03aacc0c940a79164095537294490e167b754637..53946c36538eab1333f16f8bd7a1c2bd
          this.count = count;
      }
  
-@@ -1406,4 +1432,87 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
+@@ -1413,4 +1439,87 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
              .or(() -> Optional.ofNullable(this.getItem().getItemDamageSource(attacker)))
              .orElseGet(attacker::createDamageSource);
      }

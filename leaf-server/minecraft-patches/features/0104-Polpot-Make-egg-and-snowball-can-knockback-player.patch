@@ -10,22 +10,28 @@ Set hurtMarked to true to be able to send velocity changes
 under Entity#sendChanges via ClientboundSetEntityMotionPacket
 
 diff --git a/net/minecraft/world/entity/projectile/throwableitemprojectile/Snowball.java b/net/minecraft/world/entity/projectile/throwableitemprojectile/Snowball.java
-index fdf11fa854b26ee31c862c3c3d9c158539048fb7..d251c3a2372e8ab4bec6baa9f7c1dccf86d2580e 100644
+index 47437af1a3fdf3546206f82adfa634450f5aab6e..c1c6015e4bcb9b7928c733c6d1932db46408e018 100644
 --- a/net/minecraft/world/entity/projectile/throwableitemprojectile/Snowball.java
 +++ b/net/minecraft/world/entity/projectile/throwableitemprojectile/Snowball.java
-@@ -57,6 +57,12 @@ public class Snowball extends ThrowableItemProjectile {
-         Entity entity = hitResult.getEntity();
-         int damage = entity.level().purpurConfig.snowballDamage >= 0 ? entity.level().purpurConfig.snowballDamage : entity instanceof Blaze ? 3 : 0; // Purpur - Add configurable snowball damage
-         entity.hurt(this.damageSources().thrown(this, this.getOwner()), damage);
-+        // Leaf start - Polpot - Make snowball can knockback player
-+        if (org.dreeam.leaf.config.modules.gameplay.Knockback.snowballCanKnockback && entity instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-+            serverPlayer.knockback(0.4F, this.getX() - entity.getX(), this.getZ() - entity.getZ(), damageSources().generic(), 0.0F);
-+            serverPlayer.markHurt();
-+        }
-+        // Leaf end - Polpot - Make snowball can knockback player
+@@ -28,7 +28,17 @@ public class Snowball extends ThrowableBallProjectile {
+         return Items.SNOWBALL;
      }
  
-     // Purpur start - options to extinguish fire blocks with snowballs - borrowed and modified code from ThrownPotion#onHitBlock and ThrownPotion#dowseFire
+-    // 26.4 ThrowableBallProjectile already handles particles and entity-hit damage.
++    // Leaf start - Polpot - Make snowball can knockback player
++    @Override
++    protected void onHitEntity(final EntityHitResult hitResult) {
++        super.onHitEntity(hitResult);
++        if (org.dreeam.leaf.config.modules.gameplay.Knockback.snowballCanKnockback
++            && hitResult.getEntity() instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
++            serverPlayer.knockback(0.4F, this.getX() - serverPlayer.getX(), this.getZ() - serverPlayer.getZ(), damageSources().generic(), 0.0F);
++            serverPlayer.markHurt();
++        }
++    }
++    // Leaf end - Polpot - Make snowball can knockback player
+ // Purpur start - options to extinguish fire blocks with snowballs - borrowed and modified code from ThrownPotion#onHitBlock and ThrownPotion#dowseFire
+     @Override
+     protected void onHitBlock(net.minecraft.world.phys.BlockHitResult blockHitResult) {
 diff --git a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg.java b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg.java
 index 1d5449090d0649cb03cf87a0175aebedded20132..f299ff73c8c1f27ffca139f2586a6615ec35b6b1 100644
 --- a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEgg.java

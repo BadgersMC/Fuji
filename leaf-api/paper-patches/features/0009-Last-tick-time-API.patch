@@ -23,10 +23,10 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 diff --git a/src/main/java/org/bukkit/Bukkit.java b/src/main/java/org/bukkit/Bukkit.java
-index 0b1c4f1f0f3d8273339850e58f06ae24c1539c25..7551fb654b45bcf88f67a3752314ec3929e617cb 100644
+index a144e4ad735296261983a5301da52ba26a3d0d4f..f0440b4f35e6ca602fa4eb7435e9a1733eb91cd5 100644
 --- a/src/main/java/org/bukkit/Bukkit.java
 +++ b/src/main/java/org/bukkit/Bukkit.java
-@@ -3127,6 +3127,20 @@ public final class Bukkit {
+@@ -3133,6 +3133,21 @@ public final class Bukkit {
      }
      // Paper end - Folia region threading API
  
@@ -44,18 +44,18 @@ index 0b1c4f1f0f3d8273339850e58f06ae24c1539c25..7551fb654b45bcf88f67a3752314ec39
 +    }
 +    // Gale end - YAPFA - last tick time - API
 +
++
      /**
       * @deprecated All methods on this class have been deprecated, see the individual methods for replacements.
       */
 diff --git a/src/main/java/org/bukkit/Server.java b/src/main/java/org/bukkit/Server.java
-index f28386caea1f7fe5682dd8e0d4b4c3bf5c7f148b..e08e31f0d55017bcf4c5edc9f82dce96b3b81f0b 100644
+index adf5ef270612636cb6ca93539f4a4ba7c8deebb6..f086398a9805589171df26baf1dea6f564015c31 100644
 --- a/src/main/java/org/bukkit/Server.java
 +++ b/src/main/java/org/bukkit/Server.java
-@@ -3023,4 +3023,29 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
-     @Deprecated
+@@ -2975,6 +2975,31 @@ public interface Server extends PluginMessageRecipient, net.kyori.adventure.audi
      void clearBlockHighlights();
      // Purpur end - Debug Marker API
-+
+ 
 +    // Gale start - YAPFA - last tick time - API
 +    /**
 +     * Gets the total time spent in the last tick,
@@ -80,4 +80,7 @@ index f28386caea1f7fe5682dd8e0d4b4c3bf5c7f148b..e08e31f0d55017bcf4c5edc9f82dce96
 +     */
 +    long getLastTickOversleepTime();
 +    // Gale end - YAPFA - last tick time - API
- }
++
+ 
+     /**
+      * Returns the contact information for the server.

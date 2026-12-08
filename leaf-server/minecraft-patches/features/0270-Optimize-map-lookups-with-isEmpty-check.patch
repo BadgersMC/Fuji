@@ -5,113 +5,33 @@ Subject: [PATCH] Optimize map lookups with isEmpty check
 
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 03ce10b2a198a84cc2d16ae484b7c2262945f9d8..1e42a7c3f4e787f48e839caf9d64ce58e89387d1 100644
+index 4187fbbc9c312c1b8554d486c309357fa9fbb7da..5fb2063e9bff8053612f36241a156f727aa883ce 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -270,6 +270,7 @@ public abstract class Entity
+@@ -265,7 +265,8 @@ public abstract class Entity
+     private boolean requiresPrecisePosition;
      private int id = 0;
      public boolean blocksBuilding;
-     public ImmutableList<Entity> passengers = ImmutableList.of();
+-    public ImmutableList<Entity> passengers = ImmutableList.of();
 +    public static final ImmutableList<Entity> EMPTY_PASSENGERS = ImmutableList.of(); // Leaf - Optimize map lookups with isEmpty check
++    public ImmutableList<Entity> passengers = EMPTY_PASSENGERS;
      protected int boardingCooldown;
      private @Nullable Entity vehicle;
      private Level level;
-@@ -490,7 +491,7 @@ public abstract class Entity
- 
-     @Override
-     public final boolean moonrise$hasAnyPlayerPassengers() {
--        if (this.passengers.isEmpty()) {
-+        if (this.passengers == EMPTY_PASSENGERS) { // Leaf - Optimize map lookups with isEmpty check
-             return false;
-         }
-         return this.getIndirectPassengersStream().anyMatch((entity) -> entity instanceof Player);
-@@ -3694,7 +3695,7 @@ public abstract class Entity
-             throw new IllegalStateException("Use x.startRiding(y), not y.addPassenger(x)");
-         }
- 
--        if (this.passengers.isEmpty()) {
-+        if (this.passengers == EMPTY_PASSENGERS) { // Leaf - Optimize map lookups with isEmpty check
-             this.passengers = ImmutableList.of(passenger);
-         } else {
-             List<Entity> newPassengers = Lists.newArrayList(this.passengers);
-@@ -3771,7 +3772,7 @@ public abstract class Entity
-     }
- 
-     protected boolean canAddPassenger(final Entity passenger) {
--        return this.passengers.isEmpty();
-+        return this.passengers == EMPTY_PASSENGERS; // Leaf - Optimize map lookups with isEmpty check
-     }
- 
-     protected boolean couldAcceptPassenger() {
-@@ -3978,7 +3979,7 @@ public abstract class Entity
-     }
- 
-     public boolean isVehicle() {
--        return !this.passengers.isEmpty();
-+        return this.passengers != EMPTY_PASSENGERS; // Leaf - Optimize map lookups with isEmpty check
-     }
- 
-     public boolean dismountsUnderwater() {
-@@ -5072,11 +5073,11 @@ public abstract class Entity
-     }
- 
-     public @Nullable Entity getFirstPassenger() {
--        return this.passengers.isEmpty() ? null : this.passengers.get(0);
-+        return this.passengers == EMPTY_PASSENGERS ? null : this.passengers.get(0); // Leaf - Optimize map lookups with isEmpty check
+@@ -5109,7 +5110,7 @@ public abstract class Entity
      }
  
      public boolean hasPassenger(final Entity entity) {
 -        return this.passengers.contains(entity);
-+        return passengers != EMPTY_PASSENGERS && this.passengers.contains(entity); // Leaf - Optimize map lookups with isEmpty check
++        return !this.passengers.isEmpty() && this.passengers.contains(entity); // Leaf - Optimize map lookups with isEmpty check
      }
  
      public boolean hasPassenger(final Predicate<Entity> test) {
-@@ -5090,19 +5091,19 @@ public abstract class Entity
-     }
- 
-     private Stream<Entity> getIndirectPassengersStream() {
--        if (this.passengers.isEmpty()) { return Stream.of(); } // Paper - Optimize indirect passenger iteration
-+        if (this.passengers == EMPTY_PASSENGERS) { return Stream.of(); } // Paper - Optimize indirect passenger iteration // Leaf - Optimize map lookups with isEmpty check
-         return this.passengers.stream().flatMap(Entity::getSelfAndPassengers);
-     }
- 
-     @Override
-     public Stream<Entity> getSelfAndPassengers() {
--        if (this.passengers.isEmpty()) { return Stream.of(this); } // Paper - Optimize indirect passenger iteration
-+        if (this.passengers == EMPTY_PASSENGERS) { return Stream.of(this); } // Paper - Optimize indirect passenger iteration // Leaf - Optimize map lookups with isEmpty check
-         return Stream.concat(Stream.of(this), this.getIndirectPassengersStream());
-     }
- 
-     @Override
-     public Stream<Entity> getPassengersAndSelf() {
--        if (this.passengers.isEmpty()) { return Stream.of(this); } // Paper - Optimize indirect passenger iteration
-+        if (this.passengers == EMPTY_PASSENGERS) { return Stream.of(this); } // Paper - Optimize indirect passenger iteration // Leaf - Optimize map lookups with isEmpty check
-         return Stream.concat(this.passengers.stream().flatMap(Entity::getPassengersAndSelf), Stream.of(this));
-     }
- 
-@@ -5110,7 +5111,7 @@ public abstract class Entity
-         // Paper start - optimise entity tracker
-         final List<Entity> ret = new ArrayList<>();
- 
--        if (this.passengers.isEmpty()) {
-+        if (this.passengers == EMPTY_PASSENGERS) { // Leaf - Optimize map lookups with isEmpty check
-             return ret;
-         }
- 
-@@ -5125,7 +5126,7 @@ public abstract class Entity
-     }
- 
-     public boolean hasExactlyOnePlayerPassenger() {
--        if (this.passengers.isEmpty()) { return false; } // Paper - Optimize indirect passenger iteration
-+        if (this.passengers == EMPTY_PASSENGERS) { return false; } // Paper - Optimize indirect passenger iteration // Leaf - Optimize map lookups with isEmpty check
-         return this.countPlayerPassengers() == 1;
-     }
- 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index efb7b6fff245c73db8c347e32b970e496c5e8fe6..5d68653b5daddfa989ba4dd3ddc0a43e9208def6 100644
+index fdf2b54af7b3a187d2f1a51616e07bb1be4bcd2e..bd8a18d4d13609a267b895363c1db9909fac48b5 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -1168,7 +1168,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -1153,7 +1153,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
      }
  
      public boolean hasEffect(final Holder<MobEffect> effect) {
@@ -120,7 +40,7 @@ index efb7b6fff245c73db8c347e32b970e496c5e8fe6..5d68653b5daddfa989ba4dd3ddc0a43e
      }
  
      public @Nullable MobEffectInstance getEffect(final Holder<MobEffect> effect) {
-@@ -4307,7 +4307,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -4313,7 +4313,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
      // CraftBukkit start - collidable API
      @Override
      public boolean canCollideWithBukkit(Entity entity) {
@@ -130,10 +50,10 @@ index efb7b6fff245c73db8c347e32b970e496c5e8fe6..5d68653b5daddfa989ba4dd3ddc0a43e
      // CraftBukkit end
  
 diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
-index 43079be51083213ba8b9cfc810afd7dec109136e..1add5ca9829a07f09fde4bc4eb0964e9103612b1 100644
+index e7716b39b2e284e1a50be001b1916b55d7bb89b9..8770fd8d3cbd3e23edd3b71b477ca438c833994b 100644
 --- a/net/minecraft/world/entity/Mob.java
 +++ b/net/minecraft/world/entity/Mob.java
-@@ -1771,7 +1771,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+@@ -1797,7 +1797,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
          if (!player.getItemInHand(hand).isEmpty()) {
              return InteractionResult.PASS;
          }
@@ -143,7 +63,7 @@ index 43079be51083213ba8b9cfc810afd7dec109136e..1add5ca9829a07f09fde4bc4eb0964e9
          }
          if (this instanceof TamableAnimal tamable) {
 diff --git a/net/minecraft/world/entity/monster/piglin/Piglin.java b/net/minecraft/world/entity/monster/piglin/Piglin.java
-index ce0f6871057e386ada6f5e12b4001f54d3105847..29f313ad83f60116ae03b4766c79614b2a31c738 100644
+index ce0f6871057e386ada6f5e12b4001f54d3105847..3c0e08d79b951d2bf5403e8e61e6bc34fc7cd050 100644
 --- a/net/minecraft/world/entity/monster/piglin/Piglin.java
 +++ b/net/minecraft/world/entity/monster/piglin/Piglin.java
 @@ -471,7 +471,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
@@ -151,20 +71,7 @@ index ce0f6871057e386ada6f5e12b4001f54d3105847..29f313ad83f60116ae03b4766c79614b
      private Entity getTopPassenger(final Entity vehicle, final int counter) {
          List<Entity> passengers = vehicle.getPassengers();
 -        return counter != 1 && !passengers.isEmpty() ? this.getTopPassenger(passengers.getFirst(), counter - 1) : vehicle;
-+        return counter != 1 && passengers != Entity.EMPTY_PASSENGERS ? this.getTopPassenger(passengers.getFirst(), counter - 1) : vehicle; // Leaf - Optimize map lookups with isEmpty check
++        return counter != 1 && !passengers.isEmpty() ? this.getTopPassenger(passengers.getFirst(), counter - 1) : vehicle; // Leaf - Optimize map lookups with isEmpty check
      }
  
      @Override
-diff --git a/net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.java b/net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.java
-index 39b018231a92a979fce3cb9d8f8a24e5d3722324..487c13536fd1c57e6a140af2a9c4602c551edd08 100644
---- a/net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.java
-+++ b/net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.java
-@@ -453,7 +453,7 @@ public abstract class AbstractMinecart extends VehicleEntity {
-         this.setDeltaMovement(Mth.clamp(movement.x, -maxSpeed, maxSpeed), movement.y, Mth.clamp(movement.z, -maxSpeed, maxSpeed));
- 
-         // Purpur start - Minecart settings and WASD controls
--        if (level().purpurConfig.minecartControllable && !isInWater() && !isInLava() && !passengers.isEmpty()) {
-+        if (level().purpurConfig.minecartControllable && !isInWater() && !isInLava() && passengers != Entity.EMPTY_PASSENGERS) { // Leaf - Optimize map lookups with isEmpty check
-             Entity passenger = passengers.get(0);
-             if (passenger instanceof net.minecraft.server.level.ServerPlayer player) {
-                 net.minecraft.world.entity.player.Input lastClientInput = player.getLastClientInput();

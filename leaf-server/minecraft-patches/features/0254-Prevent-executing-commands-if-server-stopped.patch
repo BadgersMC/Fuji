@@ -10,24 +10,24 @@ It's a kind of weird race condition, not sure what causes it,
 so just add a `isStopped` check, like the check under `handleChat`
 
 diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-index 837d512741b884eb1b2c1e695525d8dd4fa07b3c..4c3d981d1d6a63cafe4b8350ad527cb81f9b8d1f 100644
+index 91ee88a4ae418fa565ddffe393bd08f749be2558..c79dbebad60cd30b73082ea78750c05b7c4a6d87 100644
 --- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
-@@ -2517,7 +2517,7 @@ public class ServerGamePacketListenerImpl
-         final boolean isAfkCommandCooldown = this.performAfkCooldown(packet.command()); // Leaf - Improve Purpur AFK system
+@@ -2537,7 +2537,7 @@ public class ServerGamePacketListenerImpl
+     public void handleChatCommand(final ServerboundChatCommandPacket packet) {
          this.tryHandleChat(packet.command(), true, () -> {
              // CraftBukkit start - SPIGOT-7346: Prevent disconnected players from executing commands
 -            if (this.player.hasDisconnected()) {
-+                if (this.player.hasDisconnected() || this.server.isStopped()) { // Leaf - Prevent executing commands if server stopped
++            if (this.player.hasDisconnected() || this.server.isStopped()) { // Leaf - Prevent executing commands if server stopped
                  return;
              }
              // CraftBukkit end
-@@ -2559,7 +2559,7 @@ public class ServerGamePacketListenerImpl
-             final boolean isAfkCommandCooldown = this.performAfkCooldown(packet.command()); // Leaf - Improve Purpur AFK system
+@@ -2578,7 +2578,7 @@ public class ServerGamePacketListenerImpl
+         if (!unpackedLastSeen.isEmpty()) {
              this.tryHandleChat(packet.command(), true, () -> {
                  // CraftBukkit start - SPIGOT-7346: Prevent disconnected players from executing commands
 -                if (this.player.hasDisconnected()) {
-+            if (this.player.hasDisconnected() || this.server.isStopped()) { // Leaf - Prevent executing commands if server stopped
++                if (this.player.hasDisconnected() || this.server.isStopped()) { // Leaf - Prevent executing commands if server stopped
                      return;
                  }
                  // CraftBukkit end

@@ -27,44 +27,43 @@ index fd1fe87bb891ad66b6edb35e9d7c363f9efa5790..4fa1b9f2205ae0990561483372fb8091
  
          // Perform the walk over all directly reachable redstone wire blocks, propagating wire value
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 51286b96024af5d0530eb6b0463e05aa875a778f..84aed81dddbc89677193bb72ddb991ae1566929a 100644
+index edaaa56d5a9f70f4d84a1101548def8aeb0ba47f..30c0e0b8e6dea47982169898925007dbbc22109f 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1170,6 +1170,8 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
-         this.players.stream().filter(LivingEntity::isSleeping).collect(Collectors.toList()).forEach(player -> player.stopSleepInBed(false, false));
-     }
+@@ -1182,6 +1182,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+     private final ca.spottedleaf.moonrise.common.util.SimpleThreadUnsafeRandom simpleRandom = new ca.spottedleaf.moonrise.common.util.SimpleThreadUnsafeRandom(net.minecraft.world.level.levelgen.RandomSupport.generateUniqueSeed());
  
-+    public final BlockPos.MutableBlockPos POS_CACHE = new BlockPos.MutableBlockPos(); // Leaf - Reduce optimiseRandomTick new BlockPos instance create
-+
-     // Paper start - optimise random ticking
      private void optimiseRandomTick(final LevelChunk chunk, final int tickSpeed) {
++        final BlockPos.MutableBlockPos posCache = org.dreeam.leaf.config.modules.opt.MutableBlockPos.enabled ? new BlockPos.MutableBlockPos() : null; // Leaf - invocation-local, not shared across reentrant ticks
          final LevelChunkSection[] sections = chunk.getSections();
-@@ -1203,14 +1205,16 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+         final int minSection = ca.spottedleaf.moonrise.common.util.WorldUtil.getMinSection((ServerLevel)(Object)this);
+         final net.minecraft.world.level.levelgen.BitRandomSource simpleRandom = this.simpleRandom; // Leaf - Faster random generator - upcasting
+@@ -1213,14 +1214,16 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                  final int location = (int)tickList.getRaw(index) & 0xFFFF;
                  final BlockState state = states.get(location);
  
 -                // do not use a mutable pos, as some random tick implementations store the input without calling immutable()!
 -                final BlockPos pos = new BlockPos((location & 15) | offsetX, ((location >>> (4 + 4)) & 15) | offsetY, ((location >>> 4) & 15) | offsetZ);
 +                // Leaf start - Reduce optimiseRandomTick new BlockPos instance create
-+                final BlockPos pos = POS_CACHE.set((location & 15) | offsetX, ((location >>> (4 + 4)) & 15) | offsetY, ((location >>> 4) & 15) | offsetZ);
-+                final BlockPos finalPos = org.dreeam.leaf.config.modules.opt.MutableBlockPos.enabled ? pos : pos.immutable();
-+                state.randomTick(this, finalPos, simpleRandom); // Leaf - Micro optimizations for random tick - no redundant cast
++                final int x = (location & 15) | offsetX, y = ((location >>> 8) & 15) | offsetY, z = ((location >>> 4) & 15) | offsetZ;
++                final BlockPos pos = posCache == null ? new BlockPos(x, y, z) : posCache.set(x, y, z);
 +                // Leaf end - Reduce optimiseRandomTick new BlockPos instance create
  
 -                state.randomTick((ServerLevel)(Object)this, pos, simpleRandom);
++                state.randomTick(this, pos, simpleRandom);
                  if (doubleTickFluids) {
                      final FluidState fluidState = state.getFluidState();
                      if (fluidState.isRandomlyTicking()) {
 -                        fluidState.randomTick((ServerLevel)(Object)this, pos, simpleRandom);
-+                        fluidState.randomTick((ServerLevel)(Object)this, finalPos, simpleRandom); // Leaf - Reduce optimiseRandomTick new BlockPos instance create
++                        fluidState.randomTick(this, posCache == null ? pos : posCache.set(x, y, z), simpleRandom);
                      }
                  }
              }
 diff --git a/net/minecraft/world/level/block/SculkSpreader.java b/net/minecraft/world/level/block/SculkSpreader.java
-index 9ac840cdb63e06d012540ef5393a4f7bb70145d1..e702c5cd0cda6f5ac7121121c8ae90e368ee5d65 100644
+index e37d0ea83d702c37b150cc6ad5125cf599788d79..2751e9f40b6a34c9a70be0135ca5816fe188a8ba 100644
 --- a/net/minecraft/world/level/block/SculkSpreader.java
 +++ b/net/minecraft/world/level/block/SculkSpreader.java
-@@ -162,7 +162,7 @@ public class SculkSpreader {
+@@ -183,7 +183,7 @@ public class SculkSpreader {
                      if (cursor.charge <= 0) {
                          level.levelEvent(LevelEvent.PARTICLES_SCULK_CHARGE, cursor.getPos(), 0);
                      } else {
@@ -74,7 +73,7 @@ index 9ac840cdb63e06d012540ef5393a4f7bb70145d1..e702c5cd0cda6f5ac7121121c8ae90e3
                          SculkSpreader.ChargeCursor existing = mergeableCursors.get(pos);
                          if (existing == null) {
 diff --git a/net/minecraft/world/level/block/TurtleEggBlock.java b/net/minecraft/world/level/block/TurtleEggBlock.java
-index 1264b28966c2afa23d142b51226d96f3006796bf..0af1a8343acb66a8fa8f845f15924aca217a3ac1 100644
+index 08c8ffddee344e10e697986f8fa09787bd2d71de..8079933ee0fec8dc435715b71ff2e6fa512d688d 100644
 --- a/net/minecraft/world/level/block/TurtleEggBlock.java
 +++ b/net/minecraft/world/level/block/TurtleEggBlock.java
 @@ -131,7 +131,7 @@ public class TurtleEggBlock extends Block {

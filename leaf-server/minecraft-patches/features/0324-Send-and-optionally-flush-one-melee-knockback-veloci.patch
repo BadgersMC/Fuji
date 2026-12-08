@@ -5,10 +5,10 @@ Subject: [PATCH] Send and optionally flush one melee knockback velocity update
 
 
 diff --git a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
-index ff4320659f3726ed1280a1bcd0856fe79d48de5f..02a28378d47675adbaa4ced2109c9084cb5f1133 100644
+index 5fc51d5d158bf941de0791679a25208720595249..ae06e0b70c93a102237012dacb9ac881bedfb325 100644
 --- a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
 +++ b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
-@@ -357,6 +357,14 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
+@@ -378,6 +378,14 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
      }
  
      public void send(final Packet<?> packet, final @Nullable ChannelFutureListener listener) {
@@ -23,7 +23,7 @@ index ff4320659f3726ed1280a1bcd0856fe79d48de5f..02a28378d47675adbaa4ced2109c9084
          // CraftBukkit start
          if (packet == null) {
              return;
-@@ -379,7 +387,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
+@@ -400,7 +408,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
              this.close();
          }
  
@@ -33,64 +33,66 @@ index ff4320659f3726ed1280a1bcd0856fe79d48de5f..02a28378d47675adbaa4ced2109c9084
          try {
              this.connection.send(packet, listener, flush);
 diff --git a/net/minecraft/world/entity/player/Player.java b/net/minecraft/world/entity/player/Player.java
-index dff11d909bcd662faaa27f7e7fc72cb500f53e5e..55686b329015c84f4b646ec2ce1f3df29fb8a3b7 100644
+index 12fc1a2cc511b31aaf2f49c3670aa4ec07e2e0b3..3e1efcbff33474bcc8e86ef80022fdb2975d5584 100644
 --- a/net/minecraft/world/entity/player/Player.java
 +++ b/net/minecraft/world/entity/player/Player.java
-@@ -1399,30 +1399,84 @@ public abstract class Player extends Avatar implements ContainerUser {
-             // Paper end - Configurable sprint interruption on attack
-         }
- 
--        if (entity instanceof ServerPlayer serverPlayer && entity.syncVelocity) {
-+        if (entity instanceof ServerPlayer victim && entity.syncVelocity) {
+@@ -1466,29 +1466,86 @@ public abstract class Player extends Avatar implements ContainerUser {
+         if (entity.getControllingPassengerOrSelf() instanceof ServerPlayer serverPlayer && entity.syncVelocity) {
              // CraftBukkit start - Add Velocity Event
--            boolean cancelled = false;
--            org.bukkit.entity.Player player = (org.bukkit.entity.Player) entity.getBukkitEntity();
--            org.bukkit.util.Vector velocity = org.bukkit.craftbukkit.util.CraftVector.toBukkit(oldMovement);
-+            final var plugins = this.level().getCraftServer().getPluginManager();
-+            final var settings = victim.level().sakuraConfig().players.knockback;
-+            final boolean meleePvp = this instanceof ServerPlayer && damageSource.getDirectEntity() == this;
-+            final boolean flush = meleePvp && settings.flush;
-+            final boolean sync = meleePvp && settings.sync && !plugins.isPluginEnabled("KnockbackSync");
-+            final Vec3 currentVelocity = victim.getDeltaMovement();
-+            final Vec3 adjustedVelocity = sync ? fuji$syncKnockback(victim, oldMovement, currentVelocity) : currentVelocity;
-+            if (adjustedVelocity != currentVelocity) {
-+                victim.setDeltaMovement(adjustedVelocity);
-+            }
- 
--            org.bukkit.event.player.PlayerVelocityEvent event = new org.bukkit.event.player.PlayerVelocityEvent(player, velocity.clone());
--            this.level().getCraftServer().getPluginManager().callEvent(event);
-+            final org.bukkit.util.Vector eventVelocity = org.bukkit.craftbukkit.util.CraftVector.toBukkit(
-+                adjustedVelocity != currentVelocity ? adjustedVelocity : oldMovement);
-+            final org.bukkit.event.player.PlayerVelocityEvent event =
-+                new org.bukkit.event.player.PlayerVelocityEvent(victim.getBukkitEntity(), eventVelocity.clone());
-+            plugins.callEvent(event);
- 
--            if (event.isCancelled()) {
--                cancelled = true;
--            } else if (!velocity.equals(event.getVelocity())) {
--                player.setVelocity(event.getVelocity());
-+            if (!event.isCancelled()) {
-+                if (!eventVelocity.equals(event.getVelocity())) {
+             boolean cancelled = false;
+-            if (entity instanceof final ServerPlayer directHitPlayer) {
+-                org.bukkit.entity.Player player = directHitPlayer.getBukkitEntity();
+-                org.bukkit.util.Vector velocity = org.bukkit.craftbukkit.util.CraftVector.toBukkit(oldMovement);
+-
+-                org.bukkit.event.player.PlayerVelocityEvent event = new org.bukkit.event.player.PlayerVelocityEvent(player, velocity.clone());
+-                this.level().getCraftServer().getPluginManager().callEvent(event);
+-
+-                if (event.isCancelled()) {
+-                    cancelled = true;
+-                } else if (!velocity.equals(event.getVelocity())) {
+-                    player.setVelocity(event.getVelocity());
++            boolean flush = false;
++            boolean sync = false;
++            if (entity instanceof final ServerPlayer victim) {
++                final var plugins = this.level().getCraftServer().getPluginManager();
++                final var settings = victim.level().sakuraConfig().players.knockback;
++                final boolean meleePvp = this instanceof ServerPlayer && damageSource.getDirectEntity() == this;
++                flush = meleePvp && settings.flush;
++                sync = meleePvp && settings.sync && !plugins.isPluginEnabled("KnockbackSync");
++                final Vec3 currentVelocity = victim.getDeltaMovement();
++                final Vec3 adjustedVelocity = sync ? fuji$syncKnockback(victim, oldMovement, currentVelocity) : currentVelocity;
++                if (adjustedVelocity != currentVelocity) {
++                    victim.setDeltaMovement(adjustedVelocity);
++                }
++                final org.bukkit.util.Vector eventVelocity = org.bukkit.craftbukkit.util.CraftVector.toBukkit(
++                    adjustedVelocity != currentVelocity ? adjustedVelocity : oldMovement);
++                final org.bukkit.event.player.PlayerVelocityEvent event =
++                    new org.bukkit.event.player.PlayerVelocityEvent(victim.getBukkitEntity(), eventVelocity.clone());
++                plugins.callEvent(event);
++                cancelled = event.isCancelled();
++                if (!cancelled && !eventVelocity.equals(event.getVelocity())) {
 +                    victim.getBukkitEntity().setVelocity(event.getVelocity());
-+                }
-+                final ClientboundSetEntityMotionPacket packet = new ClientboundSetEntityMotionPacket(victim);
-+                if (flush) {
-+                    victim.connection.sendWithImmediateFlush(packet);
-+                } else {
-+                    victim.connection.send(packet);
-+                }
+                 }
              }
  
--            if (!cancelled) {
+             if (!cancelled) {
++                final ClientboundSetEntityMotionPacket packet = new ClientboundSetEntityMotionPacket(entity);
++                if (flush) {
++                    serverPlayer.connection.sendWithImmediateFlush(packet);
++                } else {
++                    serverPlayer.connection.send(packet);
++                }
++            }
++            // Consume the same velocity update before the tracker can send it again.
++            if (!cancelled || sync || flush) {
++                entity.syncVelocity = false;
++                entity.setDeltaMovement(oldMovement);
++            }
+             // CraftBukkit end - Add Velocity Event
 -            serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(entity));
 -            entity.syncVelocity = false;
 -            entity.setDeltaMovement(oldMovement);
-+            // Consume the same velocity update before the entity tracker can send it a second time.
-+            if (!event.isCancelled() || sync || flush) {
-+                victim.syncVelocity = false;
-+                victim.setDeltaMovement(oldMovement);
-             }
-             // CraftBukkit end
+-            } // CraftBukkit - Velocity event
          }
      }
  
@@ -131,6 +133,7 @@ index dff11d909bcd662faaa27f7e7fc72cb500f53e5e..55686b329015c84f4b646ec2ce1f3df2
 +        return groundedLift > velocity.y && groundedLift > 0 && Double.isFinite(groundedLift)
 +            ? new Vec3(velocity.x, groundedLift, velocity.z) : velocity;
 +    }
++
 +
      @Override
      public float getVoicePitch() {

@@ -9,10 +9,10 @@ However, there is no plugin listening to this event sometimes, so that just add 
 call it if no listeners listening to it.
 
 diff --git a/net/minecraft/world/level/redstone/NeighborUpdater.java b/net/minecraft/world/level/redstone/NeighborUpdater.java
-index 041ed95948ff6bb4cf3610ce4522a6ba105b6812..10e17c5fca7c6fa1c40035a77bcf0112e3e161c7 100644
+index 1cfd1ad78d6c4d39de47d134d1c8c63748021404..857e1f78fa9ec07eed2d922fede39dae22eeab93 100644
 --- a/net/minecraft/world/level/redstone/NeighborUpdater.java
 +++ b/net/minecraft/world/level/redstone/NeighborUpdater.java
-@@ -73,6 +73,7 @@ public interface NeighborUpdater {
+@@ -74,6 +74,7 @@ public interface NeighborUpdater {
      static void executeUpdate(Level level, BlockState state, BlockPos pos, Block changedBlock, @Nullable Orientation orientation, boolean movedByPiston, BlockPos sourcePos) {
          // Paper end - Add source block to BlockPhysicsEvent
          try {
@@ -20,7 +20,7 @@ index 041ed95948ff6bb4cf3610ce4522a6ba105b6812..10e17c5fca7c6fa1c40035a77bcf0112
              // CraftBukkit start
              org.bukkit.event.block.BlockPhysicsEvent event = new org.bukkit.event.block.BlockPhysicsEvent(org.bukkit.craftbukkit.block.CraftBlock.at(level, pos), state.asBlockData(), org.bukkit.craftbukkit.block.CraftBlock.at(level, sourcePos)); // Paper - Add source block to BlockPhysicsEvent
              level.getCraftServer().getPluginManager().callEvent(event);
-@@ -81,6 +82,7 @@ public interface NeighborUpdater {
+@@ -82,6 +83,7 @@ public interface NeighborUpdater {
                  return;
              }
              // CraftBukkit end

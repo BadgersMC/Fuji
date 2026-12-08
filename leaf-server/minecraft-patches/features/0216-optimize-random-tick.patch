@@ -5,10 +5,10 @@ Subject: [PATCH] optimize random tick
 
 
 diff --git a/net/minecraft/server/level/ServerChunkCache.java b/net/minecraft/server/level/ServerChunkCache.java
-index cfedb26f3c4107bddacd9829b4a1f241a876455a..1a097b6265010b615b4b477cad0f2a2eaa8862b8 100644
+index a10a63de27076cd6b517195e423ec224b808cc0a..d247d3d5d161cd99203b9bc4639c7f7cead1fb68 100644
 --- a/net/minecraft/server/level/ServerChunkCache.java
 +++ b/net/minecraft/server/level/ServerChunkCache.java
-@@ -649,7 +649,13 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
+@@ -643,7 +643,13 @@ public class ServerChunkCache extends ChunkSource implements ca.spottedleaf.moon
          }
  
          profiler.popPush("tickTickingChunks");
@@ -24,10 +24,10 @@ index cfedb26f3c4107bddacd9829b4a1f241a876455a..1a097b6265010b615b4b477cad0f2a2e
              profiler.popPush("customSpawners");
              this.level.tickCustomSpawners(this.spawnEnemies);
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 33df98a435c2a256981c5388e8ffe3f4c0db4e26..9d96451d9556e8c6573e2cc5e192511deb01eb71 100644
+index 50f2723b149189c07f32e8fddbc77c03140853cc..54bad59782bdebfd266086db9bd4032eaa13e550 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -1217,6 +1217,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -1227,6 +1227,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
  
      private final org.dreeam.leaf.world.DespawnMap despawnMap = new org.dreeam.leaf.world.DespawnMap(); // Leaf - optimize despawn
      public final org.dreeam.leaf.world.NatureSpawnChunkMap natureSpawnChunkMap = new org.dreeam.leaf.world.NatureSpawnChunkMap(); // Leaf - optimize mob spawning
@@ -36,12 +36,12 @@ index 33df98a435c2a256981c5388e8ffe3f4c0db4e26..9d96451d9556e8c6573e2cc5e192511d
          final net.minecraft.world.level.levelgen.BitRandomSource simpleRandom = this.simpleRandom; // Paper - optimise random ticking // Leaf - Faster random generator - upcasting
          ChunkPos chunkPos = chunk.getPos();
 diff --git a/net/minecraft/world/level/chunk/LevelChunk.java b/net/minecraft/world/level/chunk/LevelChunk.java
-index e77d78e73a907fbe566d4c781e350af8f7e8f457..a01f41527a5af361efeb136be82667caa3c5b700 100644
+index 13ff83a98695e03056ab8dab091dc8ff6eb45f6e..ea75fd74c0b4b29fa01fd33f70410dbf09bd2f69 100644
 --- a/net/minecraft/world/level/chunk/LevelChunk.java
 +++ b/net/minecraft/world/level/chunk/LevelChunk.java
-@@ -164,6 +164,11 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -163,6 +163,11 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
      }
-     // Gale end - Airplane - optimize random calls in chunk ticking - instead of using a random every time the chunk is ticked, define when lightning strikes preemptively
+     // Paper end - get block chunk optimisation
  
 +    // Leaf start - optimize random tick
 +    public boolean leaf$tickingBlocksDirty = true;
@@ -51,7 +51,7 @@ index e77d78e73a907fbe566d4c781e350af8f7e8f457..a01f41527a5af361efeb136be82667ca
      public LevelChunk(final Level level, final ChunkPos pos) {
          this(level, pos, UpgradeData.EMPTY, new LevelChunkTicks<>(), new LevelChunkTicks<>(), 0L, null, null, null);
      }
-@@ -427,6 +432,11 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
+@@ -407,6 +412,11 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource, ca.spot
          if (oldState == state) {
              return null;
          }

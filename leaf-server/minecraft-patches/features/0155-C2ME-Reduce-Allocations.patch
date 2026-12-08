@@ -19,15 +19,14 @@ track:
 // SYNC SOURCE END
 
 diff --git a/net/minecraft/world/level/levelgen/feature/OreFeature.java b/net/minecraft/world/level/levelgen/feature/OreFeature.java
-index e6aee6a38f45b47413aa3bbddf3632bc0c6a93f5..7e902e3d4d25f808e4907d051942cb8d2aa1e515 100644
+index badc87c6be358e397fc20f14ff70c7bf5eabf722..d2ae44eb7ecd70022b6b0c2e84eb27c2d04bd815 100644
 --- a/net/minecraft/world/level/levelgen/feature/OreFeature.java
 +++ b/net/minecraft/world/level/levelgen/feature/OreFeature.java
-@@ -80,7 +80,7 @@ public class OreFeature extends AbstractOreFeature {
-         final int sizeY
-     ) {
-         int placed = 0;
--        BitSet tested = new BitSet(sizeXZ * sizeY * sizeXZ);
-+        BitSet tested = org.dreeam.leaf.util.cache.CachedOrNewBitsGetter.getCachedOrNewBitSet(sizeXZ * sizeY * sizeXZ); // Leaf - C2ME - Reduce Allocations
-         BlockPos.MutableBlockPos orePos = new BlockPos.MutableBlockPos();
-         double[] data = new double[this.size * 4];
- 
+@@ -125,6 +125,7 @@ public class OreFeature extends AbstractOreFeature {
+         int highestAllowedY = level.getMaxY();
+         int gridMaxX = xStart + sizeXZ - 1;
+         int gridMaxZ = zStart + sizeXZ - 1;
++        // Leaf - C2ME - Reduce Allocations: 26.4 replaces the per-block tested BitSet with column spans.
+         int[] columnMinY = new int[sizeXZ * sizeXZ];
+         int[] columnMaxY = new int[sizeXZ * sizeXZ];
+         Arrays.fill(columnMinY, Integer.MAX_VALUE);

@@ -6,10 +6,10 @@ Subject: [PATCH] Fix MC-65198
 Related MC issue: https://bugs.mojang.com/browse/MC/issues/MC-65198
 
 diff --git a/net/minecraft/world/inventory/ItemCombinerMenu.java b/net/minecraft/world/inventory/ItemCombinerMenu.java
-index 84e19afd9b790c2ac449afabf734ed85d16c669e..8fb0cc1c914ba03730b113acc176305c46a9b29c 100644
+index 6453f6bf5b1e3d2414c869f056e8dd30b7c179fe..3301ccefcf3aa2f91a1879e6f3e2c9f9ef681e8c 100644
 --- a/net/minecraft/world/inventory/ItemCombinerMenu.java
 +++ b/net/minecraft/world/inventory/ItemCombinerMenu.java
-@@ -124,6 +124,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
+@@ -130,6 +130,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
          if (slot != null && slot.hasItem()) {
              ItemStack stack = slot.getItem();
              clicked = stack.copy();
@@ -17,7 +17,7 @@ index 84e19afd9b790c2ac449afabf734ed85d16c669e..8fb0cc1c914ba03730b113acc176305c
              int inventorySlotStart = this.getInventorySlotStart();
              int useRowSlotEnd = this.getUseRowEnd();
              if (slotIndex == this.getResultSlot()) {
-@@ -161,7 +162,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
+@@ -167,7 +168,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
              }
  
              this.activeQuickItem = clicked; // Purpur - Anvil API
@@ -27,7 +27,7 @@ index 84e19afd9b790c2ac449afabf734ed85d16c669e..8fb0cc1c914ba03730b113acc176305c
          }
  
 diff --git a/net/minecraft/world/inventory/ResultSlot.java b/net/minecraft/world/inventory/ResultSlot.java
-index b4c5202efe53b08c2e94bdf28877800631581ea1..fc0561f9b655759cffa041cf33886d82073d224a 100644
+index f93555ba800f3ca8278dffeefb09d4813af031b0..5f52198a2c270b679e47f4d33525f851db028849 100644
 --- a/net/minecraft/world/inventory/ResultSlot.java
 +++ b/net/minecraft/world/inventory/ResultSlot.java
 @@ -62,7 +62,7 @@ public class ResultSlot extends Slot {
@@ -40,7 +40,7 @@ index b4c5202efe53b08c2e94bdf28877800631581ea1..fc0561f9b655759cffa041cf33886d82
  
          if (this.container instanceof RecipeCraftingHolder recipeCraftingHolder) {
 diff --git a/net/minecraft/world/inventory/StonecutterMenu.java b/net/minecraft/world/inventory/StonecutterMenu.java
-index 712020d8cd5e51617db8420f35404479028eace8..649d31cfa043e81e9fe113aeb19a8e2b2906c13d 100644
+index eecea521107f65cfc844de3799549df5cbaff988..2d7bdc6bb94c113df42251e95ca15413e434ab5f 100644
 --- a/net/minecraft/world/inventory/StonecutterMenu.java
 +++ b/net/minecraft/world/inventory/StonecutterMenu.java
 @@ -239,6 +239,7 @@ public class StonecutterMenu extends AbstractContainerMenu {

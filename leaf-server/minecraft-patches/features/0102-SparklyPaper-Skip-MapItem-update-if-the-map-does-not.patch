@@ -11,11 +11,11 @@ Optimizes "image in map" maps, without requiring the map to be locked, which som
 This has the disadvantage that the vanilla map data will never be updated while the CraftMapRenderer is not present, but that's not a huuuge problem for u
 
 diff --git a/net/minecraft/world/item/MapItem.java b/net/minecraft/world/item/MapItem.java
-index fe5701ff053bce87c0f81a733dc22d29a5cb27a2..91a3c139cfae5a686f6b6a9b22005d651dce4d79 100644
+index 98660f52ad99b4ac9c3f3c629dba0e4d432e8209..166a2dd7beaf9102d75f3631addf034681d9d469 100644
 --- a/net/minecraft/world/item/MapItem.java
 +++ b/net/minecraft/world/item/MapItem.java
-@@ -296,12 +296,23 @@ public class MapItem extends Item {
-                 data.tickCarriedBy(player, itemStack, null);
+@@ -297,12 +297,23 @@ public class MapItem extends Item {
+                 data.tickCarriedBy(player, itemStack); // Paper - Rework map holder tracking
              }
  
 -            if (!data.locked && slot != null && slot.getType() == EquipmentSlot.Type.HAND) {

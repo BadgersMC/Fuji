@@ -6,7 +6,7 @@ Subject: [PATCH] Optimise getEntities
 Co-authored by: Martijn Muijsers <martijnmuijsers@live.nl>
 
 diff --git a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
-index d825882a78f629e4789b4efdda946bd3ff8acfe6..81e72a1cd2de1bfeb4c78999148dd2e95ed782c2 100644
+index c28ad4713655f743e06d04c2c23763a5b61303bb..b893c0501d9c6d6d835204cf63f591481c1ee81f 100644
 --- a/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 +++ b/ca/spottedleaf/moonrise/patches/chunk_system/level/entity/ChunkEntitySlices.java
 @@ -547,6 +547,15 @@ public final class ChunkEntitySlices {
@@ -85,10 +85,10 @@ index d825882a78f629e4789b4efdda946bd3ff8acfe6..81e72a1cd2de1bfeb4c78999148dd2e9
                      }
  
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 02ac99cefb6a7526e848cd3015d0d400b0e747f5..89c6f193a5732255e136b1ee2b2d479b5803c034 100644
+index 3694c83e2437b0a3122739bc1560b4a8aec8a82c..24f826d309adc2c00c36743bfad71517c78c6484 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -2290,7 +2290,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -2323,7 +2323,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
  
      @Override
      public boolean isAlive() {

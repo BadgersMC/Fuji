@@ -45,43 +45,46 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 diff --git a/net/minecraft/server/level/ServerPlayer.java b/net/minecraft/server/level/ServerPlayer.java
-index ac9d015c5252ed0f3012cdd67fa543bd39a674bf..167a04ac8a541d543a724be75386be760097e7fb 100644
+index 4183f7a3a510dc5c74d28953e68e126051ba757c..255f1dbe55952d9b4e4f31fdc158babd3b790198 100644
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
-@@ -222,6 +222,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -226,6 +226,7 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
      public static final String ENDER_PEARLS_TAG = "ender_pearls";
      public static final String ENDER_PEARL_DIMENSION_TAG = "ender_pearl_dimension";
      public static final String TAG_DIMENSION = "Dimension";
-+    public static int increaseTimeStatisticsInterval; // Gale - Hydrinity - increase time statistics in intervals - store as static field for fast access
++    public static int increaseTimeStatisticsInterval = 1; // Gale - Hydrinity - increase time statistics in intervals
      private static final AttributeModifier CREATIVE_BLOCK_INTERACTION_RANGE_MODIFIER = new AttributeModifier(
          Identifier.withDefaultNamespace("creative_mode_block_range"), 0.5, AttributeModifier.Operation.ADD_VALUE
      );
-@@ -836,19 +837,23 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
+@@ -883,18 +884,21 @@ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patc
                  }
  
                  this.foodData.tick(this);
 -                this.awardStat(Stats.PLAY_TIME);
 -                this.awardStat(Stats.TOTAL_WORLD_TIME);
-+                // Gale start - Hydrinity - increase time statistics in intervals
-+                if (increaseTimeStatisticsInterval == 1 || this.tickCount % increaseTimeStatisticsInterval == 0) {
-+                    this.awardStat(Stats.PLAY_TIME, increaseTimeStatisticsInterval);
-+                    this.awardStat(Stats.TOTAL_WORLD_TIME, increaseTimeStatisticsInterval);
-+                    // Gale end - Hydrinity - increase time statistics in intervals
-                 if (this.isAlive()) {
+-                if (this.isAlive()) {
 -                    this.awardStat(Stats.TIME_SINCE_DEATH);
-+                    this.awardStat(Stats.TIME_SINCE_DEATH, increaseTimeStatisticsInterval); // Gale - Hydrinity - increase time statistics in intervals
-                 }
+-                }
++                final int interval = increaseTimeStatisticsInterval;
++                if (interval == 1 || this.tickCount % interval == 0) { // Gale - Hydrinity - increase time statistics in intervals
++                    this.awardStat(Stats.PLAY_TIME, interval);
++                    this.awardStat(Stats.TOTAL_WORLD_TIME, interval);
++                    if (this.isAlive()) {
++                        this.awardStat(Stats.TIME_SINCE_DEATH, interval);
++                    }
  
-                 if (this.isDiscrete()) {
+-                if (this.isDiscrete()) {
 -                    this.awardStat(Stats.CROUCH_TIME);
-+                    this.awardStat(Stats.CROUCH_TIME, increaseTimeStatisticsInterval); // Gale - Hydrinity - increase time statistics in intervals
-                 }
+-                }
++                    if (this.isDiscrete()) {
++                        this.awardStat(Stats.CROUCH_TIME, interval);
++                    }
  
-                 if (!this.isSleeping()) {
+-                if (!this.isSleeping()) {
 -                    this.awardStat(Stats.TIME_SINCE_REST);
-+                    this.awardStat(Stats.TIME_SINCE_REST, increaseTimeStatisticsInterval); // Gale - Hydrinity - increase time statistics in intervals
++                    if (!this.isSleeping()) {
++                        this.awardStat(Stats.TIME_SINCE_REST, interval);
++                    }
                  }
-+                } // Gale - Hydrinity - increase time statistics in intervals
-             }
- 
-             for (int i = 0; i < this.getInventory().getContainerSize(); i++) {
+             // Paper start - Rework map holder tracking - spectators touching unloaded chunks are not ticked, still keep their map holders up to date
+             } else if (this.valid) {

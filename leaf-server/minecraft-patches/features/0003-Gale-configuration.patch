@@ -6,10 +6,10 @@ Subject: [PATCH] Gale configuration
 Ported Gale configuration onto Frontier Paper 26.4 Snapshot 8 using updated Level and ServerLevel constructors. Original author Martijn Muijsers. License: GPL-3.0-only. Gale: https://galemc.org. Based on Paper config files (Jake Potrebic / PaperMC), GPL-3.0-only.
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 387255c3e70d9e730b17751f7803ab331ca53dfb..c86fa92aa70c23211f30a8181e3b2c3b1a9e1fef 100644
+index b41b5fef5e839bb67c2e32fba2748aff2c164cd5..1ccdde9891f541dc25893ac87b602d68e411d821 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -328,6 +328,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -332,6 +332,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
      public volatile boolean abnormalExit; // Paper - Improved watchdog support
      public volatile Thread shutdownThread; // Paper - Improved watchdog support
      public final io.papermc.paper.configuration.PaperConfigurations paperConfigurations; // Paper - add paper configuration files
@@ -17,7 +17,7 @@ index 387255c3e70d9e730b17751f7803ab331ca53dfb..c86fa92aa70c23211f30a8181e3b2c3b
      public boolean isIteratingOverLevels = false; // Paper - Throw exception on world create while being ticked
      private final Set<String> pluginsBlockingSleep = new java.util.HashSet<>(); // Paper - API to allow/disallow tick sleeping
      public static final long SERVER_INIT = System.nanoTime(); // Paper - Lag compensation
-@@ -486,6 +487,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -578,6 +579,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
          Runtime.getRuntime().addShutdownHook(new org.bukkit.craftbukkit.util.ServerShutdownThread(this));
          // CraftBukkit end
          this.paperConfigurations = services.paper().configurations(); // Paper - add paper configuration files
@@ -26,7 +26,7 @@ index 387255c3e70d9e730b17751f7803ab331ca53dfb..c86fa92aa70c23211f30a8181e3b2c3b
  
      protected abstract boolean initServer() throws IOException;
 diff --git a/net/minecraft/server/Services.java b/net/minecraft/server/Services.java
-index 077b2a6442f12d92d56f4356a263abee4831c37d..bfcba7da535f48461a83a81ba5380386f7a19f74 100644
+index b123d386a63d277ad75ad4761ae7c70d666fff90..3d6eff465cc1c830ef74854502cd75fd0806b612 100644
 --- a/net/minecraft/server/Services.java
 +++ b/net/minecraft/server/Services.java
 @@ -19,6 +19,7 @@ public record Services(
@@ -64,7 +64,7 @@ index 077b2a6442f12d92d56f4356a263abee4831c37d..bfcba7da535f48461a83a81ba5380386
  
  
      public static Services create(final MinecraftServicesDiscoveryService serviceAccess, final File nameCacheDir, final File userCacheFile, final joptsimple.OptionSet options) throws Exception { // Paper - add options to load paper config files; add userCacheFile parameter
-@@ -52,7 +64,10 @@ public record Services(
+@@ -50,7 +62,10 @@ public record Services(
              new io.papermc.paper.profile.PaperFilledProfileCache()
          );
          ProfileResolver profileResolver = new ProfileResolver.Cached(sessionService, profileCache, paperServices.filledProfileCache());
@@ -77,45 +77,42 @@ index 077b2a6442f12d92d56f4356a263abee4831c37d..bfcba7da535f48461a83a81ba5380386
      }
  
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index 5b3f570d18fa01d70a94f7f9528084d7997ee827..c408714769a7c12e09b1dca8abf35ef41fdeb1b7 100644
+index 26e72c3bbe3bcd7de58b792ea48f0928ac00d320..6eff4cdee92e52ecc7d70c44481e41d18ddfa753 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
-@@ -242,6 +242,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
-         this.paperConfigurations.initializeGlobalConfiguration(this.registryAccess());
+@@ -238,6 +238,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
+         this.paperConfigurations.initializeGlobalConfiguration(this);
          this.paperConfigurations.initializeWorldDefaultsConfiguration(this.registryAccess());
          // Paper end - initialize global and world-defaults configuration
 +        // Gale start - Gale configuration
-+        galeConfigurations.initializeGlobalConfiguration(this.registryAccess());
++        galeConfigurations.initializeGlobalConfiguration(this);
 +        galeConfigurations.initializeWorldDefaultsConfiguration(this.registryAccess());
 +        // Gale end - Gale configuration
-         this.server.spark.enableEarlyIfRequested(); // Paper - spark
-         // Paper start - fix converting txt to json file; convert old users earlier after PlayerList creation but before file load/save
-         if (this.convertOldUsers()) {
+         // Spigot start
+         this.setPlayerList(new DedicatedPlayerList(this, this.registries(), this.playerDataStorage));
+         // Spigot end
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index d80ef5244939397263a081d83401e136e865f55a..8486e2b21a429da633d4152dfa4d0e86f20d5c8f 100644
+index 8c0f6ec03f834e9536cbfe19ae656e89799abbe9..ac674327d894aa0db68bacd2584591e2720c8c69 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
-@@ -379,7 +379,14 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
+@@ -637,7 +637,11 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
          savedDataStorage.set(io.papermc.paper.world.saveddata.PaperWorldPDC.TYPE, loadedWorldData.pdc() == null ? io.papermc.paper.world.saveddata.PaperWorldPDC.TYPE.constructor().get() : loadedWorldData.pdc());
          final GameRules gameRules = new GameRules(server.getWorldData().enabledFeatures(), savedDataStorage.computeIfAbsent(net.minecraft.world.level.gamerules.GameRuleMap.TYPE));
          this.gameRules = gameRules;
--        super(levelData, dimension, server.registryAccess(), levelStem.type(), false, server.getMaxChainedNeighborUpdates(), loadedWorldData.bukkitName(), gen, biomeProvider, env, spigotConfig -> server.paperConfigurations.createWorldConfig(io.papermc.paper.configuration.PaperConfigurations.createWorldContextMap(server.storageSource.getDimensionPath(dimension), dimension.identifier(), spigotConfig, server.registryAccess(), gameRules))); // Paper - create paper world configs
+-        super(levelData, dimension, server.registryAccess(), levelStem.type(), false, server.getMaxChainedNeighborUpdates(), loadedWorldData.bukkitName(), gen, biomeProvider, env, () -> server.paperConfigurations.createWorldConfig(io.papermc.paper.configuration.PaperConfigurations.createWorldContextMap(server.storageSource.getDimensionPath(dimension), dimension.identifier(), server.registryAccess(), gameRules)), executor); // Paper - create paper world configs // Paper - Anti-Xray - Pass executor
 +        super(levelData, dimension, server.registryAccess(), levelStem.type(), false,
 +            server.getMaxChainedNeighborUpdates(), loadedWorldData.bukkitName(), gen, biomeProvider, env,
-+            spigotConfig -> server.paperConfigurations.createWorldConfig(
-+                io.papermc.paper.configuration.PaperConfigurations.createWorldContextMap(
-+                    server.storageSource.getDimensionPath(dimension), dimension.identifier(), spigotConfig, server.registryAccess(), gameRules)),
-+            spigotConfig -> server.galeConfigurations.createWorldConfig(
-+                io.papermc.paper.configuration.PaperConfigurations.createWorldContextMap(
-+                    server.storageSource.getDimensionPath(dimension), dimension.identifier(), spigotConfig, server.registryAccess(), gameRules))); // Paper / Gale - per-world configurations
++            () -> server.paperConfigurations.createWorldConfig(io.papermc.paper.configuration.PaperConfigurations.createWorldContextMap(server.storageSource.getDimensionPath(dimension), dimension.identifier(), server.registryAccess(), gameRules)),
++            () -> server.galeConfigurations.createWorldConfig(io.papermc.paper.configuration.PaperConfigurations.createWorldContextMap(server.storageSource.getDimensionPath(dimension), dimension.identifier(), server.registryAccess(), gameRules)),
++            executor); // Paper / Gale - per-world configuration; Paper - Anti-Xray
          this.weatherData = savedDataStorage.computeIfAbsent(WeatherData.TYPE);
          this.weatherData.setLevel(this);
          this.typeKey = typeKey;
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 2d2483e8c198425565a76da94c49c9aace165a1c..93dfc9904cce02f81b6d60b41ef4f02053384807 100644
+index 511cc06fbb1f4bf48e8a8d736f2cd213e8c8fb7f..f9e77ab6a2d64a6c56aae7123b18f1f11d071d86 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -158,6 +158,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
+@@ -166,6 +166,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          return this.paperConfig;
      }
      // Paper end - add paper world config
@@ -128,19 +125,19 @@ index 2d2483e8c198425565a76da94c49c9aace165a1c..93dfc9904cce02f81b6d60b41ef4f020
  
      public final org.purpurmc.purpur.PurpurWorldConfig purpurConfig; // Purpur - Purpur config files
      public static @Nullable BlockPos lastPhysicsProblem; // Spigot
-@@ -244,11 +250,14 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
+@@ -871,6 +877,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
          org.bukkit.generator.@Nullable BiomeProvider biomeProvider, // Paper
          org.bukkit.World.Environment environment, // Paper
-         java.util.function.Function<org.spigotmc.SpigotWorldConfig, // Spigot - create per world config
--        io.papermc.paper.configuration.WorldConfiguration> paperWorldConfigCreator // Paper - create paper world config
-+        io.papermc.paper.configuration.WorldConfiguration> paperWorldConfigCreator, // Paper - create paper world config
-+        java.util.function.Function<org.spigotmc.SpigotWorldConfig,
-+        org.galemc.gale.configuration.GaleWorldConfiguration> galeWorldConfigCreator // Gale - per-world configuration
+         java.util.function.Supplier<io.papermc.paper.configuration.WorldConfiguration> paperWorldConfigCreator, // Paper - create per world config
++        java.util.function.Supplier<org.galemc.gale.configuration.GaleWorldConfiguration> galeWorldConfigCreator, // Gale - per-world configuration
+         java.util.concurrent.Executor executor // Paper - Anti-Xray
      ) {
+         // Paper start - getblock optimisations - cache world height/sections
+@@ -884,6 +891,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
+         // Paper end - getblock optimisations - cache world height/sections
          final org.bukkit.NamespacedKey worldKey = CraftNamespacedKey.fromMinecraft(dimension.identifier()); // Paper
-         this.spigotConfig = new org.spigotmc.SpigotWorldConfig(bukkitName, worldKey); // Spigot
-         this.paperConfig = paperWorldConfigCreator.apply(this.spigotConfig); // Paper - create paper world config
-+        this.galeConfig = galeWorldConfigCreator.apply(this.spigotConfig); // Gale - per-world configuration
+         this.paperConfig = paperWorldConfigCreator.get(); // Paper - create paper world config
++        this.galeConfig = galeWorldConfigCreator.get(); // Gale - per-world configuration
          this.purpurConfig = new org.purpurmc.purpur.PurpurWorldConfig(bukkitName, environment, worldKey); // Purpur - Purpur config files
          this.playerBreedingCooldowns = this.getNewBreedingCooldownCache(); // Purpur - Add adjustable breeding cooldown to config
          this.generator = generator;

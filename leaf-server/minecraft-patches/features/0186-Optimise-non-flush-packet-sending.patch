@@ -26,10 +26,10 @@ Locally this patch drops the entity tracker tick by a full 1.5x.
 Co-authored-by: Quang Tran <3d7777456@gmail.com>
 
 diff --git a/net/minecraft/network/Connection.java b/net/minecraft/network/Connection.java
-index 3bd459b28aa59ba312de141cdca444bc05773ddd..d5e38103a936e459f65dd3c8e66d5bf7b3cd5da8 100644
+index 3129abd4808b13bd464f7a0c78ac334b87c159f9..8ddc422be59adcaf2d6ea8f56faabc6ac315c758 100644
 --- a/net/minecraft/network/Connection.java
 +++ b/net/minecraft/network/Connection.java
-@@ -126,6 +126,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
+@@ -127,6 +127,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      public boolean isPending = true;
      public boolean queueImmunity;
      // Paper end - Optimize network
@@ -37,7 +37,7 @@ index 3bd459b28aa59ba312de141cdca444bc05773ddd..d5e38103a936e459f65dd3c8e66d5bf7
  
      public Connection(final PacketFlow receiving) {
          this.receiving = receiving;
-@@ -135,6 +136,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
+@@ -140,6 +141,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      public void channelActive(final ChannelHandlerContext ctx) throws Exception {
          super.channelActive(ctx);
          this.channel = ctx.channel();
@@ -45,7 +45,7 @@ index 3bd459b28aa59ba312de141cdca444bc05773ddd..d5e38103a936e459f65dd3c8e66d5bf7
          this.address = this.channel.remoteAddress();
          this.preparing = false; // Spigot
          if (this.delayedDisconnect != null) {
-@@ -498,6 +500,11 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
+@@ -463,6 +465,11 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
          if (this.channel.eventLoop().inEventLoop()) {
              this.doSendPacket(packet, listener, flush);
          } else {

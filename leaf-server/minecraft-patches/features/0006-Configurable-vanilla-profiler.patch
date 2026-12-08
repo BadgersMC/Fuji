@@ -39,10 +39,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
-index 340dee2594f96866e6b39994d2a137d52f57d1f5..b321c3d3fb10d07702feab7635db55e3f7bb1bd7 100644
+index 0530f0a60e52f256b559f235a54404a32249d2fc..d379b6fc1dbe295708a33b69b2e5504960e42390 100644
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
-@@ -1239,7 +1239,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+@@ -1364,7 +1364,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
  
                  // Paper - improve tick loop - done above
  
@@ -52,10 +52,10 @@ index 340dee2594f96866e6b39994d2a137d52f57d1f5..b321c3d3fb10d07702feab7635db55e3
                      ProfilerFiller profiler = Profiler.get();
                      profiler.push("nextTickWait");
 diff --git a/net/minecraft/server/ReloadableServerResources.java b/net/minecraft/server/ReloadableServerResources.java
-index de88bb4667e5536196aea3eca4e531a2856fc39e..53d56d0fe10a64d2ef3e7e94e61fa4d0bc4eb8fe 100644
+index 6f1adda197ac593841bc565d1ca3db30ac1b6b69..43333bf1f872149d4511d65a9e6fdc1d91c8a411 100644
 --- a/net/minecraft/server/ReloadableServerResources.java
 +++ b/net/minecraft/server/ReloadableServerResources.java
-@@ -115,7 +115,7 @@ public class ReloadableServerResources {
+@@ -119,7 +119,7 @@ public class ReloadableServerResources {
                                      backgroundExecutor,
                                      mainThreadExecutor,
                                      DATA_RELOAD_INITIAL_TASK,
@@ -65,10 +65,10 @@ index de88bb4667e5536196aea3eca4e531a2856fc39e..53d56d0fe10a64d2ef3e7e94e61fa4d0
                                  .done()
                                  .thenApply(ignore -> result);
 diff --git a/net/minecraft/server/commands/DebugCommand.java b/net/minecraft/server/commands/DebugCommand.java
-index 830a83ac505d993be5718697ff820abfd6b56c49..f834aba61d1a73def21651c06670053766c038a5 100644
+index a2e5f6318e0f9d48668ba381b1aaa302c5a7ab8f..39e3757b50035ad81c825ac7843b58727b56e550 100644
 --- a/net/minecraft/server/commands/DebugCommand.java
 +++ b/net/minecraft/server/commands/DebugCommand.java
-@@ -72,6 +72,7 @@ public class DebugCommand {
+@@ -71,6 +71,7 @@ public class DebugCommand {
      }
  
      private static int start(final CommandSourceStack source) throws CommandSyntaxException {
@@ -76,7 +76,7 @@ index 830a83ac505d993be5718697ff820abfd6b56c49..f834aba61d1a73def21651c066700537
          MinecraftServer server = source.getServer();
          if (server.isTimeProfilerRunning()) {
              throw ERROR_ALREADY_RUNNING.create();
-@@ -83,6 +84,7 @@ public class DebugCommand {
+@@ -82,6 +83,7 @@ public class DebugCommand {
      }
  
      private static int stop(final CommandSourceStack source) throws CommandSyntaxException {
@@ -84,7 +84,7 @@ index 830a83ac505d993be5718697ff820abfd6b56c49..f834aba61d1a73def21651c066700537
          MinecraftServer server = source.getServer();
          if (!server.isTimeProfilerRunning()) {
              throw ERROR_NOT_RUNNING.create();
-@@ -100,6 +102,21 @@ public class DebugCommand {
+@@ -99,6 +101,21 @@ public class DebugCommand {
          return (int)tps;
      }
  

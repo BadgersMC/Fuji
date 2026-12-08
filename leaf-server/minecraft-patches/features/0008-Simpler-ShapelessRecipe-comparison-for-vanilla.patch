@@ -6,17 +6,12 @@ Subject: [PATCH] Simpler ShapelessRecipe comparison for vanilla
 License: GPL-3.0-only. Original Gale patch from Martijn Muijsers, based on Paul Sauve (Airplane). For 26.4, use greedy matching only with non-overlapping single-item ingredients, while preserving the native matcher for tagged/exact/predicate choices.
 
 diff --git a/net/minecraft/world/item/crafting/ShapelessRecipe.java b/net/minecraft/world/item/crafting/ShapelessRecipe.java
-index d2d2de1b167d2ea49e14aacadaa94e5fd2fece40..7c53d4da4850e580b1ecb61ce04d77950f3db80f 100644
+index 45b8bc986a05a661ab6d1a8a7ac94efb42074374..4b268a60ce194f41b7d3186e2aaeb6070ba66d33 100644
 --- a/net/minecraft/world/item/crafting/ShapelessRecipe.java
 +++ b/net/minecraft/world/item/crafting/ShapelessRecipe.java
-@@ -76,11 +76,38 @@ public class ShapelessRecipe extends NormalCraftingRecipe {
-     public boolean matches(final CraftingInput input, final Level level) {
-         if (input.ingredientCount() != this.ingredients.size()) {
-             return false;
--        } else {
--            return input.size() == 1 && this.ingredients.size() == 1
--                ? this.ingredients.getFirst().test(input.getItem(0))
--                : input.stackedContents().canCraft(this, null);
+@@ -81,6 +81,34 @@ public class ShapelessRecipe extends NormalCraftingRecipe {
+         if (input.size() == 1 && this.ingredients.size() == 1) {
+             return this.ingredients.getFirst().test(input.getItem(0));
          }
 +
 +        // Gale / Airplane - fast comparison only for unambiguous vanilla-style single-item choices.
@@ -46,9 +41,6 @@ index d2d2de1b167d2ea49e14aacadaa94e5fd2fece40..7c53d4da4850e580b1ecb61ce04d7795
 +            return remaining.isEmpty();
 +        }
 +
-+        return input.size() == 1 && this.ingredients.size() == 1
-+            ? this.ingredients.getFirst().test(input.getItem(0))
-+            : input.stackedContents().canCraft(this, null);
-     }
- 
-     @Override
+         input.stackedContents().initializeExtras(this, input);
+         boolean canCraft = input.stackedContents().canCraft(this, null);
+         input.stackedContents().resetExtras();

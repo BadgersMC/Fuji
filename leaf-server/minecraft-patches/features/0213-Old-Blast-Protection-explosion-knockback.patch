@@ -5,31 +5,33 @@ Subject: [PATCH] Old Blast Protection explosion knockback
 
 
 diff --git a/net/minecraft/world/entity/EquipmentSlot.java b/net/minecraft/world/entity/EquipmentSlot.java
-index 63a9956f4aaf6feb6de2ef59a2211448f816e4fb..e5d67c834f214def5b04e75cc3decbcb05c6c2aa 100644
+index 661e7e08424cef02f21a1814778fbcabc291ab7e..8ab1c148f2bdf7a29e2ac7a123b778dd608c1b47 100644
 --- a/net/minecraft/world/entity/EquipmentSlot.java
 +++ b/net/minecraft/world/entity/EquipmentSlot.java
-@@ -22,6 +22,7 @@ public enum EquipmentSlot implements StringRepresentable {
+@@ -20,6 +20,7 @@ public enum EquipmentSlot implements StringRepresentable {
      public static final int NO_COUNT_LIMIT = 0;
-     public static final EquipmentSlot[] VALUES_ARRAY = values(); // Gale - JettPack - reduce array allocations
      public static final List<EquipmentSlot> VALUES = List.of(values());
+     public static final EquipmentSlot[] VALUES_ARRAY = values(); // Gale - JettPack - reduce array allocations
 +    public static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}; // Leaf - Old Blast Protection explosion knockback
-     public static final IntFunction<EquipmentSlot> BY_ID = ByIdMap.continuous(s -> s.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
      public static final StringRepresentable.EnumCodec<EquipmentSlot> CODEC = StringRepresentable.fromEnum(EquipmentSlot::values);
-     public static final StreamCodec<ByteBuf, EquipmentSlot> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, s -> s.id);
+     public static final StreamCodec<ByteBuf, EquipmentSlot> STREAM_CODEC = ByteBufCodecs.enumCodec(EquipmentSlot.class, s -> s.id);
+     private final EquipmentSlot.Type type;
 diff --git a/net/minecraft/world/level/ServerExplosion.java b/net/minecraft/world/level/ServerExplosion.java
-index e649684b5fab7fdea0dd69d4d511d26c0a1d764c..41949cb4d0392844eb40b3d5bd3956da75b1cb5e 100644
+index ce615a715c0b0cd8b0693313c9f682b95177b779..ca0b654874c64ce6561c0c9c27d7e0f784e1e129 100644
 --- a/net/minecraft/world/level/ServerExplosion.java
 +++ b/net/minecraft/world/level/ServerExplosion.java
-@@ -524,7 +524,7 @@ public class ServerExplosion implements Explosion {
-                         double knockbackResistance = entity instanceof LivingEntity livingEntity
-                             ? livingEntity.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE)
-                             : 0.0;
--                        double knockbackPower = entity instanceof Player && this.level.paperConfig().environment.disableExplosionKnockback ? 0 : (1.0 - dist) * exposure * knockbackMultiplier * (1.0 - knockbackResistance); // Paper
-+                        double knockbackPower = entity instanceof Player && this.level.paperConfig().environment.disableExplosionKnockback ? 0 : getExplosionKnockback(entity, (1.0 - dist) * exposure * knockbackMultiplier, knockbackResistance); // Paper // Leaf - Old Blast Protection explosion knockback
-                         Vec3 knockback = direction.scale(knockbackPower);
-                         // CraftBukkit start - Call EntityKnockbackEvent
-                         if (entity instanceof LivingEntity livingEntity) {
-@@ -548,6 +548,52 @@ public class ServerExplosion implements Explosion {
+@@ -523,7 +523,9 @@ public class ServerExplosion implements Explosion {
+                             double knockbackResistance = entity instanceof LivingEntity livingEntity
+                                 ? livingEntity.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE)
+                                 : 0.0;
+-                            double knockbackPower = (1.0 - dist) * exposure * knockbackMultiplier * (1.0 - knockbackResistance);
++                            double knockbackPower = entity instanceof Player && this.level.paperConfig().environment.disableExplosionKnockback
++                                ? 0.0
++                                : getExplosionKnockback(entity, (1.0 - dist) * exposure * knockbackMultiplier, knockbackResistance);
+                             Vec3 knockback = direction.scale(knockbackPower);
+                             // CraftBukkit start - Call EntityKnockbackEvent
+                             if (entity instanceof LivingEntity livingEntity) {
+@@ -554,6 +556,52 @@ public class ServerExplosion implements Explosion {
          }
      }
  

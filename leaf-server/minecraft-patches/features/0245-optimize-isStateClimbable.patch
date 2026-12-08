@@ -5,10 +5,10 @@ Subject: [PATCH] optimize isStateClimbable
 
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 06a0d7ac90e6f159e4dccb524aea8ff1905a8992..fe100df31637c45978e9f8947a059b696de7efd0 100644
+index 025cdbd7df0bf4ffd5371847fde49d94baf12b6c..4696adafbcb2b3d38880c4926f62fb48127db1d0 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -1549,7 +1549,7 @@ public abstract class Entity
+@@ -1551,7 +1551,7 @@ public abstract class Entity
      }
  
      private boolean isStateClimbable(final BlockState state) {

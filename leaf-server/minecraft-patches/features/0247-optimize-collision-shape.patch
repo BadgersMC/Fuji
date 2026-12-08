@@ -5,10 +5,10 @@ Subject: [PATCH] optimize collision shape
 
 
 diff --git a/net/minecraft/world/level/block/state/BlockBehaviour.java b/net/minecraft/world/level/block/state/BlockBehaviour.java
-index a49dbd4caeb85f36a43606447db959219a47e925..b3ab5327855b7325952370c09423fac5fb5a8acc 100644
+index 03a2a5c4e57c9e6de7949c0397c61c2a0da4879e..955ca147c20dbad8df5e8c2797b15b53a7af3b8c 100644
 --- a/net/minecraft/world/level/block/state/BlockBehaviour.java
 +++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
-@@ -664,6 +664,18 @@ public abstract class BlockBehaviour implements FeatureElement {
+@@ -672,6 +672,18 @@ public abstract class BlockBehaviour implements FeatureElement {
                  this.emptyConstantCollisionShape = this.constantCollisionShape != null && this.constantCollisionShape.isEmpty();
                  // init caches
                  initCaches(collisionShape, true);

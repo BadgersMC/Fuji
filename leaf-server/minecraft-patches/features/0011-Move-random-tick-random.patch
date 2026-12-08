@@ -6,10 +6,10 @@ Subject: [PATCH] Move random tick random
 License: GPL-3.0-only; original Gale/Pufferfish patch. Frontier Paper 26.4 no longer has the old ServerLevel simpleRandom field. Expose a per-world RandomSource for the following optimized lightning counter patch.
 
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 93dfc9904cce02f81b6d60b41ef4f02053384807..bba3ed8d202122f7d9a905641b28c932bc0613f5 100644
+index f9e77ab6a2d64a6c56aae7123b18f1f11d071d86..acce53885f7cca142e0c4fb72637490052c2615c 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -169,6 +169,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
+@@ -177,6 +177,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
      public static @Nullable BlockPos lastPhysicsProblem; // Spigot
      public final Map<ServerExplosion.CacheKey, Float> explosionDensityCache = new java.util.HashMap<>(); // Paper - Optimize explosions
      public java.util.ArrayDeque<net.minecraft.world.level.block.RedstoneTorchBlock.Toggle> redstoneUpdateInfos; // Paper - Faster redstone torch rapid clock removal; Move from Map in BlockRedstoneTorch to here

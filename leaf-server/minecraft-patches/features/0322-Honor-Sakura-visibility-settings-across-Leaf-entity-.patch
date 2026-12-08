@@ -71,10 +71,10 @@ index 5239478c397169f82206fcaefb77f71d2d83596d..4f67c54ec1f4484d9a290604d1fa2881
          this.visibilityStates.forEach((type, state) -> settings.putString(type.key(), state.name()));
      }
 diff --git a/net/minecraft/server/level/ChunkMap.java b/net/minecraft/server/level/ChunkMap.java
-index d88af1d2206bb1eeb848e0d95fa11d19d5691827..6d5d400299ac9a10ba8a31f67a6e027b988f985e 100644
+index a9ed7d179e822307f66bc9b6b3c3f93e9e7af4d6..65275b4ac99fc859d0757bb5859d454a608c6304 100644
 --- a/net/minecraft/server/level/ChunkMap.java
 +++ b/net/minecraft/server/level/ChunkMap.java
-@@ -1638,6 +1638,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1550,6 +1550,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
                          && ((rangeYSqr == 0.0) || ((dy * dy) <= rangeYSqr))
                          && this.entity.broadcastToPlayer(player)
                          && ChunkMap.this.isChunkTracked(player, eChunkX, eChunkZ)
@@ -82,7 +82,7 @@ index d88af1d2206bb1eeb848e0d95fa11d19d5691827..6d5d400299ac9a10ba8a31f67a6e027b
                          && player.getBukkitEntity().canSeeChunkMapUpdatePlayer(this.entity.getBukkitEntity());
                      if (flag) {
                          if (!this.seenBy.contains(player.connection)) {
-@@ -1695,6 +1696,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
+@@ -1614,6 +1615,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
                  }
                  visibleToPlayer = visibleToPlayer && this.entity.broadcastToPlayer(player) && ChunkMap.this.isChunkTracked(player, this.entity.chunkPosition().x(), this.entity.chunkPosition().z());
                  // Paper end - Configurable entity tracking range by Y

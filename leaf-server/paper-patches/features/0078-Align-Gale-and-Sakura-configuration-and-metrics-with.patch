@@ -1,0 +1,143 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fuji Migration <fuji-migration@localhost>
+Date: Tue, 8 Dec 2026 15:34:32 -0500
+Subject: [PATCH] Align Gale and Sakura configuration and metrics with Paper
+ 26.4 build 50
+
+
+diff --git a/src/main/java/com/destroystokyo/paper/Metrics.java b/src/main/java/com/destroystokyo/paper/Metrics.java
+index bfec7d2d24d8f175f00610b6fa6406544d9b46de..7cff2482511280e66dd5a2f8b1bcf4f6aaf313ca 100644
+--- a/src/main/java/com/destroystokyo/paper/Metrics.java
++++ b/src/main/java/com/destroystokyo/paper/Metrics.java
+@@ -685,7 +685,7 @@ public class Metrics {
+                     if (proxiesConfig.velocity.enabled) {
+                         type = "Velocity";
+                         onlineMode = proxiesConfig.velocity.onlineMode;
+-                    } else if (org.spigotmc.SpigotConfig.bungee) {
++                    } else if (proxiesConfig.bungeeCord.enabled) {
+                         type = "BungeeCord";
+                         onlineMode = proxiesConfig.bungeeCord.onlineMode;
+                     } else {
+diff --git a/src/main/java/io/papermc/paper/configuration/PaperConfigurations.java b/src/main/java/io/papermc/paper/configuration/PaperConfigurations.java
+index 6aaaffdc1f83cd8b6b2f8375acede1d599e62518..1086cfd46de77ca80ead754e4dd839c2b305ba04 100644
+--- a/src/main/java/io/papermc/paper/configuration/PaperConfigurations.java
++++ b/src/main/java/io/papermc/paper/configuration/PaperConfigurations.java
+@@ -466,10 +466,4 @@ public class PaperConfigurations extends Configurations<GlobalConfiguration, Wor
+         }
+     }
+ 
+-    // Gale start - Gale configuration
+-    @Override
+-    public int getWorldConfigurationCurrentVersion() {
+-        return WorldConfiguration.CURRENT_VERSION;
+-    }
+-    // Gale end - Gale configuration
+ }
+diff --git a/src/main/java/me/samsuik/sakura/configuration/SakuraConfigurations.java b/src/main/java/me/samsuik/sakura/configuration/SakuraConfigurations.java
+index 739eb200b09e88753e8318bdca1f20ff30ada8aa..f6b211f9710dbcf74d4a580aa40e08fa815033e6 100644
+--- a/src/main/java/me/samsuik/sakura/configuration/SakuraConfigurations.java
++++ b/src/main/java/me/samsuik/sakura/configuration/SakuraConfigurations.java
+@@ -20,24 +20,27 @@ import net.minecraft.core.RegistryAccess;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.server.MinecraftServer;
++import net.minecraft.server.dedicated.DedicatedServer;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.EntityType;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.levelgen.feature.Feature;
+-import org.checkerframework.checker.nullness.qual.Nullable;
++import org.jspecify.annotations.Nullable;
+ import org.jspecify.annotations.NullMarked;
+ import org.spongepowered.configurate.ConfigurateException;
+ import org.spongepowered.configurate.ConfigurationNode;
+ import org.spongepowered.configurate.ConfigurationOptions;
+ import org.spongepowered.configurate.objectmapping.FieldDiscoverer;
+ import org.spongepowered.configurate.objectmapping.ObjectMapper;
+-import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
++import org.geysermc.configurate.yaml.YamlConfigurationLoader;
+ 
+ import java.io.IOException;
+ import java.lang.reflect.Type;
+ import java.nio.file.Path;
++import java.util.Collections;
+ import java.util.Map;
++import java.util.WeakHashMap;
+ import java.util.function.Function;
+ 
+ import static io.leangen.geantyref.GenericTypeReflector.erase;
+@@ -97,8 +100,8 @@ public final class SakuraConfigurations extends Configurations<GlobalConfigurati
+     }
+ 
+     @Override
+-    protected YamlConfigurationLoader.Builder createGlobalLoaderBuilder(final RegistryAccess registryAccess) {
+-        return super.createGlobalLoaderBuilder(registryAccess)
++    protected YamlConfigurationLoader.Builder createGlobalLoaderBuilder(final ContextMap contextMap) {
++        return super.createGlobalLoaderBuilder(contextMap)
+             .defaultOptions(SakuraConfigurations::defaultGlobalOptions);
+     }
+ 
+@@ -107,8 +110,8 @@ public final class SakuraConfigurations extends Configurations<GlobalConfigurati
+     }
+ 
+     @Override
+-    public GlobalConfiguration initializeGlobalConfiguration(final RegistryAccess registryAccess) throws ConfigurateException {
+-        GlobalConfiguration configuration = super.initializeGlobalConfiguration(registryAccess);
++    public GlobalConfiguration initializeGlobalConfiguration(final DedicatedServer server) throws ConfigurateException {
++        GlobalConfiguration configuration = super.initializeGlobalConfiguration(server);
+         GlobalConfiguration.set(configuration);
+         return configuration;
+     }
+@@ -127,8 +130,10 @@ public final class SakuraConfigurations extends Configurations<GlobalConfigurati
+         return InnerClassFieldDiscoverer.create(overrides, defaultFieldProcessors());
+     }
+ 
++    private static final Map<ContextMap, WorldConfiguration> WORLD_CONFIG_INSTANCES = Collections.synchronizedMap(new WeakHashMap<>());
++
+     private static WorldConfiguration createWorldConfigInstance(final ContextMap contextMap) {
+-        return new WorldConfiguration(contextMap.require(Configurations.WORLD_KEY));
++        return WORLD_CONFIG_INSTANCES.computeIfAbsent(contextMap, map -> new WorldConfiguration(map.require(Configurations.WORLD_KEY)));
+     }
+ 
+     @Override
+@@ -157,7 +162,7 @@ public final class SakuraConfigurations extends Configurations<GlobalConfigurati
+     }
+ 
+     @Override
+-    protected void applyGlobalConfigTransformations(final ConfigurationNode node) throws ConfigurateException {
++    protected void applyGlobalConfigTransformations(final ContextMap contextMap, final ConfigurationNode node) throws ConfigurateException {
+         ConfigurationTransformations.globalTransformations(node);
+     }
+ 
+@@ -186,17 +191,14 @@ public final class SakuraConfigurations extends Configurations<GlobalConfigurati
+         return WorldConfiguration.CURRENT_VERSION;
+     }
+ 
+-    @Override
+-    public int getWorldConfigurationCurrentVersion() {
+-        return this.worldConfigVersion();
+-    }
+-
+     public void reloadConfigs(final MinecraftServer server) {
+         try {
+-            this.initializeGlobalConfiguration(server.registryAccess(), reloader(this.globalConfigClass, GlobalConfiguration.get()));
++            this.initializeGlobalConfiguration(this.createGlobalContextMap((DedicatedServer) server).build(), reloader(this.globalConfigClass, GlobalConfiguration.get()));
+             this.initializeWorldDefaultsConfiguration(server.registryAccess());
+             for (final ServerLevel level : server.getAllLevels()) {
+-                this.createWorldConfig(createWorldContextMap(level, server), reloader(this.worldConfigClass, level.sakuraConfig()));
++                final ContextMap contextMap = createWorldContextMap(level, server);
++                WORLD_CONFIG_INSTANCES.put(contextMap, level.sakuraConfig());
++                this.createWorldConfig(contextMap, reloader(this.worldConfigClass, level.sakuraConfig()));
+             }
+         } catch (Exception ex) {
+             throw new RuntimeException("Could not reload sakura configuration files", ex);
+@@ -220,7 +222,7 @@ public final class SakuraConfigurations extends Configurations<GlobalConfigurati
+             PaperConfigurations.createDirectoriesSymlinkAware(configDir);
+             return new SakuraConfigurations(configDir);
+         } catch (final IOException ex) {
+-            throw new RuntimeException("Could not setup PaperConfigurations", ex);
++            throw new RuntimeException("Could not setup SakuraConfigurations", ex);
+         }
+     }
+ }

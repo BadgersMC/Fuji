@@ -5,10 +5,10 @@ Subject: [PATCH] Virtual thread support for chat executor
 
 
 diff --git a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-index 30ce38cddf26367710b127999a3e16f99112a3de..85406dff1957e72c5e08a52e66bd00363090a427 100644
+index 9ac126b51a739782c76b77676c2a64f417bf1860..0bebfe86e32b54946e5cdd7beaa1a2ced940a677 100644
 --- a/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
 +++ b/src/main/java/io/papermc/paper/configuration/GlobalConfiguration.java
-@@ -313,9 +313,11 @@ public class GlobalConfiguration extends ConfigurationPart {
+@@ -553,9 +553,11 @@ public class GlobalConfiguration extends ConfigurationPart {
                      _chatExecutorMaxSize = _chatExecutorCoreSize;
                  }
  
@@ -19,4 +19,4 @@ index 30ce38cddf26367710b127999a3e16f99112a3de..85406dff1957e72c5e08a52e66bd0036
 +                } // Leaf - Virtual thread support for chat executor
              }
          }
-         public int maxJoinsPerTick = 5;
+         @Comment("""

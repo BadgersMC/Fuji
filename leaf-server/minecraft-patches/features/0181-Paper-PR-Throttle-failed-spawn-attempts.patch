@@ -31,10 +31,10 @@ vain. Throttling spawn attempts in suspected spawnproof chunks improves
 performance without noticeably advantaging or disadvantaging the mob farm.
 
 diff --git a/net/minecraft/world/level/NaturalSpawner.java b/net/minecraft/world/level/NaturalSpawner.java
-index 15c1bddff242e208c291f3bbbc01083ba333a98c..4921da56d07b543c4651bb668eb8f643c82bfebb 100644
+index 77fbbde18b6a9c6220026d0ed864842777f327af..f5f272a1a844f7270be5ab4bc3404e7720d12c27 100644
 --- a/net/minecraft/world/level/NaturalSpawner.java
 +++ b/net/minecraft/world/level/NaturalSpawner.java
-@@ -219,10 +219,21 @@ public final class NaturalSpawner {
+@@ -218,10 +218,21 @@ public final class NaturalSpawner {
                  // Copied from getFilteredSpawningCategories
                  int limit = mobCategory.getMaxInstancesPerChunk();
                  org.bukkit.entity.SpawnCategory spawnCategory = org.bukkit.craftbukkit.util.CraftSpawnCategory.toBukkit(mobCategory);
@@ -56,7 +56,7 @@ index 15c1bddff242e208c291f3bbbc01083ba333a98c..4921da56d07b543c4651bb668eb8f643
                  // Apply per-player limit
                  int minDiff = Integer.MAX_VALUE;
                  final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.server.level.ServerPlayer> inRange =
-@@ -236,12 +247,20 @@ public final class NaturalSpawner {
+@@ -235,12 +246,20 @@ public final class NaturalSpawner {
  
                  maxSpawns = (minDiff == Integer.MAX_VALUE) ? 0 : minDiff;
                  canSpawn = maxSpawns > 0;
@@ -79,7 +79,7 @@ index 15c1bddff242e208c291f3bbbc01083ba333a98c..4921da56d07b543c4651bb668eb8f643
                  // Paper end - Optional per player mob spawns
              }
          }
-@@ -278,11 +297,27 @@ public final class NaturalSpawner {
+@@ -277,11 +296,27 @@ public final class NaturalSpawner {
          final int maxSpawns,
          final Consumer<Entity> trackEntity
      ) {
@@ -108,7 +108,7 @@ index 15c1bddff242e208c291f3bbbc01083ba333a98c..4921da56d07b543c4651bb668eb8f643
      }
  
      @VisibleForDebug
-@@ -310,15 +345,31 @@ public final class NaturalSpawner {
+@@ -309,15 +344,31 @@ public final class NaturalSpawner {
          final NaturalSpawner.AfterSpawnCallback spawnCallback,
          final int maxSpawns,
          final @Nullable Consumer<Entity> trackEntity
@@ -141,7 +141,7 @@ index 15c1bddff242e208c291f3bbbc01083ba333a98c..4921da56d07b543c4651bb668eb8f643
  
              for (int groupCount = 0; groupCount < 3; groupCount++) {
                  int x = start.getX();
-@@ -359,14 +410,14 @@ public final class NaturalSpawner {
+@@ -358,14 +409,14 @@ public final class NaturalSpawner {
                              }
                              // Paper end - per player mob count backoff
                              if (doSpawning == PreSpawnStatus.ABORT) {
@@ -158,7 +158,7 @@ index 15c1bddff242e208c291f3bbbc01083ba333a98c..4921da56d07b543c4651bb668eb8f643
                                  }
  
                                  mob.snapTo(xx, yStart, zz, level.random.nextFloat() * 360.0F, 0.0F);
-@@ -389,7 +440,7 @@ public final class NaturalSpawner {
+@@ -388,7 +439,7 @@ public final class NaturalSpawner {
                                      }
                                      // CraftBukkit end
                                      if (clusterSize >= maxSpawns || clusterSize >= mob.getMaxSpawnClusterSize()) { // Paper - Optional per player mob spawns
@@ -167,7 +167,7 @@ index 15c1bddff242e208c291f3bbbc01083ba333a98c..4921da56d07b543c4651bb668eb8f643
                                      }
  
                                      if (mob.isMaxGroupSizeReached(groupSize)) {
-@@ -402,6 +453,7 @@ public final class NaturalSpawner {
+@@ -401,6 +452,7 @@ public final class NaturalSpawner {
                  }
              }
          }
@@ -176,7 +176,7 @@ index 15c1bddff242e208c291f3bbbc01083ba333a98c..4921da56d07b543c4651bb668eb8f643
  
      private static boolean isRightDistanceToPlayerAndSpawnPoint(
 diff --git a/net/minecraft/world/level/chunk/ChunkAccess.java b/net/minecraft/world/level/chunk/ChunkAccess.java
-index fbfe30f48dbe1340ce6110d0fdb7e8b6f9aef2e1..1508e205d2eb370ee3f96486fe142f5eb30ef9e0 100644
+index 3b6dcbd5bd973b3262a37ab0ed47f1e6f4aa4f80..37519aa3743eed32e04b75def3563acfb7077578 100644
 --- a/net/minecraft/world/level/chunk/ChunkAccess.java
 +++ b/net/minecraft/world/level/chunk/ChunkAccess.java
 @@ -85,6 +85,7 @@ public abstract class ChunkAccess implements LightChunk, StructureAccess, BiomeR
@@ -188,10 +188,10 @@ index fbfe30f48dbe1340ce6110d0fdb7e8b6f9aef2e1..1508e205d2eb370ee3f96486fe142f5e
      // Paper start - rewrite chunk system
      private volatile ca.spottedleaf.moonrise.patches.starlight.light.SWMRNibbleArray[] blockNibbles;
 diff --git a/net/minecraft/world/level/chunk/storage/SerializableChunkData.java b/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
-index 84a92dc868e61969460dddb156af332e6384bcd1..9b7c3a57748d77b3773869b31ec3b83aa6bfba53 100644
+index a6a128007cca7776645508dff1fbf44608fd0885..46f195bda7dafbd450ac728fb53f58145befa8e9 100644
 --- a/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
 +++ b/net/minecraft/world/level/chunk/storage/SerializableChunkData.java
-@@ -92,6 +92,7 @@ public record SerializableChunkData(
+@@ -108,6 +108,7 @@ public record SerializableChunkData(
      List<CompoundTag> blockEntities,
      CompoundTag structureData
      , net.minecraft.nbt.@Nullable Tag persistentDataContainer // CraftBukkit - persistentDataContainer
@@ -199,7 +199,7 @@ index 84a92dc868e61969460dddb156af332e6384bcd1..9b7c3a57748d77b3773869b31ec3b83a
  ) {
      private static final Codec<List<SavedTick<Block>>> BLOCK_TICKS_CODEC = SavedTick.codec(BuiltInRegistries.BLOCK.byNameCodec()).listOf();
      private static final Codec<List<SavedTick<Fluid>>> FLUID_TICKS_CODEC = SavedTick.codec(BuiltInRegistries.FLUID.byNameCodec()).listOf();
-@@ -174,6 +175,19 @@ public record SerializableChunkData(
+@@ -193,6 +194,19 @@ public record SerializableChunkData(
              }
          }
  
@@ -219,7 +219,7 @@ index 84a92dc868e61969460dddb156af332e6384bcd1..9b7c3a57748d77b3773869b31ec3b83a
          List<CompoundTag> entities = chunkData.getList("entities").stream().flatMap(ListTag::compoundStream).toList();
          List<CompoundTag> blockEntities = chunkData.getList("block_entities").stream().flatMap(ListTag::compoundStream).toList();
          CompoundTag structureData = chunkData.getCompoundOrEmpty("structures");
-@@ -245,6 +259,7 @@ public record SerializableChunkData(
+@@ -275,6 +289,7 @@ public record SerializableChunkData(
              blockEntities,
              structureData
              , chunkData.get("ChunkBukkitValues") // CraftBukkit - ChunkBukkitValues
@@ -227,7 +227,7 @@ index 84a92dc868e61969460dddb156af332e6384bcd1..9b7c3a57748d77b3773869b31ec3b83a
          );
      }
  
-@@ -399,6 +414,13 @@ public record SerializableChunkData(
+@@ -431,6 +446,13 @@ public record SerializableChunkData(
              }
          }
  
@@ -239,17 +239,17 @@ index 84a92dc868e61969460dddb156af332e6384bcd1..9b7c3a57748d77b3773869b31ec3b83a
 +        // Paper PR end - throttle failed spawn attempts
 +
          if (chunkType == ChunkType.LEVELCHUNK) {
-             return this.loadStarlightLightData(level, new ImposterProtoChunk((LevelChunk)chunk, false)); // Paper - starlight
+             return this.loadStarlightLightData(level, new ImposterProtoChunk((LevelChunk)chunk)); // Paper - starlight
          }
-@@ -501,6 +523,7 @@ public record SerializableChunkData(
+@@ -534,6 +556,7 @@ public record SerializableChunkData(
              persistentDataContainer = chunk.persistentDataContainer.toTagCompound();
          }
          // CraftBukkit end
-+        final long[] failedSpawnAttemptsData = chunk.failedSpawnAttempts; // Paper PR - throttle failed spawn attempts
++        final long[] failedSpawnAttemptsData = chunk.failedSpawnAttempts.clone(); // Paper PR - throttle failed spawn attempts
          return new SerializableChunkData(
              level.palettedContainerFactory(),
              pos,
-@@ -520,6 +543,7 @@ public record SerializableChunkData(
+@@ -554,6 +577,7 @@ public record SerializableChunkData(
              blockEntities,
              structureData
              , persistentDataContainer // CraftBukkit - persistentDataContainer
@@ -257,7 +257,7 @@ index 84a92dc868e61969460dddb156af332e6384bcd1..9b7c3a57748d77b3773869b31ec3b83a
          );
      }
  
-@@ -601,6 +625,21 @@ public record SerializableChunkData(
+@@ -643,6 +667,21 @@ public record SerializableChunkData(
              tag.put("ChunkBukkitValues", this.persistentDataContainer);
          }
          // CraftBukkit end
@@ -279,9 +279,9 @@ index 84a92dc868e61969460dddb156af332e6384bcd1..9b7c3a57748d77b3773869b31ec3b83a
          // Paper start - starlight
          if (this.lightCorrect && !this.chunkStatus.isBefore(net.minecraft.world.level.chunk.status.ChunkStatus.LIGHT)) {
              // clobber vanilla value to force vanilla to relight
-@@ -812,4 +851,48 @@ public record SerializableChunkData(
+@@ -920,4 +959,50 @@ public record SerializableChunkData(
+             return knownStarts;
          }
-         // Paper end - starlight - convert from record
      }
 +
 +    // Paper PR start - throttle failed spawn attempts
@@ -294,13 +294,14 @@ index 84a92dc868e61969460dddb156af332e6384bcd1..9b7c3a57748d77b3773869b31ec3b83a
 +        final long inhabitedTime,
 +        final ChunkStatus chunkStatus,
 +        final BlendingData.@Nullable Packed blendingData,
-+        final @Nullable BelowZeroRetrogen belowZeroRetrogen,
++        final @Nullable RetroGen retroGen,
 +        final UpgradeData upgradeData,
 +        final Map<Heightmap.Types, long[]> heightmaps,
 +        final ChunkAccess.PackedTicks packedTicks,
 +        final @Nullable ShortList[] postProcessingSections,
 +        final boolean lightCorrect,
 +        final List<SerializableChunkData.SectionData> sectionData,
++        final @Nullable NoiseBiomeChunk noiseBiomeChunk,
 +        final List<CompoundTag> entities,
 +        final List<CompoundTag> blockEntities,
 +        final CompoundTag structureData
@@ -313,13 +314,14 @@ index 84a92dc868e61969460dddb156af332e6384bcd1..9b7c3a57748d77b3773869b31ec3b83a
 +            inhabitedTime,
 +            chunkStatus,
 +            blendingData,
-+            belowZeroRetrogen,
++            retroGen,
 +            upgradeData,
 +            heightmaps,
 +            packedTicks,
 +            postProcessingSections,
 +            lightCorrect,
 +            sectionData,
++            noiseBiomeChunk,
 +            entities,
 +            blockEntities,
 +            structureData,

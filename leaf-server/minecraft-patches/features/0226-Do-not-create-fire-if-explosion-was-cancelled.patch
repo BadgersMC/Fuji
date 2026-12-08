@@ -7,10 +7,10 @@ Related to https://github.com/PaperMC/Paper/issues/12441
 This patch is a similar solution as the part of https://github.com/PaperMC/Paper/pull/11840
 
 diff --git a/net/minecraft/world/level/ServerExplosion.java b/net/minecraft/world/level/ServerExplosion.java
-index 41949cb4d0392844eb40b3d5bd3956da75b1cb5e..0d0ace1217f956401e938808253dfd33e24d366c 100644
+index ca0b654874c64ce6561c0c9c27d7e0f784e1e129..bc5f661e01c600c003aa09a79d522de36b67f859 100644
 --- a/net/minecraft/world/level/ServerExplosion.java
 +++ b/net/minecraft/world/level/ServerExplosion.java
-@@ -661,6 +661,7 @@ public class ServerExplosion implements Explosion {
+@@ -669,6 +669,7 @@ public class ServerExplosion implements Explosion {
      }
  
      private void createFire(final List<BlockPos> targetBlocks) {

@@ -5,10 +5,10 @@ Subject: [PATCH] optimize attribute
 
 
 diff --git a/net/minecraft/server/level/ServerEntity.java b/net/minecraft/server/level/ServerEntity.java
-index c0cae97d81e29911ec7f95a51a6d597604252e40..4f2344b6e4fe6aebdbb7ca2ad65365515d8e2424 100644
+index a63b51fbe8163d2b2f427a1ecb71bb3fd1a5caed..5bc0776c71d0cf936c71b5d7b6bba195afabecb4 100644
 --- a/net/minecraft/server/level/ServerEntity.java
 +++ b/net/minecraft/server/level/ServerEntity.java
-@@ -463,7 +463,7 @@ public class ServerEntity {
+@@ -529,7 +529,7 @@ public class ServerEntity {
                  this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundUpdateAttributesPacket(this.entity.getId(), attributes));
              }
  
@@ -18,10 +18,10 @@ index c0cae97d81e29911ec7f95a51a6d597604252e40..4f2344b6e4fe6aebdbb7ca2ad6536551
      }
  
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 17bb8e134d3ee9a138b6656f1b06230d23c9ccc5..deaf9a29ab6e764ecdba8b1bfbeb644d23ea06e9 100644
+index 2571fe40b15fbaf68d8dfe130a031d601ad9b766..89ed00a37fceb791f00c014274cc417cd13d9b53 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -391,7 +391,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -386,7 +386,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              .add(Attributes.NAME_TAG_DISTANCE)
              .add(Attributes.BELOW_NAME_DISTANCE);
      }
@@ -29,8 +29,8 @@ index 17bb8e134d3ee9a138b6656f1b06230d23c9ccc5..deaf9a29ab6e764ecdba8b1bfbeb644d
 +    public boolean shouldSendAttribute(Attribute attribute) { return true; } // Purpur - Ridables // Leaf - optimize attribute - diff on change
  
      @Override
-     protected void checkFallDamage(final double ya, final boolean onGround, final BlockState onState, final BlockPos pos) {
-@@ -1360,13 +1360,13 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+     protected void checkFallDamage(final boolean onGround, final BlockState onState, final BlockPos pos) {
+@@ -1345,13 +1345,13 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
      }
  
      private void refreshDirtyAttributes() {
@@ -70,7 +70,7 @@ index ad3dc7f69eb6e5a167118c4fe16c2fe4083522dd..c2947dd00a7ddd0622eece451bacff47
  
      public double getDefaultValue() {
 diff --git a/net/minecraft/world/entity/ai/attributes/AttributeInstance.java b/net/minecraft/world/entity/ai/attributes/AttributeInstance.java
-index 82fb9b7092ee37bb4b46ad9a352df64821259ddc..084922a0630a24c8111f383703e893eed56f322b 100644
+index c489b960985708b3aee4274c356beb950b872828..f2e416411823f0224d03c3633f8ff7b6e88530c6 100644
 --- a/net/minecraft/world/entity/ai/attributes/AttributeInstance.java
 +++ b/net/minecraft/world/entity/ai/attributes/AttributeInstance.java
 @@ -51,16 +51,19 @@ public class AttributeInstance {

@@ -5,10 +5,10 @@ Subject: [PATCH] Restore opt-in Fuji legacy knockback
 
 
 diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
-index 1a19634fc4de5ab328ade736df68de1dc1cf0f33..f6e8e62d9fa7c9a1836c69d73b55cbbd0038f6e9 100644
+index a972c321f37b21f5993a54c8dd24175ad110a83c..9a29612ba2099addcd49a8b6db73eb254fef75f3 100644
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -1735,19 +1735,16 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -1746,19 +1746,16 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
              zd = Math.random() - Math.random();
          }
          // Paper end - Check distance in entity interactions
@@ -38,7 +38,7 @@ index 1a19634fc4de5ab328ade736df68de1dc1cf0f33..f6e8e62d9fa7c9a1836c69d73b55cbbd
          if (!blocked) {
              this.indicateDamage(xd, zd);
          }
-@@ -2311,6 +2308,55 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+@@ -2344,6 +2341,55 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
          // Paper end - knockback events
      }
  

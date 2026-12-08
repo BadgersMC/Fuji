@@ -11,10 +11,10 @@ Armadillo, Camel, CopperGolem, HappyGhast, Nautilus, ZombieNautilus, Sniffer, Zo
 Resolved https://github.com/pufferfish-gg/Pufferfish/issues/83
 
 diff --git a/net/minecraft/world/entity/animal/armadillo/Armadillo.java b/net/minecraft/world/entity/animal/armadillo/Armadillo.java
-index 91c74cf194c11f90954853b14dbdb08a178a36bf..9f5c072903651aa5f869525157db93aeb63557a2 100644
+index 0b410110891c1156f0577a0bba1e8ff91e0a2201..fbab813e3ef4123e5fe83b58b0dc9d3a26d9170a 100644
 --- a/net/minecraft/world/entity/animal/armadillo/Armadillo.java
 +++ b/net/minecraft/world/entity/animal/armadillo/Armadillo.java
-@@ -187,10 +187,12 @@ public class Armadillo extends Animal {
+@@ -185,10 +185,12 @@ public class Armadillo extends Animal {
          return (Brain<Armadillo>)super.getBrain();
      }
  
@@ -28,10 +28,10 @@ index 91c74cf194c11f90954853b14dbdb08a178a36bf..9f5c072903651aa5f869525157db93ae
          profiler.pop();
          profiler.push("armadilloActivityUpdate");
 diff --git a/net/minecraft/world/entity/animal/camel/Camel.java b/net/minecraft/world/entity/animal/camel/Camel.java
-index 8ecb679270b97c4b4d86794d992b5141ed423fe9..adab4fda552b66dfd3988e4b120cea41a0db9e77 100644
+index fb7e8f5eb7a7200eb10f72c03944e73c77545d13..b17b47725682f6d9965155cb7d37f083f9858278 100644
 --- a/net/minecraft/world/entity/animal/camel/Camel.java
 +++ b/net/minecraft/world/entity/animal/camel/Camel.java
-@@ -199,11 +199,13 @@ public class Camel extends AbstractHorse {
+@@ -196,11 +196,13 @@ public class Camel extends AbstractHorse {
              : (this.isBaby() ? BABY_STANDING_DIMENSIONS : super.getDefaultDimensions(pose));
      }
  
@@ -46,10 +46,10 @@ index 8ecb679270b97c4b4d86794d992b5141ed423fe9..adab4fda552b66dfd3988e4b120cea41
          profiler.pop();
          profiler.push("camelActivityUpdate");
 diff --git a/net/minecraft/world/entity/animal/golem/CopperGolem.java b/net/minecraft/world/entity/animal/golem/CopperGolem.java
-index a1efa57441a3390b3606db92ad722a86d61e4768..e5dd8cb275f1b2f4449730f91dc33a4dc734f8e7 100644
+index 0890e67b9e2530d6edc37267c3b4be96c45b966e..2bfa18047b9d7cec0e7d7f422850f829ca685f3f 100644
 --- a/net/minecraft/world/entity/animal/golem/CopperGolem.java
 +++ b/net/minecraft/world/entity/animal/golem/CopperGolem.java
-@@ -238,11 +238,12 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
+@@ -255,11 +255,12 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
          this.setSummoner(input.read("Purpur.Summoner", net.minecraft.core.UUIDUtil.CODEC).orElse(null)); // Purpur - Summoner API
      }
  
@@ -64,7 +64,7 @@ index a1efa57441a3390b3606db92ad722a86d61e4768..e5dd8cb275f1b2f4449730f91dc33a4d
          profiler.pop();
          profiler.push("copperGolemActivityUpdate");
 diff --git a/net/minecraft/world/entity/animal/happyghast/HappyGhast.java b/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
-index bbfe281086cd5ba23c72525ea32115f6845d3d87..471a6a764646cc40761d320a54ff540d565b35d3 100644
+index 17043b775b9562e4e087b782f57aae4b97a0b325..5069d37c13ebe30fc4265a60369f99ab764973bc 100644
 --- a/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
 +++ b/net/minecraft/world/entity/animal/happyghast/HappyGhast.java
 @@ -442,11 +442,13 @@ public class HappyGhast extends Animal {
@@ -102,7 +102,7 @@ index a0c281237355b675997fc0f4445ff2bd103cc649..f111f67f28601ea4010a1367d7ea670c
          profiler.pop();
          profiler.push("nautilusActivityUpdate");
 diff --git a/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java b/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java
-index 9aed9eb7a7c3b3fb653d6fed5f8d79f7c32b2b94..c7c90172067e727f03fc83cecf0e97bdcf3207f0 100644
+index 2660c674e4674f2fdfae7cc79f4af53a809d10d5..eed86e6c790961f96a3d5e8a0242c32de536435e 100644
 --- a/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java
 +++ b/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java
 @@ -98,10 +98,12 @@ public class ZombieNautilus extends AbstractNautilus {
@@ -119,10 +119,10 @@ index 9aed9eb7a7c3b3fb653d6fed5f8d79f7c32b2b94..c7c90172067e727f03fc83cecf0e97bd
          profiler.pop();
          profiler.push("zombieNautilusActivityUpdate");
 diff --git a/net/minecraft/world/entity/animal/sniffer/Sniffer.java b/net/minecraft/world/entity/animal/sniffer/Sniffer.java
-index 96426d7a2f30e7f06962009f8bf4be6cf62cdd4c..d5cd5b47920caae0cf08c5e7f207fc9011adbcf2 100644
+index 26acf871ec5ccfc6efae42d647529dcd6c554063..734d91869cbaa2e593a7324c6c087f7582640ebb 100644
 --- a/net/minecraft/world/entity/animal/sniffer/Sniffer.java
 +++ b/net/minecraft/world/entity/animal/sniffer/Sniffer.java
-@@ -493,11 +493,12 @@ public class Sniffer extends Animal {
+@@ -495,11 +495,12 @@ public class Sniffer extends Animal {
          return (Brain<Sniffer>)super.getBrain();
      }
  
@@ -155,7 +155,7 @@ index 782bd4188bf00a04264521f09fbdca3a9c1000a4..5d15d0a86b67f393de061d689cb53d0c
          profiler.pop();
          this.updateActivity();
 diff --git a/net/minecraft/world/entity/monster/breeze/Breeze.java b/net/minecraft/world/entity/monster/breeze/Breeze.java
-index 1661e8d7a0a546c0f7bfc74425793c3469b28354..ffec46ac98deca1633b95f14e98347dc24b16124 100644
+index dfb47ec1d1748235ee83e9f7236cff60f75bc96c..53f267b21775bda48b69c4b597e0e6d0712afb5d 100644
 --- a/net/minecraft/world/entity/monster/breeze/Breeze.java
 +++ b/net/minecraft/world/entity/monster/breeze/Breeze.java
 @@ -296,11 +296,12 @@ public class Breeze extends Monster {
@@ -173,7 +173,7 @@ index 1661e8d7a0a546c0f7bfc74425793c3469b28354..ffec46ac98deca1633b95f14e98347dc
          profiler.popPush("breezeActivityUpdate");
          BreezeAi.updateActivity(this);
 diff --git a/net/minecraft/world/entity/monster/creaking/Creaking.java b/net/minecraft/world/entity/monster/creaking/Creaking.java
-index 42086ce1142d35a6799e20ca89dab649b71b6bd3..4136e8d45b06b1e0734d2a16102e2234b800f04f 100644
+index 425f49c193002f1156f9057e10a890f599494474..eb53a4832c1c97c1aa695cad76050d2e4e56c13f 100644
 --- a/net/minecraft/world/entity/monster/creaking/Creaking.java
 +++ b/net/minecraft/world/entity/monster/creaking/Creaking.java
 @@ -235,10 +235,12 @@ public class Creaking extends Monster {

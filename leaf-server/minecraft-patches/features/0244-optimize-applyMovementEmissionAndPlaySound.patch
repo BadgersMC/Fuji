@@ -5,10 +5,10 @@ Subject: [PATCH] optimize applyMovementEmissionAndPlaySound
 
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 9d8837b9106fa975df8db211b793a8587f56766b..06a0d7ac90e6f159e4dccb524aea8ff1905a8992 100644
+index d1d69b660b1a79d78f0c507cf90002aa9b6900ac..025cdbd7df0bf4ffd5371847fde49d94baf12b6c 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -1437,7 +1437,10 @@ public abstract class Entity
+@@ -1429,7 +1429,10 @@ public abstract class Entity
          float movedDistance = (float)(clippedMovement.length() * 0.6F);
          float horizontalMovedDistance = (float)(clippedMovement.horizontalDistance() * 0.6F);
          BlockPos supportingPos = this.getOnPos();

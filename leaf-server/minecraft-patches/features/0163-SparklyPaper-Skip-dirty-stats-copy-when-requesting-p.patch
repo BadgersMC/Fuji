@@ -7,36 +7,15 @@ Subject: [PATCH] SparklyPaper: Skip dirty stats copy when requesting player
 Original project: https://github.com/SparklyPower/SparklyPaper
 
 diff --git a/net/minecraft/stats/ServerStatsCounter.java b/net/minecraft/stats/ServerStatsCounter.java
-index eb40f1bdab68d51047df702a0e4ad8a7931a134f..84a3d9c0073eb389fcb74cffa3c55c9cf79d2fd8 100644
+index c478fc26580797b7d44969029bbc7592dbbcb7e0..66a379285a04b69b5ef08ee16934e8baebf44bcf 100644
 --- a/net/minecraft/stats/ServerStatsCounter.java
 +++ b/net/minecraft/stats/ServerStatsCounter.java
-@@ -109,11 +109,15 @@ public class ServerStatsCounter extends StatsCounter {
-         this.dirty.add(stat);
-     }
- 
-+    // SparklyPaper start - Skip dirty stats copy when requesting player stats
-+    /*
-     private Set<Stat<?>> getDirty() {
-         Set<Stat<?>> result = Sets.newHashSet(this.dirty);
-         this.dirty.clear();
-         return result;
-     }
-+    */
-+    // SparklyPaper end
- 
-     public void parse(final DataFixer fixerUpper, final JsonElement element) {
-         Dynamic<JsonElement> data = new Dynamic<>(JsonOps.INSTANCE, element);
-@@ -140,10 +144,12 @@ public class ServerStatsCounter extends StatsCounter {
+@@ -133,7 +133,7 @@ public class ServerStatsCounter extends StatsCounter {
      public void sendStats(final ServerPlayer player) {
          Object2IntMap<Stat<?>> statsToSend = new Object2IntOpenHashMap<>();
  
--        for (Stat<?> stat : this.getDirty()) {
-+        for (Stat<?> stat : this.dirty) { // SparklyPaper - Skip dirty stats copy when requesting player stats
+-        for (Stat<?> stat : this.dirty) {
++        for (Stat<?> stat : this.dirty) { // SparklyPaper - Skip dirty stats copy when requesting player stats; now upstream
              statsToSend.put(stat, this.getValue(stat));
          }
  
-+        this.dirty.clear(); // SparklyPaper - Skip dirty stats copy when requesting player stats
-+
-         player.connection.send(new ClientboundAwardStatsPacket(statsToSend));
-     }
- }

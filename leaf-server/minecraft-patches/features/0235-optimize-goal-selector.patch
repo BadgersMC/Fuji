@@ -5,15 +5,14 @@ Subject: [PATCH] optimize goal selector
 
 
 diff --git a/net/minecraft/world/entity/ai/goal/Goal.java b/net/minecraft/world/entity/ai/goal/Goal.java
-index 60e0d618c603caef5e3516c9fdfc63ff45a7cdff..d098f5a370862e40c85ace58d74986a68f46f1d5 100644
+index 8c30d5d59f8ea6c405db0758e629e7793f88e8cc..9e71290126a79c1267f7ea23b6aa95f8cd3cda7d 100644
 --- a/net/minecraft/world/entity/ai/goal/Goal.java
 +++ b/net/minecraft/world/entity/ai/goal/Goal.java
-@@ -100,10 +100,12 @@ public abstract class Goal {
+@@ -89,9 +89,11 @@ public abstract class Goal {
      // Paper end - Mob goal api
  
      public enum Flag {
 +        // Leaf - optimize goal selector - diff on change
-         UNKNOWN_BEHAVIOR, // Paper - add UNKNOWN_BEHAVIOR
          MOVE,
          LOOK,
          JUMP,

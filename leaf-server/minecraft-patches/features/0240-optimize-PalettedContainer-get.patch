@@ -7,7 +7,7 @@ Note: Some plugins may extend the PalettedContainer and delegate operations to t
 Keeps leaf$getDataAcquire, leaf$getFromData non-final, so they can override and redirect the access back.
 
 diff --git a/net/minecraft/world/level/chunk/PalettedContainer.java b/net/minecraft/world/level/chunk/PalettedContainer.java
-index d564338ddc3dc13f0d11a18e26ea36e1f9343745..ca997efff60e33e44779766730c88ab731654fe9 100644
+index b55561ece7d848f543cf825e96e9972dda0099d8..428c2b1dbd95db0ac4233d6b714983723d4aa73a 100644
 --- a/net/minecraft/world/level/chunk/PalettedContainer.java
 +++ b/net/minecraft/world/level/chunk/PalettedContainer.java
 @@ -29,6 +29,18 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
@@ -29,7 +29,7 @@ index d564338ddc3dc13f0d11a18e26ea36e1f9343745..ca997efff60e33e44779766730c88ab7
      public void acquire() {
          // this.threadingDetector.checkAndLock(); // Paper - disable this - use proper synchronization
      }
-@@ -230,9 +242,19 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
+@@ -277,9 +289,19 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
          return this.get(this.strategy.getIndex(x, y, z));
      }
  

@@ -21,10 +21,10 @@ This patch was ported downstream from the Petal fork.
 Makes most pathfinding-related work happen asynchronously
 
 diff --git a/net/minecraft/world/entity/Mob.java b/net/minecraft/world/entity/Mob.java
-index 0a8fa39a1d31558e2d146c2e2d8f05a490885ed5..43079be51083213ba8b9cfc810afd7dec109136e 100644
+index c28a9c29dfbe7c6a7ee337a9bb9d54c3f495ce3d..e7716b39b2e284e1a50be001b1916b55d7bb89b9 100644
 --- a/net/minecraft/world/entity/Mob.java
 +++ b/net/minecraft/world/entity/Mob.java
-@@ -260,10 +260,12 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
+@@ -276,10 +276,12 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
  
      @Override
      public @Nullable LivingEntity getTarget() {
@@ -38,7 +38,7 @@ index 0a8fa39a1d31558e2d146c2e2d8f05a490885ed5..43079be51083213ba8b9cfc810afd7de
      }
  
 diff --git a/net/minecraft/world/entity/ai/behavior/AcquirePoi.java b/net/minecraft/world/entity/ai/behavior/AcquirePoi.java
-index 9bc602112d3bc2eb17620aff4d888ac0d6658e33..19993d944b471dc1b23793ddc17cca11fa3a05e7 100644
+index dcbd2f93a3ca05d38635479cbdc92b536a9f0d10..cb1f79e77f2440d369dfe051b09eca17352e6b4d 100644
 --- a/net/minecraft/world/entity/ai/behavior/AcquirePoi.java
 +++ b/net/minecraft/world/entity/ai/behavior/AcquirePoi.java
 @@ -54,31 +54,69 @@ public class AcquirePoi {
@@ -346,7 +346,7 @@ index b40da004b5281a041ee896ae176bfb9c4660f353..bf7dc0f29e452d878756a10d97475721
      private boolean tryComputePath(final Mob body, final WalkTarget walkTarget, final long timestamp) {
          BlockPos targetPos = walkTarget.getTarget().currentBlockPosition();
 diff --git a/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java b/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java
-index 5bd7473b0db1a87f905c01c19ddf99e3a447bcfa..39ac9f6bb3badf32c09f268c4250fdec0f8161d1 100644
+index 99af6150bdf7361090b815088e07c66e2722cb66..d5da3673d909371a3b620d4dc337522ec16a0f26 100644
 --- a/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java
 +++ b/net/minecraft/world/entity/ai/behavior/SetClosestHomeAsWalkTarget.java
 @@ -27,24 +27,51 @@ public class SetClosestHomeAsWalkTarget {
@@ -401,7 +401,7 @@ index 5bd7473b0db1a87f905c01c19ddf99e3a447bcfa..39ac9f6bb3badf32c09f268c4250fdec
 +                        }
                          PoiManager poiManager = level.getPoiManager();
                          Optional<BlockPos> closest = poiManager.findClosest(
-                             p -> p.is(PoiTypes.HOME), body.blockPosition(), AcquirePoi.SCAN_RANGE, PoiManager.Occupancy.ANY
+                             p -> p.is(PoiTypeIds.HOME), body.blockPosition(), AcquirePoi.SCAN_RANGE, PoiManager.Occupancy.ANY
                          );
                          if (!closest.isEmpty() && !(closest.get().distSqr(body.blockPosition()) <= OK_DISTANCE_SQR)) {
                              MutableInt triedCount = new MutableInt(0);
@@ -586,7 +586,7 @@ index 1f9575ce0ee72e95acb8f269328f06e1c262c71b..1ee5d605249110f3c10639cc7e980f61
      }
  
 diff --git a/net/minecraft/world/entity/ai/navigation/PathNavigation.java b/net/minecraft/world/entity/ai/navigation/PathNavigation.java
-index f042ddf76f3a39c389e099f09dd5cb07483d2046..894bf0c1aa6ba8cec09917e42965e3e157e97c2a 100644
+index 5b9ca7c47f4a9fce4c8ef920a43cf411d2f94959..af2aa293e51d2ec818ccb894765044ae92fc10b9 100644
 --- a/net/minecraft/world/entity/ai/navigation/PathNavigation.java
 +++ b/net/minecraft/world/entity/ai/navigation/PathNavigation.java
 @@ -167,6 +167,12 @@ public abstract class PathNavigation {
@@ -618,7 +618,7 @@ index f042ddf76f3a39c389e099f09dd5cb07483d2046..894bf0c1aa6ba8cec09917e42965e3e1
 +                if (processedPath != null && processedPath.getTarget() != null) {
 +                    this.targetPos = processedPath.getTarget();
 +                    this.reachRange = reachRange;
-+                    this.resetStuckTimeout();
++                    this.resetTimeout();
 +                }
 +            });
 +        } else {
@@ -626,24 +626,24 @@ index f042ddf76f3a39c389e099f09dd5cb07483d2046..894bf0c1aa6ba8cec09917e42965e3e1
          if (path != null && path.getTarget() != null) {
              this.targetPos = path.getTarget();
              this.reachRange = reachRange;
-             this.resetStuckTimeout();
+             this.resetTimeout();
          }
 +        } // Kaiiju - petal - async path processing
  
          return path;
      }
-@@ -255,8 +279,8 @@ public abstract class PathNavigation {
+@@ -256,8 +280,8 @@ public abstract class PathNavigation {
              return false;
          }
  
 -        this.trimPath();
 -        if (this.path.getNodeCount() <= 0) {
-+        if (path.isProcessed()) this.trimPath(); // Kaiiju - petal - async path processing - only trim if processed
-+        if (path.isProcessed() && this.path.getNodeCount() <= 0) { // Kaiiju - petal - async path processing - only check node count if processed
++        if (newPath.isProcessed()) this.trimPath(); // Kaiiju - petal - async path processing - only trim if processed
++        if (newPath.isProcessed() && this.path.getNodeCount() <= 0) { // Kaiiju - petal - async path processing - only check node count if processed
              return false;
          }
  
-@@ -276,6 +300,7 @@ public abstract class PathNavigation {
+@@ -278,6 +302,7 @@ public abstract class PathNavigation {
          if (this.hasDelayedRecomputation) {
              this.recomputePath();
          }
@@ -651,7 +651,7 @@ index f042ddf76f3a39c389e099f09dd5cb07483d2046..894bf0c1aa6ba8cec09917e42965e3e1
  
          if (!this.isDone()) {
              if (this.canUpdatePath()) {
-@@ -301,6 +326,7 @@ public abstract class PathNavigation {
+@@ -303,6 +328,7 @@ public abstract class PathNavigation {
      }
  
      protected void followThePath() {
@@ -659,7 +659,7 @@ index f042ddf76f3a39c389e099f09dd5cb07483d2046..894bf0c1aa6ba8cec09917e42965e3e1
          Vec3 mobPos = this.getTempMobPos();
          this.maxDistanceToWaypoint = this.mob.getBbWidth() > 0.75F ? this.mob.getBbWidth() / 2.0F : 0.75F - this.mob.getBbWidth() / 2.0F;
          Vec3i currentNodePos = this.path.getNextNodePos();
-@@ -461,7 +487,7 @@ public abstract class PathNavigation {
+@@ -476,7 +502,7 @@ public abstract class PathNavigation {
      public boolean shouldRecomputePath(final BlockPos pos) {
          if (this.hasDelayedRecomputation) {
              return false;
@@ -701,7 +701,7 @@ index 87ccac321c3a087158602d87e4d05b3273545cf1..1b0a45bda5a59c291f93fa663a419029
      }
  
 diff --git a/net/minecraft/world/entity/ai/sensing/NearestBedSensor.java b/net/minecraft/world/entity/ai/sensing/NearestBedSensor.java
-index 535cdcd8266dced3aca0e6b71806bbbd80c70228..fca5965145d434c336990ce1ecbc54f6df740ee8 100644
+index 071d0a000da64512ebdb8ce3ac4d7817d3c439e1..f7a17ea18bfe9ff7eb913ed81b19eb45b6d97d91 100644
 --- a/net/minecraft/world/entity/ai/sensing/NearestBedSensor.java
 +++ b/net/minecraft/world/entity/ai/sensing/NearestBedSensor.java
 @@ -26,9 +26,13 @@ public class NearestBedSensor extends Sensor<Mob> {
@@ -742,7 +742,7 @@ index 535cdcd8266dced3aca0e6b71806bbbd80c70228..fca5965145d434c336990ce1ecbc54f6
              this.triedCount = 0;
              this.lastUpdate = level.getGameTime() + level.getRandom().nextInt(20);
 @@ -59,16 +79,29 @@ public class NearestBedSensor extends Sensor<Mob> {
-                     e -> e.is(PoiTypes.HOME), cacheTest, body.blockPosition(), level.purpurConfig.villagerNearestBedSensorSearchRadius, PoiManager.Occupancy.ANY // Purpur - Configurable villager search radius
+                     e -> e.is(PoiTypeIds.HOME), cacheTest, body.blockPosition(), level.purpurConfig.villagerNearestBedSensorSearchRadius, PoiManager.Occupancy.ANY // Purpur - configurable villager search radius
                  )
                  .collect(Collectors.toSet());
 +
@@ -817,7 +817,7 @@ index 745f26d36a30a9f570bc989b97002c2723db4ba8..c321c01148b0c92d8c2c17bb8c8b4605
          double followRange = body.getAttributeValue(Attributes.FOLLOW_RANGE);
          TARGET_CONDITIONS.range(followRange);
 diff --git a/net/minecraft/world/entity/animal/bee/Bee.java b/net/minecraft/world/entity/animal/bee/Bee.java
-index 1ec514e77fbd4b14508202a4a80543ac004fe2ea..65a3cfb469fe3a33316aac41680ba216a57a9a3c 100644
+index 5319bf9e8073e90612852895f94015884e70dcb5..e01e2f7d1142c7312194df99d02a8e5e4d0817d6 100644
 --- a/net/minecraft/world/entity/animal/bee/Bee.java
 +++ b/net/minecraft/world/entity/animal/bee/Bee.java
 @@ -958,6 +958,13 @@ public class Bee extends Animal implements NeutralMob {
@@ -844,7 +844,7 @@ index 1ec514e77fbd4b14508202a4a80543ac004fe2ea..65a3cfb469fe3a33316aac41680ba216
      }
  
 diff --git a/net/minecraft/world/entity/animal/frog/Frog.java b/net/minecraft/world/entity/animal/frog/Frog.java
-index 814bd26dfca0acd77d77477e4a2794c7d42340fb..5fb636adc6de280255d6ceac96a89ca7b9ef2a9f 100644
+index 36ee34314a406bb3661556ab4af11c006a3986ae..ce916894fb21aa4c1085112b523572160259d967 100644
 --- a/net/minecraft/world/entity/animal/frog/Frog.java
 +++ b/net/minecraft/world/entity/animal/frog/Frog.java
 @@ -447,9 +447,25 @@ public class Frog extends Animal {
@@ -874,10 +874,10 @@ index 814bd26dfca0acd77d77477e4a2794c7d42340fb..5fb636adc6de280255d6ceac96a89ca7
          }
      }
 diff --git a/net/minecraft/world/entity/animal/rabbit/Rabbit.java b/net/minecraft/world/entity/animal/rabbit/Rabbit.java
-index d976a02d034a589c9c0cbea0416cd996e54c2197..6b487cb7c0bfaa882df6c7506350171a2d01d216 100644
+index 478b99015500235333c8d4c2df3e84f82961a21c..5f67efaeec38e41164603f32ac7abc81ed638e3b 100644
 --- a/net/minecraft/world/entity/animal/rabbit/Rabbit.java
 +++ b/net/minecraft/world/entity/animal/rabbit/Rabbit.java
-@@ -676,6 +676,14 @@ public class Rabbit extends Animal {
+@@ -673,6 +673,14 @@ public class Rabbit extends Animal {
  
          @Override
          public void vanillaTick() { // Purpur - Ridables
@@ -893,10 +893,10 @@ index d976a02d034a589c9c0cbea0416cd996e54c2197..6b487cb7c0bfaa882df6c7506350171a
                  this.mob.setSpeedModifier(0.0);
              } else if (this.hasWanted() || this.operation == MoveControl.Operation.JUMPING) {
 diff --git a/net/minecraft/world/entity/monster/Strider.java b/net/minecraft/world/entity/monster/Strider.java
-index 7c910f14559f08ca2c73fd224f71e9c80dc95227..d612b2fd802ba951ecfdfcf71b1c7cdf61fd9e66 100644
+index 7f5754741187332c2f80bea3f80e8bb0aa0e0550..607bfbc8b85e19ca75f0fefe764b16d655781948 100644
 --- a/net/minecraft/world/entity/monster/Strider.java
 +++ b/net/minecraft/world/entity/monster/Strider.java
-@@ -594,9 +594,25 @@ public class Strider extends Animal implements ItemSteerable {
+@@ -607,9 +607,25 @@ public class Strider extends Animal implements ItemSteerable {
              super(mob, level);
          }
  
@@ -923,10 +923,10 @@ index 7c910f14559f08ca2c73fd224f71e9c80dc95227..d612b2fd802ba951ecfdfcf71b1c7cdf
          }
  
 diff --git a/net/minecraft/world/entity/monster/warden/Warden.java b/net/minecraft/world/entity/monster/warden/Warden.java
-index 4ffc5962a5e1b3a7f8f1fbda3479af82001771ae..e1d678a4da2f511e9fbbd95198f0111c49f73537 100644
+index ff13dcf87ea17ca3b517d73830237f74cc88d524..611dbb2313b3c66f0d26aaac6228105ad30bfa2f 100644
 --- a/net/minecraft/world/entity/monster/warden/Warden.java
 +++ b/net/minecraft/world/entity/monster/warden/Warden.java
-@@ -587,6 +587,16 @@ public class Warden extends Monster implements VibrationSystem {
+@@ -588,6 +588,16 @@ public class Warden extends Monster implements VibrationSystem {
              @Override
              protected PathFinder createPathFinder(final int maxVisitedNodes) {
                  this.nodeEvaluator = new WalkNodeEvaluator();
@@ -944,10 +944,10 @@ index 4ffc5962a5e1b3a7f8f1fbda3479af82001771ae..e1d678a4da2f511e9fbbd95198f0111c
                      @Override
                      protected float distance(final Node from, final Node to) {
 diff --git a/net/minecraft/world/entity/monster/zombie/Drowned.java b/net/minecraft/world/entity/monster/zombie/Drowned.java
-index 60fea788880d30fdae55f0e54149d6816bcdd0c5..33c8a321da348680849bf1652ccd66dc55b596ce 100644
+index 5a17e587a9bfc0822fad989e7ef145a270d97f0a..02fe8fccef5a759554f45a8ba62a7a5b644a8365 100644
 --- a/net/minecraft/world/entity/monster/zombie/Drowned.java
 +++ b/net/minecraft/world/entity/monster/zombie/Drowned.java
-@@ -346,7 +346,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
+@@ -357,7 +357,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
  
      protected boolean closeToNextPos() {
          Path path = this.getNavigation().getPath();
@@ -1073,10 +1073,10 @@ index 551bb7fac42ccd9ccd6ea4a5abc766e970180a77..12ef3bd830a538eb054663eb5d03f6db
          result.nextNodeIndex = this.nextNodeIndex;
          return result;
 diff --git a/net/minecraft/world/level/pathfinder/PathFinder.java b/net/minecraft/world/level/pathfinder/PathFinder.java
-index b903ae067130b460fca782fa8f37e9405670eeee..edaca7b3bddc94c3ca1ffdcdd1c0eb9405d573d9 100644
+index 1239e056e81c4ca9b07158a1482e4bc8ba832352..0e979bd95ba6f0f9d4d690fcafcfdbaa3a617a86 100644
 --- a/net/minecraft/world/level/pathfinder/PathFinder.java
 +++ b/net/minecraft/world/level/pathfinder/PathFinder.java
-@@ -26,8 +26,15 @@ public class PathFinder {
+@@ -25,8 +25,15 @@ public class PathFinder {
      public final NodeEvaluator nodeEvaluator;
      private final BinaryHeap openSet = new BinaryHeap();
      private BooleanSupplier captureDebug = () -> false;
@@ -1092,7 +1092,7 @@ index b903ae067130b460fca782fa8f37e9405670eeee..edaca7b3bddc94c3ca1ffdcdd1c0eb94
          this.nodeEvaluator = nodeEvaluator;
          this.maxVisitedNodes = maxVisitedNodes;
      }
-@@ -49,26 +56,65 @@ public class PathFinder {
+@@ -48,26 +55,65 @@ public class PathFinder {
          final float maxVisitedNodesMultiplier
      ) {
          this.openSet.clear();
@@ -1114,7 +1114,7 @@ index b903ae067130b460fca782fa8f37e9405670eeee..edaca7b3bddc94c3ca1ffdcdd1c0eb94
          }
  
          // Paper start - Perf: remove streams and optimize collection
-         List<Map.Entry<Target, BlockPos>> tos = Lists.newArrayList();
+         List<Map.Entry<Target, BlockPos>> tos = new java.util.ArrayList<>();
          for (BlockPos pos : targets) {
 -            tos.add(new java.util.AbstractMap.SimpleEntry<>(this.nodeEvaluator.getTarget(pos.getX(), pos.getY(), pos.getZ()), pos));
 +            tos.add(new java.util.AbstractMap.SimpleEntry<>(nodeEvaluator.getTarget(pos.getX(), pos.getY(), pos.getZ()), pos)); // Kaiiju - petal - async path processing - handle nodeEvaluatorGenerator
@@ -1132,7 +1132,7 @@ index b903ae067130b460fca782fa8f37e9405670eeee..edaca7b3bddc94c3ca1ffdcdd1c0eb94
 +
 +        final int maxVisitedNodes = this.maxVisitedNodes;
 +        final BooleanSupplier captureDebug = this.captureDebug;
-+        return new org.dreeam.leaf.async.path.AsyncPath(this, Lists.newArrayList(), targets, finder -> {
++        return new org.dreeam.leaf.async.path.AsyncPath(this, new java.util.ArrayList<>(), targets, finder -> {
 +            try {
 +                nodeEvaluator.invalidateCache();
 +                return finder.findPath(nodeEvaluator,
@@ -1164,7 +1164,7 @@ index b903ae067130b460fca782fa8f37e9405670eeee..edaca7b3bddc94c3ca1ffdcdd1c0eb94
          ProfilerFiller profiler = Profiler.get();
          profiler.push("find_path");
          profiler.markForCharting(MetricCategory.PATH_FINDING);
-@@ -76,20 +122,20 @@ public class PathFinder {
+@@ -75,20 +121,20 @@ public class PathFinder {
          from.g = 0.0F;
          from.h = this.getBestH(from, targets);
          from.f = from.h;
@@ -1176,7 +1176,7 @@ index b903ae067130b460fca782fa8f37e9405670eeee..edaca7b3bddc94c3ca1ffdcdd1c0eb94
 +        boolean captureDebug = localCaptureDebug.getAsBoolean(); // Kaiiju - petal - async path processing
          Set<Node> closedSet = captureDebug ? new HashSet<>() : Set.of();
          int count = 0;
-         List<Map.Entry<Target, BlockPos>> reachedTargets = Lists.newArrayListWithExpectedSize(targets.size()); // Paper - optimize collection
+         List<Map.Entry<Target, BlockPos>> reachedTargets = new java.util.ArrayList<>(targets.size()); // Paper - optimize collection
 -        int maxVisitedNodesAdjusted = (int)(this.maxVisitedNodes * maxVisitedNodesMultiplier);
 +        int maxVisitedNodesAdjusted = (int)(localMaxVisitedNodes * maxVisitedNodesMultiplier); // Kaiiju - petal - async path processing
  
@@ -1191,7 +1191,7 @@ index b903ae067130b460fca782fa8f37e9405670eeee..edaca7b3bddc94c3ca1ffdcdd1c0eb94
              current.closed = true;
  
              // Paper start - Perf: remove streams and optimize collection
-@@ -112,10 +158,10 @@ public class PathFinder {
+@@ -111,10 +157,10 @@ public class PathFinder {
              }
  
              if (!(current.distanceTo(from) >= maxPathLength)) {
@@ -1204,7 +1204,7 @@ index b903ae067130b460fca782fa8f37e9405670eeee..edaca7b3bddc94c3ca1ffdcdd1c0eb94
                      float distance = this.distance(current, neighbor);
                      neighbor.walkedDistance = current.walkedDistance + distance;
                      float tentativeGScore = current.g + distance + neighbor.costMalus;
-@@ -124,10 +170,10 @@ public class PathFinder {
+@@ -123,10 +169,10 @@ public class PathFinder {
                          neighbor.g = tentativeGScore;
                          neighbor.h = this.getBestH(neighbor, targets) * 1.5F;
                          if (neighbor.inOpenSet()) {
@@ -1217,7 +1217,7 @@ index b903ae067130b460fca782fa8f37e9405670eeee..edaca7b3bddc94c3ca1ffdcdd1c0eb94
                          }
                      }
                  }
-@@ -152,9 +198,9 @@ public class PathFinder {
+@@ -151,9 +197,9 @@ public class PathFinder {
              for(Map.Entry<Target, BlockPos> entry : targets) {
                  set.add(entry.getKey());
              }
@@ -1243,10 +1243,10 @@ index 64e1a34de133beccb90486f247e7e74d6535941f..5d2f56999657cc9b0d5892ddc7897d96
      private final BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
  
 diff --git a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
-index f576c56a4016ea3bb17308d1f662da95b3eee481..eefb729aaf84f50cd19c7c52d57f61f50ee04a78 100644
+index c250f1cc7cfd9bede8f849b9209f6c0a0081889f..464b9ba4e9a6cb5b98e0ebe424a7db87b56a7e93 100644
 --- a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
 +++ b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
-@@ -33,11 +33,13 @@ public class WalkNodeEvaluator extends NodeEvaluator {
+@@ -30,11 +30,13 @@ public class WalkNodeEvaluator extends NodeEvaluator {
      private final Long2ObjectMap<PathType> pathTypesByPosCacheByMob = new Long2ObjectOpenHashMap<>();
      private final Object2BooleanMap<AABB> collisionCache = new Object2BooleanOpenHashMap<>();
      private final Node[] reusableNeighbors = new Node[Direction.Plane.HORIZONTAL.length()];
@@ -1260,7 +1260,7 @@ index f576c56a4016ea3bb17308d1f662da95b3eee481..eefb729aaf84f50cd19c7c52d57f61f5
      }
  
      @Override
-@@ -349,7 +351,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
+@@ -346,7 +348,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
  
      private Node tryFindFirstGroundNodeBelow(final int x, final int y, final int z) {
          for (int currentY = y - 1; currentY >= this.mob.level().getMinY(); currentY--) {

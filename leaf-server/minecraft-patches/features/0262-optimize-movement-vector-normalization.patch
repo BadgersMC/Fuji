@@ -14,24 +14,14 @@ I have replaced the unconditional normalization with a conditional check based o
 `length()`, `normalize()`, and `scale()` calls entirely.
 
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index f094412d7014ab67f4bb517b77b60015244d87af..3672106216b00ea312c131fcfae479a5467f5325 100644
+index f4fb8c8da5975b3915009c74f66d2208098df52d..85b8461f46d24bdd2a282d25d9ecd6ab45b05cb5 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -1331,8 +1331,15 @@ public abstract class Entity
+@@ -1330,6 +1330,7 @@ public abstract class Entity
+             // Gale end - VMP - skip entity move if movement is zero
+             if (!org.dreeam.leaf.config.modules.opt.OptimizePlayerMovementProcessing.enabled) delta = this.maybeBackOffFromEdge(delta, moverType); // Leaf - Optimise player movement checks
+             Vec3 movement = this.collide(delta);
++            // Leaf - optimize movement vector normalization: 26.4 handles fluid fall-distance effects separately; obsolete raycast removed upstream.
              double movementLength = movement.lengthSqr();
              if (movementLength > 1.0E-7 || delta.lengthSqr() - movementLength < 1.0E-7) {
-                 if (this.fallDistance != 0.0 && movementLength >= 1.0) {
--                    double checkDistance = Math.min(movement.length(), 8.0);
--                    Vec3 checkTo = this.position().add(movement.normalize().scale(checkDistance));
-+                    // Leaf start - optimize movement vector normalization
-+                    Vec3 checkTo;
-+                    if (movementLength > 64.0) {
-+                        double scale = 8.0 / Math.sqrt(movementLength);
-+                        checkTo = this.position().add(movement.x * scale, movement.y * scale, movement.z * scale);
-+                    } else {
-+                        checkTo = this.position().add(movement.x, movement.y, movement.z);
-+                    }
-+                    // Leaf end - optimize movement vector normalization
-                     BlockHitResult hitResult = this.level()
-                         .clip(new ClipContext(this.position(), checkTo, ClipContext.Block.FALLDAMAGE_RESETTING, ClipContext.Fluid.WATER, this));
-                     if (hitResult.getType() != HitResult.Type.MISS) {
+                 Vec3 pos = this.position();

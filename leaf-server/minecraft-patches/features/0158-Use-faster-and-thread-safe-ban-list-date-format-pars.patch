@@ -106,10 +106,10 @@ index a3aa9128aeb17e9148a149e93fe514c7661a9e21..55e5d828640c94f5d24beba1a8d02b76
 +    // Leaf end - Use faster and thread-safe ban list date format parsing
  }
 diff --git a/net/minecraft/server/players/OldUsersConverter.java b/net/minecraft/server/players/OldUsersConverter.java
-index 6f18226ea5e01900d4d7683567e33d65a8baf384..f40ea57b1cf6d0cd85746119a1d29a6e6f67e264 100644
+index e47df01ef5e148a2047463acd760c1d001c7109c..0cf2530c9cb8e70b24355632daa23c7170111ac4 100644
 --- a/net/minecraft/server/players/OldUsersConverter.java
 +++ b/net/minecraft/server/players/OldUsersConverter.java
-@@ -445,8 +445,10 @@ public class OldUsersConverter {
+@@ -444,8 +444,10 @@ public class OldUsersConverter {
      private static Date parseDate(final String dateString, final Date defaultValue) {
          Date parsedDate;
          try {
