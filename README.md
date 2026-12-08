@@ -1,5 +1,5 @@
-> [!CAUTION]
-> **Experimental Fuji 26.4 Snapshot 8 port — not build- or runtime-validated.** This branch targets [Fain's Frontier Paper fork](https://github.com/FainNeito/Frontier-Paper-26.4/tree/dev/26.4). The retained Leaf/Sakura/Fuji 26.3 patches still need porting. See [FRONTIER-26.4-PORT.md](FRONTIER-26.4-PORT.md); the main README below describes the 26.3 development line.
+> [!WARNING]
+> **Fuji 26.4 is experimental.** The full migrated feature stack compiles against official Paper 26.4 alpha build #50. Final clean-replay compilation, server startup, plugin compatibility, and cannon physics validation are still pending. Do not use this branch for production worlds.
 
 <p align="center">
   <img src="assets/fuji-logo.png" width="200" alt="Fuji logo — Mount Fuji at golden hour with hanging wisteria">
@@ -10,103 +10,107 @@
 <p align="center"><em>the peak of cannoning</em></p>
 
 <p align="center">
-  <a href="https://github.com/BadgersMC/Fuji/tree/26.3"><img src="https://img.shields.io/badge/Minecraft-26.3-3E4C7E" alt="Minecraft 26.3"></a>
+  <a href="https://github.com/BadgersMC/Fuji/tree/experimental/26.4"><img src="https://img.shields.io/badge/Minecraft-26.4-3E4C7E" alt="Minecraft 26.4"></a>
   <img src="https://img.shields.io/badge/Java-25-7C6BC4" alt="Java 25">
+  <img src="https://img.shields.io/badge/Paper-alpha%20build%2050-3E4C7E" alt="Paper alpha build 50">
   <img src="https://img.shields.io/badge/status-experimental-F4BC88" alt="Experimental">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-upstream%20licenses-2B2540" alt="Upstream licenses"></a>
 </p>
 
 ---
 
-**Fuji** is a Minecraft server fork combining **[Leaf](https://github.com/Winds-Studio/Leaf)** performance work with **[Sakura](https://github.com/Samsuik/Sakura)**-derived cannoning mechanics. It is aimed at factions, raiding, technical Minecraft, and networks that need predictable TNT behavior without giving up Paper's plugin ecosystem.
+**Fuji** is a Minecraft server fork combining **[Leaf](https://github.com/Winds-Studio/Leaf)** performance work with **[Sakura](https://github.com/Samsuik/Sakura)**-derived cannoning mechanics. It is designed for factions, raiding, technical Minecraft, and networks that need configurable cannoning and combat behavior while retaining Paper's plugin ecosystem.
 
-> [!WARNING]
-> **The Minecraft 26.3 branch is experimental.** Features and compatibility are still being validated. Back up your worlds and test plugins, cannon designs, and gameplay before considering a production migration.
+## Minecraft 26.4
 
-## Why Fuji?
+This experimental branch migrates Fuji's 26.3 patch stack to **official Paper 26.4 alpha build #50**, rather than the earlier Frontier snapshot baseline.
 
-Most general-purpose performance forks are not designed around the unusual demands of faction cannoning. Fuji brings together:
+- **Branch:** `experimental/26.4`
+- **Upstream:** [PaperMC/Paper @ 8e3e4c9](https://github.com/PaperMC/Paper/commit/8e3e4c95a16a56368d7c466a7225ca67d4e40a97)
+- **Java:** 25
 
-- **Cannoning mechanics:** Sakura-derived explosion, TNT, falling-block, and configurable cannon behavior, maintained as part of Fuji.
-- **Leaf's performance foundation:** Paper compatibility plus Moonrise, asynchronous optimizations, and other Leaf-integrated improvements.
-- **Multi-world options:** Leaf's optional parallel-world ticking can help separate independent worlds' workloads; it requires careful compatibility testing.
-- **PvP controls:** Fuji-specific, opt-in knockback and packet-flush settings intended for testing responsiveness without changing vanilla defaults.
+| Feature patch stack | Count |
+| --- | ---: |
+| Minecraft | 329 |
+| Paper-server | 81 |
+| Paper API | 25 |
+| **Total** | **435** |
 
-The goal is **cannoning-focused mechanics on a high-performance Paper fork**, not an automatic guarantee of cannon parity or lag-free raids.
+The original feature patches have been reconciled, with seven additional compiler compatibility patches. API and server Java compilation succeeded using GraalVM JDK 25.
 
-## Heritage
-
-```text
-Paper 26.3 → Leaf 26.3 ──────────────┐
-                                     ├── Fuji 26.3
-Sakura-derived / Fuji-maintained ────┘
-             cannoning patches
-```
-
-Fuji is based on Leaf's 26.3 source and carries selected Sakura-derived and Fuji-maintained patches. The 26.3 port is not a claim that every Sakura patch from earlier Minecraft versions has been revalidated.
+The [26.3 branch](https://github.com/BadgersMC/Fuji/tree/26.3) remains separate. The earlier [Frontier snapshot experiment](https://github.com/BadgersMC/Fuji/tree/experimental/frontier-paper-26.4-snapshot-8) is a separate development line; the Frontier port notes inherited by this branch are historical, not its current build instructions.
 
 ## Features
 
 ### 🎯 Cannoning
 
-- Sakura-derived configurable cannon mechanics and explosions
-- TNT and falling-block behavior relevant to wall-breaking, sand, and concrete cannon designs
-- World-specific cannon settings through `sakura-world.yml`
-- Specialized options for explosions, durable materials, and technical gameplay
+- Sakura-derived configurable TNT, falling-block, and explosion mechanics.
+- World-specific cannoning settings, durable materials, and technical gameplay options.
+- Fuji's optional instant falling-block stacking and cannon-related fixes.
 
 ### ⚡ Performance
 
-- Leaf's Paper-based optimization stack, including the Moonrise chunk system
-- Optional asynchronous facilities, such as entity tracking and pathfinding
-- Configurable performance features; experimental options should be benchmarked before deployment
+- Leaf's Paper-based optimization stack, including Moonrise.
+- Integrated Gale, Purpur, Pufferfish, and Lithium-derived improvements.
+- Configurable asynchronous pathfinding and other inherited performance options.
 
-### 🌏 Worlds and gameplay
+Parallel-world ticking, asynchronous entity tracking, and unsynchronized chunk lookups remain disabled in this port pending thread-ownership and lifecycle validation.
 
-- Per-world configurations alongside Paper, Leaf, and other inherited configuration systems
-- Optional parallel-world ticking for workloads that are safe to separate
-- Fuji's opt-in melee knockback synchronization and immediate packet flush controls
+### ⚔️ Combat and gameplay
 
-> **Cannoning note:** A faster entity-tracking or client-position update rate does not change server-side TNT physics. Validate cannon timings and movement separately from packet smoothness.
+- Optional melee knockback synchronization and immediate velocity packet flushing.
+- Configurable player movement tracking, legacy knockback, and hurt-camera behavior.
+- Per-world gameplay settings and Fuji maintenance controls.
 
-## Building Fuji 26.3
+> **Cannoning note:** More frequent movement packets do not change server-side TNT physics. Cannon timing, stacking, water interaction, and knockback require separate behavioral testing.
+
+## Building Fuji 26.4
 
 **Requirements:** JDK 25, Git, and the included Gradle wrapper.
 
 On Linux, macOS, or Git Bash:
 
 ```bash
-git clone --branch 26.3 https://github.com/BadgersMC/Fuji.git
+git clone --branch experimental/26.4 https://github.com/BadgersMC/Fuji.git
 cd Fuji
 ./gradlew applyAllPatches
-./gradlew createLeafclipJar
+./gradlew :leaf-server:compileJava
+./gradlew :leaf-server:createLeafclipJar
 ```
 
-On Windows PowerShell, use `.\gradlew.bat` in place of `./gradlew`. Enabling Git/Windows long-path support may be necessary for Paperweight's deep source paths.
+On Windows PowerShell, use `.\gradlew.bat` instead of `./gradlew`. Windows long-path support may be necessary for Paperweight's deep source paths.
 
-The generated server JAR is expected under `leaf-server/build/libs/`. Run it with **Java 25**, accept the Minecraft EULA, and start with a disposable test world. Build task names are inherited from Leaf and may still use Leaf naming.
+The packaging task is expected to produce a server JAR under `leaf-server/build/libs/`. Packaging and startup have not yet been validated for this branch. Use Java 25 and a disposable test world, and review the Minecraft EULA before running a server.
 
 ### Contributing patches
 
-Fuji uses the Paperweight patch workflow. Edit the applied sources, commit the change in the appropriate applied-source repository, then regenerate its patch channel with the matching Gradle rebuild task. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) before modifying the tracker or other hot paths.
+Fuji uses Paperweight. Edit applied sources, commit changes in the corresponding applied-source repository, and regenerate patches with the appropriate Gradle rebuild task. See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
 ## Configuration
 
-Fuji includes configurations from its upstream projects. For cannon and PvP behavior, start with the generated **`sakura-world.yml`** for the relevant world.
-
-The following **Fuji 26.3** knockback options are opt-in (shown as their configuration keys within the `players.knockback` section):
+Start with the generated Sakura world configuration for cannoning and combat options. In addition to Paper and Leaf settings, Fuji retains opt-in controls including:
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
-| `sync` | `false` | Attempt to compensate certain melee knockback timing cases |
-| `flush` | `false` | Immediately flush the final melee knockback packet |
+| `players.knockback.sync` | `false` | Compensate certain melee knockback timing cases |
+| `players.knockback.flush` | `false` | Immediately flush the final melee knockback packet |
+| `players.movement-packet-interval-ticks` | `2` | Set to 1 to request per-tick player movement tracking |
 
-Other Sakura, Leaf, and Paper settings remain available according to the features in this branch. Do not copy an older version's full config into 26.3 without reviewing renamed or removed settings.
+Do not copy older configurations wholesale without checking renamed settings and changed defaults.
 
-## Project status
+## Validation status
 
-**Fuji 26.3 is under active testing.** Booting a server and loading plugins are useful checks, but they do not by themselves prove combat parity, TNT timing accuracy, plugin compatibility, or stability under cannon loads.
+| Stage | Status |
+| --- | --- |
+| Feature patch reconciliation | Complete |
+| Original migrated stack reapplication | Passed |
+| API and server Java compilation | Passed |
+| Compiler compatibility patch regeneration | Passed |
+| Clean replay and compilation of final regenerated stack | Pending |
+| Runnable JAR packaging and server startup | Pending |
+| Cannon physics, combat, and plugin regression tests | Pending |
 
-Before relying on a build, test repeated TNT shots, falling-block stacking, explosions in water, player knockback, entity visibility, saves/restarts, and your actual plugins on a separate server.
+Compilation is a milestone, not proof of gameplay parity or production stability. Test TNT and falling-block trajectories, water explosions, block stacking, player knockback, visibility, world saves, and your plugins before deployment.
 
 ## Credits
 
@@ -116,14 +120,14 @@ Fuji builds on the work of:
 - [Sakura](https://github.com/Samsuik/Sakura) — cannoning mechanics and inspiration
 - [Paper](https://github.com/PaperMC/Paper) — server and plugin-API foundation
 - [Gale](https://github.com/GaleMC/Gale), [Purpur](https://github.com/PurpurMC/Purpur), [Pufferfish](https://github.com/pufferfish-gg/Pufferfish), [Moonrise](https://github.com/Spottedleaf/Moonrise), and the many contributors whose work Leaf incorporates
+- Contributors to the earlier Frontier and Flint 26.4 ports, which provided useful compatibility references
 
-Please credit Leaf, Sakura, and the applicable original patch authors when distributing modified builds.
+Please credit the applicable upstream projects and original patch authors when distributing modified builds.
 
 ## License
 
-Fuji inherits multiple open-source licenses from its upstream dependencies and individual patches. See [LICENSE.md](LICENSE.md) and the individual patch headers for the applicable terms. Server binaries are GPL-3.0-only as described in the current license file.
+Fuji inherits multiple open-source licenses from its upstream dependencies and individual patches. See [LICENSE.md](LICENSE.md) and the individual patch headers for applicable terms. Server binaries are GPL-3.0-only as described in the current license file.
 
 ---
 
-<p align="center"><sub>藤 — Leaf × Sakura · Minecraft 26.3</sub></p>
-\n
+<p align="center"><sub>藤 — Leaf × Sakura · Minecraft 26.4</sub></p>
