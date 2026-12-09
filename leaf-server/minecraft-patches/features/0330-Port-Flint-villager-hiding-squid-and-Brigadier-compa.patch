@@ -1,0 +1,84 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fuji Migration <fuji-migration@localhost>
+Date: Tue, 8 Dec 2026 17:42:05 -0500
+Subject: [PATCH] Port Flint villager hiding, squid and Brigadier compatibility
+ fixes
+
+
+diff --git a/net/minecraft/commands/CommandBox.java b/net/minecraft/commands/CommandBox.java
+index e4e07a693fa0ae33b2f16bdb736ca67b7de60e6d..10546cd0af4ceae4430567084dbf10840b1e54d0 100644
+--- a/net/minecraft/commands/CommandBox.java
++++ b/net/minecraft/commands/CommandBox.java
+@@ -46,7 +46,10 @@ public class CommandBox<C extends ParseContext> {
+             return true;
+         } else {
+             Predicate<? extends PermissionSetSupplier> requirement = node.getRequirement();
+-            if (requirement instanceof PermissionProviderCheck<?> check) {
++            // Flint - support default predicates on plugin-added suggestion nodes
++            if (requirement == DEFAULT_ARGUMENT_PREDICATE) {
++                return true;
++            } else if (requirement instanceof PermissionProviderCheck<?> check) {
+                 return check.test(context);
+                 // Paper start - support bukkit permission check
+             } else if (requirement instanceof final io.papermc.paper.command.brigadier.BukkitPermissionPredicate bukkit) {
+diff --git a/net/minecraft/network/protocol/game/ClientboundCommandsPacket.java b/net/minecraft/network/protocol/game/ClientboundCommandsPacket.java
+index 7dddf154e85893e63cfbd24715fa6d54481a7418..0a51e26ca18eac3ea9181454e176c50080a6da68 100644
+--- a/net/minecraft/network/protocol/game/ClientboundCommandsPacket.java
++++ b/net/minecraft/network/protocol/game/ClientboundCommandsPacket.java
+@@ -171,7 +171,10 @@ public class ClientboundCommandsPacket implements Packet<ClientCommonPacketListe
+                 break;
+             case ArgumentCommandNode<? extends S, ?> arg:
+                 String id = arg.getName();
+-                SerializableArgument<?> type = SerializableArgument.unwrapOrThrow(arg.getType());
++                // Flint - map plugin-added legacy Brigadier arguments
++                SerializableArgument<?> type = SerializableArgument.unwrapOrThrow(
++                    io.papermc.paper.command.brigadier.argument.SerializableArgumentMapper.serializableOrThrow(arg.getType())
++                );
+                 flags |= TYPE_ARGUMENT;
+                 SuggestionProvider<? extends S> customSuggestions = arg.getCustomSuggestions();
+                 if (customSuggestions != null) {
+diff --git a/net/minecraft/world/entity/ai/behavior/SetHiddenState.java b/net/minecraft/world/entity/ai/behavior/SetHiddenState.java
+index 5c2b736e33b8bcea33aac6760afdfce1573ff9e8..7194f34915a7ddcc5401d8d84eb290acf91c7a94 100644
+--- a/net/minecraft/world/entity/ai/behavior/SetHiddenState.java
++++ b/net/minecraft/world/entity/ai/behavior/SetHiddenState.java
+@@ -13,12 +13,16 @@ public class SetHiddenState {
+         int stayHiddenTicks = seconds * 20;
+         MutableInt ticksHidden = new MutableInt(0);
+         return BehaviorBuilder.create(
+-            i -> i.group(i.present(MemoryModuleType.HIDING_PLACE), i.present(MemoryModuleType.HEARD_BELL_TIME))
++            i -> i.group(i.registered(MemoryModuleType.HIDING_PLACE), i.present(MemoryModuleType.HEARD_BELL_TIME)) // Leaf - Fix MC-157589
+                 .apply(i, (hidingPlace, heardBellTime) -> (level, body, timestamp) -> {
+                     long timeTriggered = i.<Long>get(heardBellTime);
+                     boolean timedOutTryingToHide = timeTriggered + HIDE_TIMEOUT <= timestamp;
+                     if (ticksHidden.intValue() <= stayHiddenTicks && !timedOutTryingToHide) {
+-                        BlockPos hidePos = i.get(hidingPlace).pos();
++                        // Leaf start - Fix MC-157589
++                        java.util.Optional<net.minecraft.core.GlobalPos> hidingPlacePos = i.tryGet(hidingPlace);
++                        if (hidingPlacePos.isEmpty()) return false;
++                        // Leaf end - Fix MC-157589
++                        BlockPos hidePos = hidingPlacePos.get().pos();
+                         if (hidePos.closerThan(body.blockPosition(), closeEnoughDist)) {
+                             ticksHidden.increment();
+                         }
+diff --git a/net/minecraft/world/entity/animal/squid/Squid.java b/net/minecraft/world/entity/animal/squid/Squid.java
+index feb54d889ff7561b13431ffa0ce3b24c4edac38c..77b2161caae9c312e517a425fd24f8a8b76d480a 100644
+--- a/net/minecraft/world/entity/animal/squid/Squid.java
++++ b/net/minecraft/world/entity/animal/squid/Squid.java
+@@ -70,7 +70,7 @@ public class Squid extends AgeableWaterCreature {
+ 
+     @Override
+     public boolean isInWater() {
+-        return this.isInWater() || canFly();
++        return super.isInWater() || canFly();
+     }
+     // Purpur end - Flying squids! Oh my!
+ 
+@@ -195,7 +195,7 @@ public class Squid extends AgeableWaterCreature {
+         }
+ 
+         if (this.isInWater()) {
+-            if (canFly()) setNoGravity(!this.isInWater()); // Purpur - Flying squids! Oh my!
++            if (canFly()) setNoGravity(!super.isInWater()); // Purpur - Flying squids! Oh my!
+             if (this.tentacleMovement < Mth.PI) {
+                 float tentacleScale = this.tentacleMovement / Mth.PI;
+                 this.tentacleAngle = Mth.sin(tentacleScale * tentacleScale * Mth.PI) * Mth.PI * 0.25F;

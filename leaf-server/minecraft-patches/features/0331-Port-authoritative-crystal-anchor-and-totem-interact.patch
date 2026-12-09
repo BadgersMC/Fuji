@@ -1,0 +1,185 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fuji Migration <fuji-migration@localhost>
+Date: Tue, 8 Dec 2026 17:46:19 -0500
+Subject: [PATCH] Port authoritative crystal anchor and totem interaction
+ synchronization from Flint 6e1b3ee
+
+
+diff --git a/net/minecraft/server/level/ServerEntity.java b/net/minecraft/server/level/ServerEntity.java
+index b8aa25c39251adb0b5e557f746a6f74ae12571be..3965a6dba42967b24d569c3a71ab91a543a1ced9 100644
+--- a/net/minecraft/server/level/ServerEntity.java
++++ b/net/minecraft/server/level/ServerEntity.java
+@@ -392,13 +392,28 @@ public class ServerEntity {
+         }
+         // Paper end - Rework map holder tracking
+         this.entity.stopSeenByPlayer(player);
+-        player.connection.send(new ClientboundRemoveEntitiesPacket(this.entity.getId()));
++        final var packet = new ClientboundRemoveEntitiesPacket(this.entity.getId());
++        // Fuji - ported from Flint: flush the existing removal packet, never synthesize entity removal.
++        if (org.dreeam.leaf.config.modules.gameplay.CombatInteractionSync.crystalRemovalFlush
++            && this.entity instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal && this.entity.isRemoved()) {
++            player.connection.sendWithImmediateFlush(packet);
++        } else {
++            player.connection.send(packet);
++        }
+     }
+ 
+     public void addPairing(final ServerPlayer player) {
+         List<Packet<? super ClientGamePacketListener>> packets = new ArrayList<>();
+         this.sendPairingData(player, packets::add);
+-        player.connection.send(new ClientboundBundlePacket(packets));
++        final var packet = new ClientboundBundlePacket(packets);
++        // Fuji - ported from Flint: flush new crystal pairing without accelerating ordinary chunk tracking.
++        if (org.dreeam.leaf.config.modules.gameplay.CombatInteractionSync.crystalSpawnFlush
++            && this.entity instanceof net.minecraft.world.entity.boss.enderdragon.EndCrystal
++            && this.entity.tickCount <= 1 && !packets.isEmpty()) {
++            player.connection.sendWithImmediateFlush(packet);
++        } else {
++            player.connection.send(packet);
++        }
+         this.entity.startSeenByPlayer(player);
+         // Paper start - Rework map holder tracking - send the framed map right away instead of at the next frame update
+         if (this.entity instanceof ItemFrame) {
+diff --git a/net/minecraft/server/network/ServerGamePacketListenerImpl.java b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+index d0218effe8103bdd3d0dee7bbc2d330c52a44e48..8e0ab53b2370cc31b76e1f0e0341de4611485bea 100644
+--- a/net/minecraft/server/network/ServerGamePacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerGamePacketListenerImpl.java
+@@ -2102,6 +2102,8 @@ public class ServerGamePacketListenerImpl
+                     break;
+                 case SWAP_ITEM_WITH_OFFHAND:
+                     if (!this.player.isSpectator()) {
++                        final boolean fujiSwapSync = org.dreeam.leaf.config.modules.gameplay.CombatInteractionSync.totemSwapSync;
++                        final int fujiBefore = fujiSwapSync ? this.fuji$deathProtectionHands() : 0;
+                         ItemStack swap = this.player.getItemInHand(InteractionHand.OFF_HAND);
+                         // CraftBukkit start - inspiration taken from DispenserRegistry (See SpigotCraft#394)
+                         org.bukkit.inventory.ItemStack mainHand = CraftItemStack.asBukkitMirror(swap);
+@@ -2109,6 +2111,10 @@ public class ServerGamePacketListenerImpl
+                         PlayerSwapHandItemsEvent swapItemsEvent = new PlayerSwapHandItemsEvent(this.getCraftPlayer(), mainHand.clone(), offHand.clone());
+                         this.cserver.getPluginManager().callEvent(swapItemsEvent);
+                         if (swapItemsEvent.isCancelled()) {
++                            if (fujiSwapSync && fujiBefore != 0) {
++                                this.player.containerMenu.sendAllDataToRemote();
++                                this.connection.flushChannel();
++                            }
+                             return;
+                         }
+                         if (swapItemsEvent.getOffHandItem().equals(offHand)) {
+@@ -2123,6 +2129,13 @@ public class ServerGamePacketListenerImpl
+                         }
+                         // CraftBukkit end
+                         this.player.stopUsingItem();
++                        if (fujiSwapSync && (fujiBefore != 0 || this.fuji$deathProtectionHands() != 0)) {
++                            this.player.containerMenu.broadcastChanges();
++                            if (this.player.containerMenu != this.player.inventoryMenu) {
++                                this.player.containerSynchronizer.sendOffHandSlotChange();
++                            }
++                            this.connection.flushChannel();
++                        }
+                         if (io.papermc.paper.configuration.GlobalConfiguration.get().unsupportedSettings.updateEquipmentOnPlayerActions) this.player.detectEquipmentUpdates(); // Paper - Force update attributes.
+                     }
+                     break;
+@@ -2278,6 +2291,11 @@ public class ServerGamePacketListenerImpl
+                         } else if (pos.getY() < minY) {
+                             this.player.sendBuildLimitMessage(false, minY);
+                         } else {
++                            final boolean fujiCrystal = org.dreeam.leaf.config.modules.gameplay.CombatInteractionSync.crystalPlacementSync && itemStack.is(Items.END_CRYSTAL);
++                            final boolean fujiAnchorEnabled = org.dreeam.leaf.config.modules.gameplay.CombatInteractionSync.anchorBlockSync;
++                            final BlockState fujiBefore = fujiAnchorEnabled ? level.getBlockStateIfLoaded(pos) : null;
++                            final boolean fujiAnchor = fujiAnchorEnabled && (itemStack.is(Items.RESPAWN_ANCHOR)
++                                || (fujiBefore != null && fujiBefore.is(net.minecraft.world.level.block.Blocks.RESPAWN_ANCHOR)));
+                             SwingAnimation swingAnimation = itemStack.getInteractAnimation();
+                             // Paper start - Allow using signs inside spawn protection
+                             final boolean passthroughSignInteraction = (level.paperConfig().spawn.allowUsingSignsInsideSpawnProtection && level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.SignBlock);
+@@ -2326,6 +2344,19 @@ public class ServerGamePacketListenerImpl
+ 
+                             this.send(new ClientboundBlockUpdatePacket(level, pos));
+                             this.send(new ClientboundBlockUpdatePacket(level, pos.relative(direction)));
++                            // Fuji - ported from Flint: only acknowledge after the authoritative interaction and block corrections.
++                            if (fujiCrystal || fujiAnchor) {
++                                this.player.containerMenu.broadcastChanges();
++                                if (hand == InteractionHand.OFF_HAND && this.player.containerMenu != this.player.inventoryMenu) {
++                                    this.player.containerSynchronizer.sendOffHandSlotChange();
++                                }
++                                if (this.ackBlockChangesUpTo >= 0) {
++                                    this.sendWithImmediateFlush(new ClientboundBlockChangedAckPacket(this.ackBlockChangesUpTo));
++                                    this.ackBlockChangesUpTo = -1;
++                                } else {
++                                    this.connection.flushChannel();
++                                }
++                            }
+                         }
+                         if (io.papermc.paper.configuration.GlobalConfiguration.get().unsupportedSettings.updateEquipmentOnPlayerActions) this.player.detectEquipmentUpdates(); // Paper - Force update attributes.
+                         // Paper - Remove unused warning
+@@ -2485,7 +2516,14 @@ public class ServerGamePacketListenerImpl
+             PlayerItemHeldEvent event = new PlayerItemHeldEvent(this.getCraftPlayer(), this.player.getInventory().getSelectedSlot(), packet.getSlot());
+             this.cserver.getPluginManager().callEvent(event);
+             if (event.isCancelled()) {
+-                this.send(new ClientboundSetHeldSlotPacket(this.player.getInventory().getSelectedSlot()));
++                final var correction = new ClientboundSetHeldSlotPacket(this.player.getInventory().getSelectedSlot());
++                if (org.dreeam.leaf.config.modules.gameplay.CombatInteractionSync.totemSwapSync
++                    && (this.player.getMainHandItem().has(DataComponents.DEATH_PROTECTION)
++                        || this.player.getInventory().getItem(packet.getSlot()).has(DataComponents.DEATH_PROTECTION))) {
++                    this.sendWithImmediateFlush(correction);
++                } else {
++                    this.send(correction);
++                }
+                 this.player.resetLastActionTime();
+                 return;
+             }
+@@ -3256,6 +3294,7 @@ public class ServerGamePacketListenerImpl
+                         this.player.containerMenu.slots.size()
+                     );
+                 } else {
++                    final int fujiBefore = org.dreeam.leaf.config.modules.gameplay.CombatInteractionSync.totemSwapSync ? this.fuji$deathProtectionHands() : -1;
+                     boolean fullResyncNeeded = packet.stateId() != this.player.containerMenu.getStateId();
+                     this.player.containerMenu.suppressRemoteUpdates();
+                     // CraftBukkit start - Call InventoryClickEvent
+@@ -3563,13 +3602,26 @@ public class ServerGamePacketListenerImpl
+                     } else {
+                         this.player.containerMenu.broadcastChanges();
+                     }
+-                    if (packet.buttonNum() == Inventory.SLOT_OFFHAND && this.player.containerMenu != this.player.inventoryMenu) this.player.containerSynchronizer.sendOffHandSlotChange(); // Paper - update offhand data when the player is clicking in an inventory not their own as the sychronizer does not include offhand slots
++                    if (fujiBefore >= 0 && fujiBefore != this.fuji$deathProtectionHands()) {
++                        // Fuji - ported from Flint: the menu transaction has finished and normal sync has run.
++                        if (this.player.containerMenu != this.player.inventoryMenu) {
++                            this.player.containerSynchronizer.sendOffHandSlotChange();
++                        }
++                        this.connection.flushChannel();
++                    }
++                    else if (packet.buttonNum() == Inventory.SLOT_OFFHAND && this.player.containerMenu != this.player.inventoryMenu) this.player.containerSynchronizer.sendOffHandSlotChange(); // Paper - update offhand data when the player is clicking in an inventory not their own as the sychronizer does not include offhand slots
+                     if (io.papermc.paper.configuration.GlobalConfiguration.get().unsupportedSettings.updateEquipmentOnPlayerActions) this.player.detectEquipmentUpdates(); // Paper - Force update attributes.
+                 }
+             }
+         }
+     }
+ 
++    // Fuji - ported from Flint: read authoritative hand state, never trust the packet's predicted inventory.
++    private int fuji$deathProtectionHands() {
++        return (this.player.getMainHandItem().has(DataComponents.DEATH_PROTECTION) ? 1 : 0)
++            | (this.player.getOffhandItem().has(DataComponents.DEATH_PROTECTION) ? 2 : 0);
++    }
++
+     @Override
+     public void handlePlaceRecipe(final ServerboundPlaceRecipePacket packet) {
+         // Paper start - auto recipe limit
+diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
+index 9a29612ba2099addcd49a8b6db73eb254fef75f3..1ec0775de69ea4c2d87ca7b2ca30f3ab360675c6 100644
+--- a/net/minecraft/world/entity/LivingEntity.java
++++ b/net/minecraft/world/entity/LivingEntity.java
+@@ -2000,6 +2000,16 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+             this.setHealth(1.0F);
+             protection.applyEffects(protectionItem, this);
+             this.level().broadcastEntityEvent(this, EntityEvent.PROTECTED_FROM_DEATH);
++            // Fuji - ported from Flint: death protection has succeeded through the normal event and consumption path.
++            if (this instanceof ServerPlayer fujiPlayer) {
++                final boolean syncInventory = protectionItem != null && org.dreeam.leaf.config.modules.gameplay.CombatInteractionSync.totemInventorySync;
++                if (syncInventory) {
++                    fujiPlayer.containerMenu.sendAllDataToRemote();
++                }
++                if (syncInventory || org.dreeam.leaf.config.modules.gameplay.CombatInteractionSync.totemPopFlush) {
++                    fujiPlayer.connection.connection.flushChannel();
++                }
++            }
+         }
+ 
+         return protection != null;

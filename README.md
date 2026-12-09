@@ -2,10 +2,10 @@
 > **Fuji 26.4 is experimental.** The full migrated feature stack compiles against official Paper 26.4 alpha build #50. Final clean-replay compilation, server startup, plugin compatibility, and cannon physics validation are still pending. Do not use this branch for production worlds.
 
 <p align="center">
-  <img src="assets/fuji-logo.png" width="200" alt="Fuji logo — Mount Fuji at golden hour with hanging wisteria">
+  <img src="assets/fuji-logo.png" width="200" alt="Fuji logo ΓÇö Mount Fuji at golden hour with hanging wisteria">
 </p>
 
-<h1 align="center">Fuji&nbsp;&nbsp;藤</h1>
+<h1 align="center">Fuji&nbsp;&nbsp;Φùñ</h1>
 
 <p align="center"><em>the peak of cannoning</em></p>
 
@@ -31,24 +31,24 @@ This experimental branch migrates Fuji's 26.3 patch stack to **official Paper 26
 
 | Feature patch stack | Count |
 | --- | ---: |
-| Minecraft | 329 |
-| Paper-server | 81 |
+| Minecraft | 333 |
+| Paper-server | 84 |
 | Paper API | 25 |
-| **Total** | **435** |
+| **Total** | **442** |
 
-The original feature patches have been reconciled, with seven additional compiler compatibility patches. API and server Java compilation succeeded using GraalVM JDK 25.
+The original feature patches have been reconciled, with seven compiler compatibility patches and seven subsequent combat, test, and compatibility patches. API and server Java compilation succeeded using GraalVM JDK 25.
 
 The [26.3 branch](https://github.com/BadgersMC/Fuji/tree/26.3) remains separate. The earlier [Frontier snapshot experiment](https://github.com/BadgersMC/Fuji/tree/experimental/frontier-paper-26.4-snapshot-8) is a separate development line; the Frontier port notes inherited by this branch are historical, not its current build instructions.
 
 ## Features
 
-### 🎯 Cannoning
+### ≡ƒÄ» Cannoning
 
 - Sakura-derived configurable TNT, falling-block, and explosion mechanics.
 - World-specific cannoning settings, durable materials, and technical gameplay options.
 - Fuji's optional instant falling-block stacking and cannon-related fixes.
 
-### ⚡ Performance
+### ΓÜí Performance
 
 - Leaf's Paper-based optimization stack, including Moonrise.
 - Integrated Gale, Purpur, Pufferfish, and Lithium-derived improvements.
@@ -56,9 +56,10 @@ The [26.3 branch](https://github.com/BadgersMC/Fuji/tree/26.3) remains separate.
 
 Parallel-world ticking, asynchronous entity tracking, and unsynchronized chunk lookups remain disabled in this port pending thread-ownership and lifecycle validation.
 
-### ⚔️ Combat and gameplay
+### ΓÜö∩╕Å Combat and gameplay
 
-- Optional melee knockback synchronization and immediate velocity packet flushing.
+- Optional stable-latency melee knockback synchronization, immediate velocity flushing, and duplicate prevention.
+- Opt-in authoritative crystal, respawn-anchor, and totem interaction synchronization.
 - Configurable player movement tracking, legacy knockback, and hurt-camera behavior.
 - Per-world gameplay settings and Fuji maintenance controls.
 
@@ -106,6 +107,7 @@ Do not copy older configurations wholesale without checking renamed settings and
 | Original migrated stack reapplication | Passed |
 | API and server Java compilation | Passed |
 | Compiler compatibility patch regeneration | Passed |
+| Fuji knockback regression tests | 4/4 passed |
 | Clean replay and compilation of final regenerated stack | Pending |
 | Runnable JAR packaging and server startup | Pending |
 | Cannon physics, combat, and plugin regression tests | Pending |
@@ -116,9 +118,9 @@ Compilation is a milestone, not proof of gameplay parity or production stability
 
 Fuji builds on the work of:
 
-- [Leaf](https://github.com/Winds-Studio/Leaf) — performance-focused Paper fork
-- [Sakura](https://github.com/Samsuik/Sakura) — cannoning mechanics and inspiration
-- [Paper](https://github.com/PaperMC/Paper) — server and plugin-API foundation
+- [Leaf](https://github.com/Winds-Studio/Leaf) ΓÇö performance-focused Paper fork
+- [Sakura](https://github.com/Samsuik/Sakura) ΓÇö cannoning mechanics and inspiration
+- [Paper](https://github.com/PaperMC/Paper) ΓÇö server and plugin-API foundation
 - [Gale](https://github.com/GaleMC/Gale), [Purpur](https://github.com/PurpurMC/Purpur), [Pufferfish](https://github.com/pufferfish-gg/Pufferfish), [Moonrise](https://github.com/Spottedleaf/Moonrise), and the many contributors whose work Leaf incorporates
 - Contributors to the earlier Frontier and Flint 26.4 ports, which provided useful compatibility references
 
@@ -130,4 +132,4 @@ Fuji inherits multiple open-source licenses from its upstream dependencies and i
 
 ---
 
-<p align="center"><sub>藤 — Leaf × Sakura · Minecraft 26.4</sub></p>
+<p align="center"><sub>Φùñ ΓÇö Leaf ├ù Sakura ┬╖ Minecraft 26.4</sub></p>

@@ -1,0 +1,97 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fuji Migration <fuji-migration@localhost>
+Date: Tue, 8 Dec 2026 17:47:17 -0500
+Subject: [PATCH] Port Flint stable latency and native melee knockback
+ prediction (9cf492b)
+
+
+diff --git a/src/main/java/me/fuji/combat/KnockbackSync.java b/src/main/java/me/fuji/combat/KnockbackSync.java
+index 926d719156deb85054d0debcd8c0c6901905bfcc..6c6d003bed8fb6ad2eef04e9eea1a7a46eff515b 100644
+--- a/src/main/java/me/fuji/combat/KnockbackSync.java
++++ b/src/main/java/me/fuji/combat/KnockbackSync.java
+@@ -1,24 +1,49 @@
+ package me.fuji.combat;
+ 
++import org.jspecify.annotations.Nullable;
++
++/** Conservative landing prediction using actual, recent keepalive round trips. */
+ public final class KnockbackSync {
++
+     public static final double MAX_GROUND_DISTANCE = 1.3;
+     public static final int MIN_LATENCY_MILLIS = 25;
+     private static final int MAX_PREDICTION_TICKS = 8;
++    private static final int MAX_LATENCY_MILLIS = 425;
++    private static final int MAX_SAMPLE_DELTA_MILLIS = 50;
++    private static final long MAX_SAMPLE_AGE_NANOS = 3_000_000_000L;
+     private static final double AIR_DRAG = 0.98;
+ 
+     private KnockbackSync() {
+     }
+ 
++    // Published as one immutable snapshot from the keepalive handler.
++    public record LatencySamples(int latest, int previous, long receivedAt) {
++        public static LatencySamples record(final @Nullable LatencySamples old, final long roundTripMillis, final long now) {
++            final int latest = roundTripMillis >= 0 && roundTripMillis <= MAX_LATENCY_MILLIS ? (int) roundTripMillis : -1;
++            final int previous = old != null && now - old.receivedAt <= MAX_SAMPLE_AGE_NANOS ? old.latest : -1;
++            return new LatencySamples(latest, previous, now);
++        }
++
++        public int stableLatency(final long now) {
++            if (latest < 0 || previous < 0 || now - receivedAt > MAX_SAMPLE_AGE_NANOS
++                || Math.abs(latest - previous) > MAX_SAMPLE_DELTA_MILLIS) {
++                return -1;
++            }
++            return Math.min(latest, previous);
++        }
++    }
++
+     public static boolean predictsLanding(double verticalVelocity, final double groundDistance,
+-                                           final double gravity, final int latencyMillis, final float tickRate) {
++                                          final double gravity, final int latencyMillis, final float tickRate) {
+         if (!Double.isFinite(verticalVelocity) || !(groundDistance > 0 && groundDistance <= MAX_GROUND_DISTANCE)
+-            || !(gravity > 0 && Double.isFinite(gravity)) || latencyMillis < MIN_LATENCY_MILLIS
+-            || !(tickRate > 0 && Float.isFinite(tickRate))) {
++            || !(gravity > 0 && Double.isFinite(gravity)) || latencyMillis <= MIN_LATENCY_MILLIS
++            || latencyMillis > MAX_LATENCY_MILLIS || !(tickRate > 0 && Float.isFinite(tickRate))) {
+             return false;
+         }
+ 
++        // Do not round partial latency ticks up into an extra predicted physics tick.
+         final int ticks = Math.min(MAX_PREDICTION_TICKS,
+-            (int) Math.ceil(Math.max(1, latencyMillis - MIN_LATENCY_MILLIS) * (double) tickRate / 1000));
++            (int) ((latencyMillis - MIN_LATENCY_MILLIS) * (double) tickRate / 1000));
+         double height = groundDistance;
+         for (int tick = 0; tick < ticks; tick++) {
+             height += verticalVelocity;
+diff --git a/src/test/java/me/fuji/combat/KnockbackSyncTest.java b/src/test/java/me/fuji/combat/KnockbackSyncTest.java
+index 2e2ec21a59105ead14ade08519c486ee81760653..269657ecc3928c9174bd436f633c15224cbbe581 100644
+--- a/src/test/java/me/fuji/combat/KnockbackSyncTest.java
++++ b/src/test/java/me/fuji/combat/KnockbackSyncTest.java
+@@ -2,6 +2,7 @@ package me.fuji.combat;
+ 
+ import org.junit.jupiter.api.Test;
+ 
++import static org.junit.jupiter.api.Assertions.assertEquals;
+ import static org.junit.jupiter.api.Assertions.assertFalse;
+ import static org.junit.jupiter.api.Assertions.assertTrue;
+ 
+@@ -13,6 +14,19 @@ class KnockbackSyncTest {
+         assertFalse(KnockbackSync.predictsLanding(0.35, 0.4, 0.08, 125, 20));
+     }
+ 
++    @Test
++    void rejectsPartialTicksAndUnstableLatency() {
++        assertFalse(KnockbackSync.predictsLanding(-0.3, 0.1, 0.08, 74, 20));
++        assertTrue(KnockbackSync.predictsLanding(-0.3, 0.1, 0.08, 75, 20));
++        assertFalse(KnockbackSync.predictsLanding(-0.3, 0.1, 0.08, 426, 20));
++        var first = KnockbackSync.LatencySamples.record(null, 100, 1_000_000_000L);
++        assertEquals(-1, first.stableLatency(1_000_000_000L));
++        var stable = KnockbackSync.LatencySamples.record(first, 120, 2_000_000_000L);
++        assertEquals(100, stable.stableLatency(2_000_000_000L));
++        assertEquals(-1, stable.stableLatency(5_000_000_001L));
++        assertEquals(-1, KnockbackSync.LatencySamples.record(stable, 200, 3_000_000_000L).stableLatency(3_000_000_000L));
++    }
++
+     @Test
+     void rejectsGroundedDistantAndInvalidSamples() {
+         assertFalse(KnockbackSync.predictsLanding(-0.3, 0.0, 0.08, 300, 20));

@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fuji Migration <fuji-migration@localhost>
+Date: Tue, 8 Dec 2026 17:47:53 -0500
+Subject: [PATCH] Retain opt-in direct melee velocity duplicate prevention
+
+
+diff --git a/src/main/java/me/samsuik/sakura/configuration/WorldConfiguration.java b/src/main/java/me/samsuik/sakura/configuration/WorldConfiguration.java
+index 2ea5523f1f17beb822cb9abc16bbf82429d18b35..e3d4fdc553e4c8b801afc8bbf510c226bdbacf17 100644
+--- a/src/main/java/me/samsuik/sakura/configuration/WorldConfiguration.java
++++ b/src/main/java/me/samsuik/sakura/configuration/WorldConfiguration.java
+@@ -216,6 +216,8 @@ public final class WorldConfiguration extends ConfigurationPart {
+             public boolean sync = false;
+             @Comment("Flush the final melee PvP knockback packet immediately after plugins have handled it.")
+             public boolean flush = false;
++            @Comment("Prevent cancelled direct melee velocity updates from being emitted again by the tracker.")
++            public boolean preventDuplicateVelocity = false;
+             public DoubleOr.Default knockbackVertical = DoubleOr.Default.USE_DEFAULT;
+             public double knockbackVerticalLimit = 0.4;
+             public boolean verticalKnockbackRequireGround = true;

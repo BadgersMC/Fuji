@@ -1,0 +1,291 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Fuji Migration <fuji-migration@localhost>
+Date: Tue, 8 Dec 2026 17:47:17 -0500
+Subject: [PATCH] Port Flint stable latency and native melee knockback
+ prediction (9cf492b)
+
+
+diff --git a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
+index ae06e0b70c93a102237012dacb9ac881bedfb325..cd89394c127d55cf458ee62f8e5be1c31f5b4c22 100644
+--- a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
+@@ -54,6 +54,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
+     private boolean closed = false;
+     private it.unimi.dsi.fastutil.longs.LongList keepAlives = new it.unimi.dsi.fastutil.longs.LongArrayList(); // Gale - Purpur - send multiple keep-alive packets
+     private volatile int latency; // Paper - improve keepalives - make volatile
++    private volatile me.fuji.combat.KnockbackSync.@Nullable LatencySamples fuji$meleeLatencySamples;
+     private final io.papermc.paper.util.KeepAlive keepAlive; // Paper - improve keepalives
+     private volatile boolean suspendFlushingOnServerThread = false;
+     private final ClientDebugInfo debugInfo;
+@@ -127,6 +128,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
+                 int ping = (int) (Util.getMillis() - packet.getId());
+                 int updatedLatency = (this.latency * 3 + ping) / 4;
+                 this.latency = updatedLatency;
++                this.fuji$recordMeleeLatency(ping, now);
+                 this.keepAlivePending = false;
+                 this.keepAlives.clear(); // We got a valid response, let's roll with it and forget the rest
+             }
+@@ -142,6 +144,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
+             this.keepAlive.pingCalculator5s.update(response);
+ 
+             this.latency = this.keepAlive.pingCalculator5s.getAvgLatencyMS();
++            this.fuji$recordMeleeLatency((now - pending.txTimeNS()) / 1_000_000L, now);
+             return;
+         }
+         } // Gale - Purpur - send multiple keep-alive packets
+@@ -549,6 +552,18 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
+         return this.latency;
+     }
+ 
++    // Record validated keepalive replies; the immutable sample is read on the tick thread.
++    private void fuji$recordMeleeLatency(final long roundTripMillis, final long now) {
++        if (this instanceof ServerGamePacketListenerImpl) {
++            this.fuji$meleeLatencySamples = me.fuji.combat.KnockbackSync.LatencySamples.record(this.fuji$meleeLatencySamples, roundTripMillis, now);
++        }
++    }
++
++    public int fuji$stableMeleeLatency() {
++        final var samples = this.fuji$meleeLatencySamples;
++        return samples == null ? -1 : samples.stableLatency(System.nanoTime());
++    }
++
+     public ClientDebugInfo debugInfo() {
+         return this.debugInfo;
+     }
+diff --git a/net/minecraft/world/entity/LivingEntity.java b/net/minecraft/world/entity/LivingEntity.java
+index 1ec0775de69ea4c2d87ca7b2ca30f3ab360675c6..2360d3f52faebeca3d904b486676eceeb7db73dd 100644
+--- a/net/minecraft/world/entity/LivingEntity.java
++++ b/net/minecraft/world/entity/LivingEntity.java
+@@ -2323,6 +2323,21 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+                 velocityY = deltaMovement.y;
+             }
+             // Sakura end - configure entity knockback
++            // Fuji - use actual post-resistance native power, preserving the configured vertical cap.
++            final var settings = this.level().sakuraConfig().players.knockback;
++            final Player.@Nullable PredictedMeleeKnockback prediction = settings.sync
++                && settings.verticalKnockbackRequireGround && !settings.legacy.enabled
++                && !this.onGround() && this.isAlive() && power > 0.0 && Double.isFinite(power)
++                && this instanceof ServerPlayer && attacker instanceof ServerPlayer player
++                && source.getDirectEntity() == attacker
++                && eventCause == io.papermc.paper.event.entity.EntityKnockbackEvent.Cause.ENTITY_ATTACK
++                ? player.fuji$getPredictedMeleeKnockback(this, source) : null;
++            final double predictedY = prediction != null && prediction.matchesVerticalMotion(deltaMovement.y)
++                ? Math.max(velocityY, Math.min(settings.knockbackVerticalLimit,
++                    (prediction.applied() ? deltaMovement.y / 2.0 : 0.0) + settings.knockbackVertical.or(power)))
++                : velocityY;
++            final boolean compensated = prediction != null && Double.isFinite(predictedY) && predictedY > velocityY;
++            if (compensated) velocityY = predictedY;
+             Vec3 targetMovement = new Vec3( // Paper - knockback events
+                 deltaMovement.x / 2.0 - deltaVector.x,
+                 velocityY, // Sakura - configure entity knockback
+@@ -2332,8 +2347,16 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
+             Vec3 knockback = targetMovement.subtract(deltaMovement);
+             io.papermc.paper.event.entity.EntityKnockbackEvent event = CraftEventFactory.callEntityKnockbackEvent(this.getBukkitEntity(), attacker, attacker, eventCause, power, knockback);
+             if (event.isCancelled()) {
++                if (prediction != null) prediction.veto();
+                 return;
+             }
++            if (prediction != null) {
++                if (event.getKnockback().getY() != knockback.y) {
++                    prediction.veto();
++                } else if (compensated) {
++                    prediction.accept(deltaMovement.y + event.getKnockback().getY());
++                }
++            }
+ 
+             this.needsSync = true;
+             this.setDeltaMovement(deltaMovement.add(event.getKnockback().getX(), event.getKnockback().getY(), event.getKnockback().getZ()));
+diff --git a/net/minecraft/world/entity/player/Player.java b/net/minecraft/world/entity/player/Player.java
+index 3e1efcbff33474bcc8e86ef80022fdb2975d5584..d7393f03630b21729b293e7b7fad6dae2e586ea5 100644
+--- a/net/minecraft/world/entity/player/Player.java
++++ b/net/minecraft/world/entity/player/Player.java
+@@ -158,6 +158,7 @@ public abstract class Player extends Avatar implements ContainerUser {
+     private static final int DEFAULT_SCORE = 0;
+     public static final float CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER_VALUE = 2.0F;
+     private final Inventory inventory;
++    private @Nullable PredictedMeleeKnockback fuji$predictedMeleeKnockback;
+     protected PlayerEnderChestContainer enderChestInventory = new PlayerEnderChestContainer(this); // CraftBukkit - add "this" to constructor
+     // Paper start - Rework map holder tracking
+     // maps this player is subscribed to (a holder of), and the subset of those in their inventory or equipment
+@@ -1259,19 +1260,37 @@ public abstract class Player extends Avatar implements ContainerUser {
+                     }
+ 
+                     Vec3 oldMovement = entity.getDeltaMovement();
+-                    boolean wasHurt = entity.hurtOrSimulate(damageSource, totalDamage);
++                    // Fuji - scope stable-latency compensation to the native direct melee attack.
++                    final var previousPrediction = this.fuji$predictedMeleeKnockback;
++                    this.fuji$predictedMeleeKnockback = null;
++                    boolean wasHurt;
++                    try {
++                        if (this instanceof ServerPlayer && entity instanceof ServerPlayer victim
++                            && victim.level().sakuraConfig().players.knockback.sync
++                            && !victim.level().sakuraConfig().players.knockback.legacy.enabled
++                            && damageSource.getDirectEntity() == this && !this.isAutoSpinAttack()
++                            && !this.level().getCraftServer().getPluginManager().isPluginEnabled("KnockbackSync")
++                            && fuji$predictsLanding(victim, oldMovement)) {
++                            this.fuji$predictedMeleeKnockback = new PredictedMeleeKnockback(victim, damageSource, oldMovement.y);
++                        }
++                        wasHurt = entity.hurtOrSimulate(damageSource, totalDamage);
++                        if (wasHurt) {
++                            // Sakura start - configure entity knockback; extra sprinting knockback & allow disabling sweep attacks
++                            final float extraKnockbackToApply = this.level().sakuraConfig().players.combat.legacyCombatMechanics ? 1.0f : 0.5f;
++                            this.sakura$causeExtraKnockback(
++                                entity,
++                                this.getKnockback(entity, damageSource) + (knockbackAttack ? extraKnockbackToApply : 0.0F),
++                                oldMovement,
++                                damageSource,
++                                totalDamage,
++                                true,
++                                !knockbackAttack
++                            );
++                        }
++                    } finally {
++                        this.fuji$predictedMeleeKnockback = previousPrediction;
++                    }
+                     if (wasHurt) {
+-                        // Sakura start - configure entity knockback; extra sprinting knockback & allow disabling sweep attacks
+-                        final float extraKnockbackToApply = this.level().sakuraConfig().players.combat.legacyCombatMechanics ? 1.0f : 0.5f;
+-                        this.sakura$causeExtraKnockback(
+-                            entity,
+-                            this.getKnockback(entity, damageSource) + (knockbackAttack ? extraKnockbackToApply : 0.0F),
+-                            oldMovement,
+-                            damageSource,
+-                            totalDamage,
+-                            true,
+-                            !knockbackAttack
+-                        );
+                         if (sweepAttack && this.level().sakuraConfig().players.combat.allowSweepAttacks) {
+                             // Sakura end - configure entity knockback; extra sprinting knockback & allow disabling sweep attacks
+                             this.doSweepAttack(entity, baseDamage, damageSource, attackStrengthScale);
+@@ -1467,20 +1486,15 @@ public abstract class Player extends Avatar implements ContainerUser {
+             // CraftBukkit start - Add Velocity Event
+             boolean cancelled = false;
+             boolean flush = false;
+-            boolean sync = false;
++            boolean adjusted = false;
+             if (entity instanceof final ServerPlayer victim) {
+                 final var plugins = this.level().getCraftServer().getPluginManager();
+                 final var settings = victim.level().sakuraConfig().players.knockback;
+                 final boolean meleePvp = this instanceof ServerPlayer && damageSource.getDirectEntity() == this;
+                 flush = meleePvp && settings.flush;
+-                sync = meleePvp && settings.sync && !plugins.isPluginEnabled("KnockbackSync");
+-                final Vec3 currentVelocity = victim.getDeltaMovement();
+-                final Vec3 adjustedVelocity = sync ? fuji$syncKnockback(victim, oldMovement, currentVelocity) : currentVelocity;
+-                if (adjustedVelocity != currentVelocity) {
+-                    victim.setDeltaMovement(adjustedVelocity);
+-                }
+-                final org.bukkit.util.Vector eventVelocity = org.bukkit.craftbukkit.util.CraftVector.toBukkit(
+-                    adjustedVelocity != currentVelocity ? adjustedVelocity : oldMovement);
++                final var prediction = this.fuji$getPredictedMeleeKnockback(entity, damageSource);
++                adjusted = prediction != null && prediction.applied();
++                final org.bukkit.util.Vector eventVelocity = org.bukkit.craftbukkit.util.CraftVector.toBukkit(oldMovement);
+                 final org.bukkit.event.player.PlayerVelocityEvent event =
+                     new org.bukkit.event.player.PlayerVelocityEvent(victim.getBukkitEntity(), eventVelocity.clone());
+                 plugins.callEvent(event);
+@@ -1499,7 +1513,7 @@ public abstract class Player extends Avatar implements ContainerUser {
+                 }
+             }
+             // Consume the same velocity update before the tracker can send it again.
+-            if (!cancelled || sync || flush) {
++            if (!cancelled || adjusted || flush) {
+                 entity.syncVelocity = false;
+                 entity.setDeltaMovement(oldMovement);
+             }
+@@ -1507,45 +1521,68 @@ public abstract class Player extends Avatar implements ContainerUser {
+         }
+     }
+ 
+-    private static Vec3 fuji$syncKnockback(final ServerPlayer victim, final Vec3 beforeHit, final Vec3 velocity) {
+-        final int latency = victim.connection.latency();
+-        if (latency < me.fuji.combat.KnockbackSync.MIN_LATENCY_MILLIS || velocity.equals(beforeHit)
+-            || victim.onGround() || victim.isFallFlying() || victim.getAbilities().flying || victim.isPassenger()
+-            || victim.isNoGravity() || victim.isInWater() || victim.isInLava() || victim.onClimbable()
+-            || victim.hasEffect(MobEffects.SLOW_FALLING) || victim.hasEffect(MobEffects.LEVITATION)
++    // A synchronous, attack-scoped prediction. No on-ground flag or position is changed.
++    public @Nullable PredictedMeleeKnockback fuji$getPredictedMeleeKnockback(final Entity target, final DamageSource source) {
++        final var prediction = this.fuji$predictedMeleeKnockback;
++        return prediction != null && prediction.target == target && prediction.source == source
++            && target.level() == prediction.level && target.position().equals(prediction.position) ? prediction : null;
++    }
++
++    public static final class PredictedMeleeKnockback {
++        private final Entity target;
++        private final DamageSource source;
++        private final Level level;
++        private final Vec3 position;
++        private double expectedY;
++        private boolean applied;
++        private boolean vetoed;
++
++        private PredictedMeleeKnockback(final Entity target, final DamageSource source, final double expectedY) {
++            this.target = target;
++            this.source = source;
++            this.level = target.level();
++            this.position = target.position();
++            this.expectedY = expectedY;
++        }
++
++        public boolean applied() {
++            return this.applied;
++        }
++
++        public boolean matchesVerticalMotion(final double currentY) {
++            if (currentY != this.expectedY) this.veto();
++            return !this.vetoed;
++        }
++
++        public void accept(final double currentY) {
++            this.expectedY = currentY;
++            this.applied = true;
++        }
++
++        public void veto() {
++            this.vetoed = true;
++        }
++    }
++
++    private static boolean fuji$predictsLanding(final ServerPlayer victim, final Vec3 movement) {
++        final int latency = victim.connection.fuji$stableMeleeLatency();
++        if (latency <= me.fuji.combat.KnockbackSync.MIN_LATENCY_MILLIS
++            || !victim.isAlive() || victim.onGround() || victim.isFallFlying() || victim.getAbilities().flying
++            || victim.isPassenger() || victim.isNoGravity() || victim.isInWater() || victim.isInLava()
++            || victim.onClimbable() || victim.hasEffect(MobEffects.SLOW_FALLING) || victim.hasEffect(MobEffects.LEVITATION)
+             || victim.getBlockStateOn().is(net.minecraft.world.level.block.Blocks.SCAFFOLDING)
+             || victim.level().getBlockState(victim.blockPosition()).is(net.minecraft.world.level.block.Blocks.COBWEB)) {
+-            return velocity;
++            return false;
+         }
+ 
+         final AABB box = victim.getBoundingBox();
+         final double probeDepth = me.fuji.combat.KnockbackSync.MAX_GROUND_DISTANCE + 1.0E-6;
+         final double groundDistance = -net.minecraft.world.phys.shapes.Shapes.collide(Direction.Axis.Y, box,
+             victim.level().getBlockCollisions(victim, box.expandTowards(0, -probeDepth, 0)), -probeDepth);
+-        if (!me.fuji.combat.KnockbackSync.predictsLanding(beforeHit.y, groundDistance,
+-            victim.getGravity(), latency, victim.level().tickRateManager().tickrate())) {
+-            return velocity;
+-        }
+-
+-        final var settings = victim.level().sakuraConfig().players.knockback;
+-        final double resistance = victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+-        final double groundedLift;
+-        if (settings.legacy.enabled) {
+-            final var legacy = settings.legacy;
+-            final double strength = 1.0 - resistance;
+-            groundedLift = Math.min(legacy.verticalMax,
+-                legacy.verticalModifier * strength * (legacy.probabilisticResistance ? 1.0 : strength));
+-        } else {
+-            final double strength = 1.0 - resistance * settings.knockbackResistanceModifier;
+-            groundedLift = strength > 0 ? Math.min(settings.knockbackVerticalLimit,
+-                settings.knockbackVertical.or(settings.baseKnockback * strength)) : 0.0;
+-        }
+-
+-        return groundedLift > velocity.y && groundedLift > 0 && Double.isFinite(groundedLift)
+-            ? new Vec3(velocity.x, groundedLift, velocity.z) : velocity;
++        return me.fuji.combat.KnockbackSync.predictsLanding(movement.y, groundDistance,
++            victim.getGravity(), latency, victim.level().tickRateManager().tickrate());
+     }
+ 
+-
+     @Override
+     public float getVoicePitch() {
+         return 1.0F;
